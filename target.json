@@ -26,7 +26,7 @@
   ],
   "sections": ["nav", "hero", "community", "how", "demo", "features", "trust", "cta", "footer"],
   "text_hooks": [
-    "hero-badge", "hero-cta", "hero-cta-secondary", "logos-label",
+    "hero-badge", "hero-lead", "hero-cta", "hero-cta-secondary", "logos-label",
     "community-title", "community-lead", "community-more",
     "how-title", "how-lead", "demo-title", "demo-lead",
     "features-title", "features-lead", "trust-title", "trust-link",

@@ -10,7 +10,14 @@ LLM TimeMachine (llmtimemachine.com) freezes a prompt into a "capsule" and runs 
 
 ## Evidence
 
-`manifest.json` lists the views. Each folder holds the same views: `desktop.jpg` (1280 px wide) and `mobile.jpg` (390 px wide), each the full page from top to bottom. Open every image, and compare the same view side by side.
+`manifest.json` lists the pictures. Each folder holds two views, desktop (1280 px wide) and mobile (390 px wide):
+
+- `desktop-fold.jpg` and `mobile-fold.jpg`: the first screen, what a visitor sees before scrolling. Judge Clarity and Hierarchy on these first.
+- `desktop-1.jpg`, `desktop-2.jpg`… and `mobile-1.jpg`…: the whole page from top to bottom, in slices.
+
+Open every picture, and compare the same view side by side. The two versions may not have the same number of slices: a page can get shorter or longer.
+
+You may also look closer at either version with the `--look` command your instructions give: another width, one element up close, an element under the mouse, or where keyboard focus lands. Its pictures go to `looks/`. A defect you saw only there is as valid as any other: say so in `where`.
 
 ## Criteria
 

@@ -23,6 +23,7 @@ Make the page better for a first-time visitor, judged on the four criteria of `B
 Compare two versions of the page as a visitor would, and say which is better. You are one of two independent judges.
 - Run the capture command `--todo` gives you. It checks the round's pictures and lays them out as `A` and `B`, in a random order, in its own folder.
 - Judge only from that folder: its `brief.md` and the pictures in `A/` and `B/`. Do not open `patch/`, `kept/`, `design-notes.md`, the other judges' files, your own `.meta.json` file or `git log`: the verdict must come from the pictures alone.
-- Open every picture. Compare the same view side by side, desktop and mobile.
+- Open every picture: the first screens, then every slice. Compare the same view side by side, desktop and mobile.
+- When a picture leaves a doubt, look closer with `--look` (another width, an element up close, hover, keyboard focus), on both versions so the comparison stays fair.
 - Write the file `--todo` names, exactly in the shape `brief.md` gives, with `seat` and `model` set as `--todo` says.
 - Be strict and concrete. A score below 10 needs a finding for that version and that criterion. Say `same` when no difference matters to the visitor.

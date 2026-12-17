@@ -18,7 +18,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
-const VERSION = '1.0.1'
+const VERSION = '1.1.0'
 const RELAY_EMAIL = 'relay@llmtimemachine.com' // committer of every step the platform replays or pushes
 const MATCH = 0.003 // the share of pixels a judge's captures may differ from the committed ones
 const SIDES = ['A', 'B']
@@ -306,7 +306,7 @@ function checkStep(T, base, before, after, S, changes) {
   }
   const allowed = S.role === 'designer'
     ? p => ['patch/style.css', 'patch/text.json', 'kept/style.css', 'kept/text.json', `${dir}/design-notes.md`].includes(p) || new RegExp(`^${dir}/shots/[a-z0-9-]+\\.(jpg|json)$`).test(p)
-    : p => [`${dir}/judge-${S.seat}.json`, `${dir}/judge-${S.seat}.meta.json`].includes(p) || (n === 0 && S.seat === '1' && new RegExp(`^${dir}/shots/[a-z0-9-]+\\.(jpg|json)$`).test(p))
+    : p => [`${dir}/judge-${S.seat}.json`, `${dir}/judge-${S.seat}.meta.json`, `${dir}/judge-${S.seat}.looks.json`].includes(p) || (n === 0 && S.seat === '1' && new RegExp(`^${dir}/shots/[a-z0-9-]+\\.(jpg|json)$`).test(p))
   for (const p of changes.keys()) if (!errors.some(e => e.startsWith(`${p}:`)) && !allowed(p))
     errors.push(`${p}: the ${S.role} of round ${n} may not change it`)
 
@@ -317,12 +317,16 @@ function checkStep(T, base, before, after, S, changes) {
     else {
       if (manifest.round !== n) errors.push(`${dir}/shots/manifest.json is for round ${manifest.round}, not ${n}`)
       let bytes = 0
-      for (const vp of T.viewports) for (const side of ['kept', 'new']) {
-        const name = `${side}-${vp.name}.jpg`, b = after.bytes(`${dir}/shots/${name}`)
+      const images = isObj(manifest.images) ? manifest.images : {}
+      for (const vp of T.viewports) for (const side of ['kept', 'new']) for (const view of ['fold', '1'])
+        if (!(`${side}-${vp.name}-${view}.jpg` in images)) errors.push(`${dir}/shots/manifest.json has no ${side}-${vp.name}-${view}.jpg: take the captures with the command --todo gives`)
+      for (const [name, hash] of Object.entries(images)) {
+        const b = after.bytes(`${dir}/shots/${name}`)
         if (!b) { errors.push(`${dir}/shots/${name} is missing`); continue }
         bytes += b.length
-        if (sha256(b) !== manifest.images?.[name]) errors.push(`${dir}/shots/${name} is not the picture the capture script took`)
+        if (sha256(b) !== hash) errors.push(`${dir}/shots/${name} is not the picture the capture script took`)
       }
+      for (const p of after.files) if (p.startsWith(`${dir}/shots/`) && p.endsWith('.jpg') && !(p.slice(dir.length + 7) in images)) errors.push(`${p} is not one of the captures`)
       if (bytes > T.shots_max_bytes) errors.push(`the pictures weigh ${bytes} bytes: ${T.shots_max_bytes} at most`)
       if (manifest.patch?.kept !== patchOf(after, 'kept').hash || manifest.patch?.new !== patchOf(after, 'patch').hash)
         errors.push('the captures were not taken from the patches you are sending: take them again after your last edit')
@@ -348,6 +352,11 @@ function checkStep(T, base, before, after, S, changes) {
       errors.push(`${mpath} is missing or wrong: run the capture command --todo gives, as a judge`)
     else for (const [name, d] of Object.entries(meta.match || {})) if (d > MATCH) warnings.push(`your capture ${name} differs from the committed one by ${(d * 100).toFixed(2)}%`)
     errors.push(...judgeErrors(T, j, S.seat, path))
+    const looksRaw = after.text(`${dir}/judge-${S.seat}.looks.json`)
+    if (looksRaw != null) {
+      const looks = parse(looksRaw)
+      if (!Array.isArray(looks) || looks.length > 12 || looks.some(l => !isObj(l) || !SIDES.includes(l.version))) errors.push(`${dir}/judge-${S.seat}.looks.json was not written by the capture script`)
+    }
     if (isObj(j) && typeof j.model === 'string') {
       const designer = n > 0 ? modelOf(`${dir}/shots/manifest.json`) : null
       if (designer && sameModel(designer, j.model)) errors.push(`${path}: the designer of round ${n} (${designer}) cannot judge its own work`)
@@ -397,12 +406,14 @@ function todo(T, before, S) {
     }
     p('', 'Hooks you may style ([data-hc="…"]):', `  ${T.hooks.join(', ')}`,
       'Texts you may replace in patch/text.json:', `  ${T.text_hooks.join(', ')}`,
+      'The sections hero, community, how, demo, features, trust and cta sit in one <main> inside [data-hc="page"]: to reorder them, make it a column with [data-hc="page"] > main { display: flex; flex-direction: column } and give sections an order. The navigation and the footer stay outside it.',
       `Fonts allowed: ${T.fonts.join(', ')}. At most ${T.css_max_lines} lines of CSS; no @import, url(), @font-face; sections may be restyled, never hidden.`,
       '', `When your patch is ready, take the captures (the brief's capture command, followed by): ${shoot}`,
-      `Then open the 4 pictures in jury/round-${S.round}/shots/ and look at them. Write jury/round-${S.round}/design-notes.md (120 words at most).`)
+      `Then open the pictures in jury/round-${S.round}/shots/ (each view's first screen, -fold, then the page in slices, -1, -2…) and look at both versions. Write jury/round-${S.round}/design-notes.md (120 words at most).`)
   } else {
     p(`Take the captures (the brief's capture command, followed by): ${shoot}`,
-      `It prints the folder to judge from. Then write jury/round-${S.round}/judge-${S.seat}.json in the shape its brief.md gives, with "seat": ${S.seat} and "model": the exact id of the model you are running on.`)
+      `It prints the folder to judge from. To look closer at one version, run the same command again followed by --look A or --look B and one of: --width <px> (the whole page at another width), --zoom <hook> (one element up close), --hover <hook> (an element under the mouse), --tab <n> (where keyboard focus is after n Tab presses). Add :2, :3… to a hook for its second, third… occurrence. Twelve looks at most.`,
+      `Then write jury/round-${S.round}/judge-${S.seat}.json in the shape its brief.md gives, with "seat": ${S.seat} and "model": the exact id of the model you are running on.`)
     if (S.round > 0) p('You may not judge a round you designed, nor be the same model as the other judge.')
   }
   if (noise != null) p('', `Noise measured in round 0: ${noise} point${noise === 1 ? '' : 's'}.`)
@@ -442,7 +453,9 @@ function writeReport(T, view, S) {
     const table = votes.length ? `<div class="scroll"><table><tr><th>Judge</th><th>Prefers</th>${[...T.criteria.map(c => c.name), 'Overall'].map(h => `<th>${esc(h)}</th>`).join('')}<th>Verdict</th></tr>${rows}</table></div>` : ''
     const reasons = v?.reasons.length ? `<ul>${v.reasons.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''
     const notes = view.text(`jury/round-${n}/design-notes.md`)
-    const pics = n === latest && r.shot ? `<div class="pics">${T.viewports.map(vp => `<figure>${img(n, `kept-${vp.name}`)}<figcaption>Kept · ${esc(vp.name)}</figcaption></figure><figure>${img(n, `new-${vp.name}`)}<figcaption>${n === 0 ? 'Same page' : 'New'} · ${esc(vp.name)}</figcaption></figure>`).join('')}</div>` : ''
+    // Only the first screens: the report is stored for every step. The whole
+    // pages are in the repository, in jury/round-<n>/shots/.
+    const pics = n === latest && r.shot ? `<div class="pics">${T.viewports.map(vp => `<figure>${img(n, `kept-${vp.name}-fold`)}<figcaption>Kept · ${esc(vp.name)}, first screen</figcaption></figure><figure>${img(n, `new-${vp.name}-fold`)}<figcaption>${n === 0 ? 'Same page' : 'New'} · ${esc(vp.name)}, first screen</figcaption></figure>`).join('')}</div><p class="notes">The whole pages are in the repository, in jury/round-${n}/shots/.</p>` : ''
     return `<section>${head}${notes ? `<p class="notes">${esc(notes.trim())}</p>` : ''}${table}${reasons}${pics}</section>`
   }
   const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Design Hillclimb · ${esc(T.name)}</title><style>

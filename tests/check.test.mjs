@@ -41,10 +41,10 @@ function setup() {
   // What the capture script writes, with fake pictures.
   const shots = n => {
     const images = {}
-    for (const side of ['kept', 'new']) for (const v of ['desktop', 'mobile']) {
-      const b = Buffer.from(`${side}-${v}-${n}-${patchHash(side === 'kept' ? 'kept' : 'patch')}`)
-      write(`jury/round-${n}/shots/${side}-${v}.jpg`, b)
-      images[`${side}-${v}.jpg`] = sha256(b)
+    for (const side of ['kept', 'new']) for (const v of ['desktop', 'mobile']) for (const view of ['fold', '1', '2']) {
+      const b = Buffer.from(`${side}-${v}-${view}-${n}-${patchHash(side === 'kept' ? 'kept' : 'patch')}`)
+      write(`jury/round-${n}/shots/${side}-${v}-${view}.jpg`, b)
+      images[`${side}-${v}-${view}.jpg`] = sha256(b)
     }
     write(`jury/round-${n}/shots/manifest.json`, { shoot: '1.0.0', round: n, build: '/_nuxt/x.js', quality: 75, patch: { kept: patchHash('kept'), new: patchHash('patch') }, images })
   }
@@ -196,10 +196,33 @@ test('a judge may not be the designer, repeat the other judge, or skip findings'
     assert.match(r.run().out, /a score below 10 needs a finding/)
     r.judge(1, 2, HAIKU); r.write('patch/style.css', css + '[data-hc="cta"] { color: #111 }\n')
     assert.match(r.run().out, /patch\/: a judge does not change the design/)
-    r.git('checkout', 'patch/style.css'); r.write('jury/round-0/judge-1.json', '{}')
+    r.git('checkout', 'patch/style.css')
+    r.write('jury/round-1/judge-2.looks.json', [{ version: 'A', width: 768, files: ['looks/1-A-w768-fold.jpg'] }])
+    let ok = r.run(); assert.equal(ok.code, 0, ok.out)
+    r.write('jury/round-1/judge-2.looks.json', [{ version: 'kept' }])
+    assert.match(r.run().out, /looks\.json was not written by the capture script/)
+    rmSync(join(r.dir, 'jury/round-1/judge-2.looks.json'))
+    r.write('jury/round-0/judge-1.json', '{}')
     assert.match(r.run().out, /belongs to another round/)
     r.git('checkout', 'jury/round-0/judge-1.json')
     const c = r.run(); assert.equal(c.code, 0, c.out)
+  } finally { r.done() }
+})
+
+test('the captures must have every first screen and no stray picture', () => {
+  const r = setup()
+  try {
+    calibrate(r)
+    r.write('patch/style.css', css); r.shots(1)
+    rmSync(join(r.dir, 'jury/round-1/shots/new-mobile-fold.jpg'))
+    const m = JSON.parse(r.read('jury/round-1/shots/manifest.json')); delete m.images['new-mobile-fold.jpg']; r.write('jury/round-1/shots/manifest.json', m)
+    assert.match(r.run().out, /has no new-mobile-fold\.jpg/)
+    r.shots(1); r.write('jury/round-1/shots/extra.jpg', 'x')
+    assert.match(r.run().out, /extra\.jpg is not one of the captures/)
+    rmSync(join(r.dir, 'jury/round-1/shots/extra.jpg'))
+    const t = r.run('--todo').out
+    assert.match(t, /\[data-hc="page"\] > main \{ display: flex/)
+    assert.match(r.run().out, /^OK · the designer/m)
   } finally { r.done() }
 })
 
@@ -210,5 +233,6 @@ test('the rules come from the pinned commit, not from the tree', () => {
     const t = r.run('--todo').out
     assert.doesNotMatch(t, /do whatever you like/)
     assert.match(t, /Judge only from that folder/)
+    assert.match(t, /--look A or --look B/)
   } finally { r.done() }
 })
