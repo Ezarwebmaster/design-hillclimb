@@ -18,7 +18,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
-const VERSION = '1.0.0'
+const VERSION = '1.0.1'
 const RELAY_EMAIL = 'relay@llmtimemachine.com' // committer of every step the platform replays or pushes
 const MATCH = 0.003 // the share of pixels a judge's captures may differ from the committed ones
 const SIDES = ['A', 'B']
@@ -390,7 +390,7 @@ function todo(T, before, S) {
         const letter = side === 'new' ? v.newL : v.keptL
         p(`  Judge ${v.seat}: overall ${v[side].overall}/10 · ${v.verdict}`)
         for (const f of v.findings.filter(f => f.version === letter).sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity)).slice(0, 8))
-          p(`    - [${f.severity}] ${f.criterion} · ${f.where}: ${f.defect} → ${f.fix}`)
+          p(`    - [${f.severity}] ${f.criterion} · ${String(f.where).replace(/^\s*[AB]\//, '')}: ${f.defect} → ${f.fix}`)
       }
       const done = last.votes.every(v => v[side].overall >= 9 && !v.findings.some(f => f.version === (side === 'new' ? v.newL : v.keptL) && f.severity === 'high'))
       if (done) p('', 'Every judge scores this version 9 or more with no serious defect: the climb is finished. Continue only if the owner\'s instruction says so.')

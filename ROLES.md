@@ -4,7 +4,7 @@ A Relay step does not read this file: `bash ../check.sh --todo` prints its own r
 
 ## Every role
 - The page is the real https://llmtimemachine.com/ home page. Nobody changes the site: a design is a CSS patch (`patch/style.css`) and a few replaced texts (`patch/text.json`) that the capture script lays over the real page.
-- Take captures only with the command `--todo` prints. Never open the page another way, never answer a robot check, never sign in.
+- Take captures only with the capture command of your brief, followed by the arguments `--todo` prints. Never open the page another way (no browser, no web search), never answer a robot check, never sign in.
 - Your changelog is exactly the one line `--todo` gives you, and nothing else: the next steps read it, and a judge must not learn what changed or what another judge thought.
 - Never edit `target.json`, `BRIEF.md`, `ROLES.md`, `check.mjs`, `shoot.mjs`, `fixtures/`, or the files of another round or another judge.
 
