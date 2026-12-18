@@ -18,7 +18,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
-const VERSION = '1.2.0'
+const VERSION = '1.3.0'
 const RELAY_EMAIL = 'relay@llmtimemachine.com' // committer of every step the platform replays or pushes
 const MATCH = 0.003 // the share of pixels a judge's captures may differ from the committed ones
 const SIDES = ['A', 'B']
@@ -118,7 +118,7 @@ const sameModel = (a, b) => !!a && !!b && modelKey(a) === modelKey(b)
 function juryOf(T, n) {
   const steps = Array.isArray(T.jury) && T.jury.length ? T.jury : [{ from_round: 0, judges: T.judges ?? 2, majority: T.judges ?? 2 }]
   const j = steps.filter(x => x.from_round <= n).sort((a, b) => b.from_round - a.from_round)[0] || steps[0]
-  return { judges: j.judges, majority: j.majority ?? j.judges }
+  return { judges: j.judges, majority: j.majority ?? j.judges, early: !!j.early }
 }
 const seatsOf = (T, n) => Array.from({ length: juryOf(T, n).judges }, (_, i) => String(i + 1))
 
@@ -136,8 +136,35 @@ function rounds(view, T) {
     const k = m[2].match(/^judge-(\d)\.meta\.json$/)
     if (k) r.metas[k[1]] = parse(view.text(p)) ?? null
   }
-  for (const r of out.values()) r.complete = seatsOf(T, r.n).every(s => isObj(r.judges[s]) && isObj(r.metas[s]))
+  // Seats taken in order: judge 1, then 2, then 3.
+  for (const r of out.values()) {
+    r.present = []
+    for (const s of seatsOf(T, r.n)) { if (isObj(r.judges[s]) && isObj(r.metas[s])) r.present.push(s); else break }
+    r.full = r.present.length === seatsOf(T, r.n).length
+    r.complete = r.full
+  }
+  // A jury that may stop early: the round is decided as soon as the judges
+  // still to come could no longer change the outcome.
+  const noise = noiseOf(T, out)
+  for (const r of out.values()) if (r.n > 0 && !r.full && r.present.length && juryOf(T, r.n).early && noise != null) r.complete = !!outcome(T, r, noise).decided
   return out
+}
+
+// The outcome of the votes cast so far. decided: the missing judges, whatever
+// they say, cannot change it.
+function outcome(T, r, noise) {
+  const jury = juryOf(T, r.n)
+  const votes = r.present.map(s => vote(T, r, s))
+  const counts = v => !v.recorded || sameModel(v.declared, v.recorded)
+  const valid = votes.filter(counts)
+  const left = jury.judges - votes.length
+  const yes = valid.filter(v => v.pick === 'new').length
+  const blocking = jury.judges - jury.majority + 1
+  const falls = Object.fromEntries((votes[0]?.keys || []).map(k => [k, valid.filter(v => v.kept[k] - v.new[k] > noise)]))
+  const blocked = Object.values(falls).some(f => f.length >= blocking)
+  const won = yes >= jury.majority && Object.values(falls).every(f => f.length + left < blocking)
+  const lost = blocked || yes + left < jury.majority
+  return { jury, votes, counts, valid, left, yes, blocking, falls, decided: won || lost }
 }
 
 // One judge's vote, seen as kept/new rather than A/B.
@@ -172,26 +199,21 @@ function verdict(T, all, n) {
   const r = all.get(n)
   if (!r?.complete) return null
   const noise = noiseOf(T, all) ?? 1
-  const jury = juryOf(T, n)
-  const votes = seatsOf(T, n).map(s => vote(T, r, s))
+  const { jury, votes, counts, valid, yes, blocking, falls } = outcome(T, r, noise)
   const reasons = [], notes = []
-  const counts = v => !v.recorded || sameModel(v.declared, v.recorded)
   for (const v of votes) if (!counts(v)) reasons.push(`judge ${v.seat} declared ${v.declared} but the platform recorded ${v.recorded}: the vote does not count`)
   if (n > 0) {
-    const valid = votes.filter(counts)
-    const yes = valid.filter(v => v.pick === 'new')
     for (const v of valid) if (v.pick !== 'new') notes.push(`judge ${v.seat} ${v.pick === 'kept' ? 'prefers the kept version' : 'sees no difference that matters'}`)
-    if (yes.length < jury.majority) reasons.push(`${yes.length} of ${jury.judges} judges prefer the new version: ${jury.majority} needed`)
-    const blocking = jury.judges - jury.majority + 1
-    for (const k of votes[0]?.keys || []) {
-      const falls = valid.filter(v => v.kept[k] - v.new[k] > noise)
-      const say = falls.map(v => `judge ${v.seat}: ${k} falls from ${v.kept[k]} to ${v.new[k]}`).join('; ')
-      if (falls.length >= blocking) reasons.push(`${say} (noise ${noise})`)
-      else if (falls.length) notes.push(`${say} (noise ${noise}; one judge alone does not block)`)
+    if (yes < jury.majority) reasons.push(`${yes} of ${votes.length} judges prefer the new version: ${jury.majority} needed`)
+    for (const [k, f] of Object.entries(falls)) {
+      const say = f.map(v => `judge ${v.seat}: ${k} falls from ${v.kept[k]} to ${v.new[k]}`).join('; ')
+      if (f.length >= blocking) reasons.push(`${say} (noise ${noise})`)
+      else if (f.length) notes.push(`${say} (noise ${noise}; one judge alone does not block)`)
     }
-    if (reasons.length) reasons.push(...notes)
+    if (reasons.length) reasons.push(...notes.splice(0))
+    if (!r.full) notes.push(`decided after ${votes.length} of ${jury.judges} judges: the others could not change the outcome`)
   }
-  return { n, kept: n > 0 && !reasons.length, reasons, notes: reasons.length ? [] : notes, votes, noise, jury }
+  return { n, kept: n > 0 && !reasons.length, reasons, notes, votes, noise, jury }
 }
 
 // Where the climb stands at a view of the repository.
@@ -417,7 +439,7 @@ function todo(T, before, S) {
     for (const n of lost) { if (verdict(T, S.all, n)?.kept) break; streak++ }
     if (streak >= 2) p(`${streak} rounds in a row were not kept: change your approach, do not retry the same idea.`)
     const J = juryOf(T, S.round)
-    p(J.majority === J.judges ? `This round has ${J.judges} judges: your version is kept only if all of them prefer it and no score falls by more than the noise.` : `This round has ${J.judges} judges: your version is kept if at least ${J.majority} of them prefer it, and no criterion falls by more than the noise for ${J.judges - J.majority + 1} of them or more.`)
+    p((J.majority === J.judges ? `This round has ${J.judges} judges: your version is kept only if all of them prefer it and no score falls by more than the noise.` : `This round has ${J.judges} judges: your version is kept if at least ${J.majority} of them prefer it, and no criterion falls by more than the noise for ${J.judges - J.majority + 1} of them or more.`) + (J.early ? ' The round stops as soon as the next judges could not change the outcome.' : ''))
     if (S.round > T.rounds_budget) p(`The climb has used its budget of ${T.rounds_budget} rounds: continue only if the owner's instruction says so.`)
     const last = verdict(T, S.all, S.round - 1)
     if (last) {

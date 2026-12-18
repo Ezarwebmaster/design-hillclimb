@@ -318,3 +318,55 @@ test('the designer is told the rule of its round', () => {
     assert.match(r2.run('--todo').out, /This round has 3 judges: your version is kept if at least 2 of them prefer it, and no criterion falls by more than the noise for 2 of them or more/)
   } finally { r2.done() }
 })
+
+// From round 3 the round stops as soon as the judges to come cannot change it.
+function toRound3(r) {
+  lostRound1(r)
+  for (const [s, m] of [[1, CODEX], [2, HAIKU], [3, SOL]]) { r.judge(2, s, m, { prefer: 'kept' }); r.commit(m, 6 + s) }
+  r.write('patch/style.css', css + '[data-hc="cta"] { padding: 30px 0; }\n'); r.shots(3)
+  const c = r.run(); assert.equal(c.code, 0, c.out); r.commit(OPUS, 10)
+}
+
+test('from round 3, two judges who agree decide the round', () => {
+  for (const [a, b, kept] of [[{}, {}, true], [{ prefer: 'kept' }, { prefer: 'same', newScore: 7, keptScore: 7 }, false]]) {
+    const r = setup()
+    try {
+      toRound3(r)
+      r.judge(3, 1, CODEX, a); r.commit(CODEX, 11)
+      assert.match(r.run('--todo').out, /JUDGE 2 of round 3/)
+      r.judge(3, 2, HAIKU, b); r.commit(HAIKU, 12)
+      const t = r.run('--tally').out
+      assert.match(t, kept ? /Round 3 · designer anthropic\/claude-opus-5.5: KEPT/ : /Round 3 · designer anthropic\/claude-opus-5.5: not kept/)
+      assert.match(t, /decided after 2 of 3 judges/)
+      const todo = r.run('--todo').out
+      assert.match(todo, /DESIGNER of round 4/)
+      assert.match(todo, kept ? /Round 3 was KEPT/ : /Round 3 was NOT kept/)
+      // A third judge is no longer expected.
+      assert.match(r.run().out, /^OK · nothing has changed yet[\s\S]*designer of round 4/m)
+    } finally { r.done() }
+  }
+})
+
+test('from round 3, a split vote or a fall calls the third judge', () => {
+  for (const [a, b] of [[{}, { prefer: 'kept' }], [{ newScore: 6, keptScore: 8 }, {}]]) {
+    const r = setup()
+    try {
+      toRound3(r)
+      r.judge(3, 1, CODEX, a); r.commit(CODEX, 11)
+      r.judge(3, 2, HAIKU, b); r.commit(HAIKU, 12)
+      assert.match(r.run('--todo').out, /JUDGE 3 of round 3/)
+      assert.match(r.run('--tally').out, /Round 3: in progress/)
+    } finally { r.done() }
+  }
+})
+
+test('round 2 still waits for its third judge', () => {
+  const r = setup()
+  try {
+    lostRound1(r)
+    r.judge(2, 1, CODEX); r.commit(CODEX, 7); r.judge(2, 2, HAIKU); r.commit(HAIKU, 8)
+    const t = r.run('--todo').out
+    assert.match(t, /JUDGE 3 of round 2/)
+    assert.doesNotMatch(t, /stops as soon as/)
+  } finally { r.done() }
+})
