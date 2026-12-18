@@ -1,0 +1,22 @@
+[
+  {
+    "version": "A",
+    "width": 1024,
+    "files": [
+      "looks/1-A-w1024-1.jpg",
+      "looks/1-A-w1024-2.jpg",
+      "looks/1-A-w1024-3.jpg",
+      "looks/1-A-w1024-fold.jpg"
+    ]
+  },
+  {
+    "version": "B",
+    "width": 1024,
+    "files": [
+      "looks/2-B-w1024-1.jpg",
+      "looks/2-B-w1024-2.jpg",
+      "looks/2-B-w1024-3.jpg",
+      "looks/2-B-w1024-fold.jpg"
+    ]
+  }
+]

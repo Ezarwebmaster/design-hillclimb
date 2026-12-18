@@ -1,0 +1,33 @@
+{
+  "seat": 2,
+  "model": "anthropic/claude-opus-5.5",
+  "scores": {
+    "A": { "clarte": 6, "hierarchie": 7, "mise_en_page": 6, "confiance": 7, "overall": 6 },
+    "B": { "clarte": 8, "hierarchie": 8, "mise_en_page": 7, "confiance": 8, "overall": 8 }
+  },
+  "better": { "clarte": "B", "hierarchie": "B", "mise_en_page": "B", "confiance": "B", "overall": "B" },
+  "why": "B explains the product in one short sentence, brings the capsule grid above the fold edge on desktop, makes Get started the only filled button in the header area, and removes several clipping and wrapping defects that A shows. Its new prompt blocks in the capsule cards add uneven heights, but that costs less than A's defects.",
+  "verdict": "B is clearer and calmer: a short plain-English subtitle, one strong teal call to action, and no clipped text, at the price of slightly uneven capsule cards.",
+  "findings": [
+    { "version": "A", "criterion": "clarte", "severity": "medium", "where": "desktop-fold.jpg and mobile-fold.jpg, hero paragraph under the headline", "defect": "The subtitle is a four-to-six line sentence full of jargon (immutable capsules, OpenRouter, reproducible chronicle); on mobile it pushes the demo card almost entirely below the first screen.", "fix": "Replace it with one short plain sentence about asking models the same question and comparing answers, cost and speed." },
+    { "version": "A", "criterion": "clarte", "severity": "low", "where": "desktop-fold.jpg top left, mobile-fold.jpg top, 'IMMUTABILITY ARCHIVE FOR LLMS' pill", "defect": "The eyebrow pill adds an abstract label that does not help a first-time visitor and takes a line of the first screen.", "fix": "Remove the eyebrow pill and let the headline lead." },
+    { "version": "A", "criterion": "hierarchie", "severity": "medium", "where": "desktop-fold.jpg top right and mobile-fold.jpg top right, Sign in button", "defect": "Sign in is a filled teal-to-purple gradient button, as loud as Get started, so the eye has two equal primary targets and the header competes with the hero CTA.", "fix": "Make Sign in an outlined or text button and keep the filled style for Get started only." },
+    { "version": "A", "criterion": "mise_en_page", "severity": "medium", "where": "desktop-2.jpg live demo prompt box (y about 1010-1030) and mobile-4.jpg prompt box bottom", "defect": "The prompt text is cut mid-line: the bottom line is half visible under the box edge.", "fix": "Clamp the prompt to whole lines with an ellipsis, or fade it out with a gradient." },
+    { "version": "A", "criterion": "mise_en_page", "severity": "low", "where": "mobile-1.jpg, hero demo card row 'Claude Son...' and model logo strip", "defect": "The model name is truncated to 'Claude Son...' and the logo strip wraps six icons plus an orphan row of two.", "fix": "Give the name column more room (smaller stats pill) and size the logos so all eight fit one row." },
+    { "version": "A", "criterion": "mise_en_page", "severity": "low", "where": "desktop-3.jpg, subtitle under 'Built for researchers who take receipts'", "defect": "The subtitle ends with a single orphan word 'it.' on its own line.", "fix": "Narrow the max width or balance the text so both lines have similar length." },
+    { "version": "A", "criterion": "confiance", "severity": "medium", "where": "desktop-fold.jpg Get started, header Sign in, 'across time' headline words; desktop-3.jpg 'Start archiving' button", "defect": "Teal-to-purple gradients on buttons and headline words drift away from the teal brand and read as generic startup decoration.", "fix": "Use solid brand teal for buttons and the accent words." },
+    { "version": "B", "criterion": "mise_en_page", "severity": "medium", "where": "desktop-1.jpg and looks/2-B-w1024-1.jpg, community capsule cards", "defect": "Cards in the same row are uneven inside: the LLM History tags wrap to two lines, titles run to two or four lines unclamped, so the prompt blocks start at different heights and leave large empty gaps above the footer divider.", "fix": "Keep tags on one line (truncate the category), clamp titles to two lines, and align the prompt blocks to the top of a fixed slot." },
+    { "version": "B", "criterion": "mise_en_page", "severity": "low", "where": "mobile-2.jpg, capsule cards", "defect": "The added monospace prompt blocks make every card taller, so the six community cards now take noticeably more scrolling on mobile.", "fix": "Clamp the prompt block to two lines on mobile, or show four cards with a 'see all' link." },
+    { "version": "B", "criterion": "clarte", "severity": "low", "where": "desktop-1.jpg capsule cards and the 'Explore public capsules' subtitle", "defect": "Raw {{VAR:MODEL_ID}} placeholders are now set in a highlighted code block, which draws more attention to them, and the subtitle has to explain the braces.", "fix": "Render placeholders as small styled chips (e.g. 'model name', 'run date') and drop the explanatory sentence." },
+    { "version": "B", "criterion": "hierarchie", "severity": "low", "where": "desktop-fold.jpg, hero demo card versus headline", "defect": "The demo card is large and bright with a strong shadow, and pulls the eye nearly as much as the headline.", "fix": "Soften its shadow or reduce it slightly so the headline clearly leads." },
+    { "version": "B", "criterion": "confiance", "severity": "low", "where": "desktop-1.jpg and mobile-2.jpg, capsule cards", "defect": "Rainbow top borders (purple, blue, green) and coloured tags on each card still look busy next to the restrained teal page.", "fix": "Use one neutral top border and a single tag colour, letting the category text carry meaning." }
+  ],
+  "regressions": [
+    { "worse_in": "B", "where": "looks/2-B-w1024-1.jpg and desktop-1.jpg, community capsule card titles", "what": "A clamps long card titles to two lines with an ellipsis; in B the Nvidia story title runs to three or four lines and makes its row taller and uneven." }
+  ],
+  "strengths": [
+    "The headline wording and the frozen-prompt demo card with cost, time and token pills explain the idea at a glance.",
+    "B's single solid teal Get started button with an outlined Sign in gives one clear first action.",
+    "B's short subtitle 'Ask AI models the same question. Compare their answers, cost and speed side by side.'"
+  ]
+}
