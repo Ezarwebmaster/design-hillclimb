@@ -1,1 +1,4 @@
-{}
+{
+  "hero-lead": "Run one prompt on hundreds of AI models with your own OpenRouter key. Compare answers, cost and speed side by side, then replay it months later.",
+  "demo-lead": "A frozen prompt from a public capsule and its latest runs. Each run fills in fields like {{VAR:MODEL_ID}} with its model and date."
+}
