@@ -1,0 +1,107 @@
+{
+  "seat": 1,
+  "model": "claude-haiku-5-5",
+  "scores": {
+    "A": {
+      "clarte": 7,
+      "hierarchie": 6,
+      "mise_en_page": 7,
+      "confiance": 7,
+      "overall": 7
+    },
+    "B": {
+      "clarte": 8,
+      "hierarchie": 9,
+      "mise_en_page": 6,
+      "confiance": 7,
+      "overall": 7
+    }
+  },
+  "better": {
+    "clarte": "B",
+    "hierarchie": "B",
+    "mise_en_page": "A",
+    "confiance": "same",
+    "overall": "same"
+  },
+  "why": "B's first screen is tighter: the outlined Sign in no longer competes with the Get started button, and the hero subtitle names the concrete action (one prompt, many models, compare cost and speed). B loses on the community cards, where the descriptions are gone and tags wrap, leaving uneven titles. Overall the two are close. Note: my captures differ slightly from the committed ones (0.3 to 1.3 percent on mobile), which the check warned about; the differences are within the page itself, not the design.",
+  "verdict": "I slightly prefer B for the first screen, but its community cards are weaker than A's.",
+  "findings": [
+    {
+      "version": "A",
+      "criterion": "hierarchie",
+      "severity": "medium",
+      "where": "desktop-fold.jpg and mobile-fold.jpg, top-right nav button",
+      "defect": "The filled gradient Sign in button has the same weight as the hero's Get started button, so it competes with the main call to action.",
+      "fix": "Keep Sign in as a secondary outlined button in the navigation, as in B."
+    },
+    {
+      "version": "A",
+      "criterion": "clarte",
+      "severity": "low",
+      "where": "desktop-fold.jpg, hero subtitle",
+      "defect": "The four-line subtitle explains the product in more words than a first-time visitor needs before the buttons.",
+      "fix": "Shorten the subtitle to two lines naming the action: one prompt, many models, compare cost and speed."
+    },
+    {
+      "version": "A",
+      "criterion": "confiance",
+      "severity": "medium",
+      "where": "desktop-1.jpg and mobile-2.jpg, community capsule cards",
+      "defect": "Card excerpts show raw template placeholders such as {{VAR:MODEL_ID}} and {{VAR:RUN_DATE}}, which look unfinished.",
+      "fix": "Replace the placeholders in the excerpts with plain sample text or a readable label such as 'model name'."
+    },
+    {
+      "version": "B",
+      "criterion": "mise_en_page",
+      "severity": "medium",
+      "where": "desktop-2.jpg, first row of community cards",
+      "defect": "The LLM History card's tag row wraps onto a second line, and the card titles sit at different heights, so the grid looks uneven.",
+      "fix": "Shorten the tag set, or give the tags a single line by dropping the research tag on narrow cards, so titles align."
+    },
+    {
+      "version": "B",
+      "criterion": "confiance",
+      "severity": "medium",
+      "where": "desktop-2.jpg and mobile-3.jpg, subtitle under 'A real capsule, straight from the archive'",
+      "defect": "The subtitle says 'Each run fills in fields like {{VAR:MODEL_ID}}', which exposes internal template syntax to visitors.",
+      "fix": "Rewrite the subtitle in plain words, for example 'A frozen prompt from a public capsule and its latest runs.'"
+    },
+    {
+      "version": "B",
+      "criterion": "clarte",
+      "severity": "low",
+      "where": "desktop-1.jpg and mobile-2.jpg, community capsule cards",
+      "defect": "The cards no longer show a description, so the empty space in each card says less about what the capsule is.",
+      "fix": "Restore a one-line description per card, as in A, while keeping B's cleaner top section."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "low",
+      "where": "desktop-1.jpg, third row third card, and mobile-3.jpg bottom card",
+      "defect": "The 'AI News image' card title is cut with an ellipsis mid-phrase, and its excerpt ends mid-sentence, so the card looks cropped.",
+      "fix": "Shorten that card's title or clamp it to two lines with a complete excerpt line, as B's titles do."
+    },
+    {
+      "version": "B",
+      "criterion": "hierarchie",
+      "severity": "low",
+      "where": "desktop-fold.jpg, model logo row below the CTAs",
+      "defect": "The grey model-logo strip sits directly under the hero buttons at the fold, adding a second row of marks that slightly dilutes the headline-then-button reading order.",
+      "fix": "Move the logo strip lower, under the capsule card, or reduce its opacity so the CTAs remain the next stop after the headline."
+    }
+  ],
+  "regressions": [
+    {
+      "worse_in": "B",
+      "where": "desktop-2.jpg, community cards",
+      "what": "Card descriptions were removed; in A each card explains the capsule, in B the cards are title-only."
+    }
+  ],
+  "strengths": [
+    "B's hero: the outlined Sign in keeps the Get started button as the clear main action.",
+    "A's community cards carry a description and a clean title row on desktop.",
+    "Both versions keep the same mobile section order and clear card spacing."
+  ]
+}
