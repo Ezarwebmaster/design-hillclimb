@@ -1,39 +1,68 @@
-/* Round 1: every real example reads as finished, and the headline opens the page. */
-
-/* Hero: the headline opens the page; the abstract pill goes. */
-[data-hc="hero-badge"] { display: none; }
-[data-hc="hero-lead"] { max-width: 34rem; text-wrap: pretty; }
-
-/* One filled button per screen: Sign in becomes a quiet outlined button. */
+/* First screen: one primary action and a legible comparison next to it. */
 [data-hc="nav"] button {
-  background: #fff;
-  color: #0f766e;
-  border: 1px solid #99d5cf;
+  color: #115e59;
+  background: white;
+  border: 1px solid #94c9c3;
   box-shadow: none;
 }
-
-/* Leads wrap in balanced lines (no orphan word). */
-[data-hc="community-lead"], [data-hc="how-lead"], [data-hc="demo-lead"],
-[data-hc="features-lead"], [data-hc="cta-lead"] { text-wrap: balance; }
-
-/* Community cards: the raw prompt source goes, the title leads,
-   and the badges wrap instead of cutting the category. */
-[data-hc="capsule-card"] p { display: none; }
-[data-hc="capsule-card"] h3 { font-size: 1.125rem; line-height: 1.35; }
-[data-hc="capsule-card"] > :first-child > :first-child > * { flex-wrap: wrap; row-gap: 6px; }
-[data-hc="capsule-card"] > :first-child > :first-child > * > * { flex: 0 1 auto; max-width: 100%; }
-
-/* Live demo: the prompt preview ends on its fourth full line;
-   the bottom padding becomes a border the clipped line cannot enter. */
-[data-hc="demo-capsule"] h3 + p {
-  padding-bottom: 0;
-  border-bottom: 12px solid transparent;
-  box-shadow: 0 1px 0 #e5e7eb;
+[data-hc="nav"] button:hover { background: #f0fdfa; }
+[data-hc="hero-badge"] { display: none; }
+[data-hc="hero-title"] span { background: none; color: #0f766e; -webkit-text-fill-color: currentColor; }
+[data-hc="hero-lead"] { max-width: 31rem; color: #374151; text-wrap: balance; }
+[data-hc="hero-cta"], [data-hc="cta-primary"] {
+  background: #0f766e;
+  box-shadow: 0 2px 4px #134e4a26;
 }
+[data-hc="hero-cta"]:hover, [data-hc="cta-primary"]:hover { background: #115e59; }
+[data-hc="hero-mock"] { width: 100%; max-width: 30rem; }
+[data-hc="hero-mock"] > * > :nth-child(2) > * > :last-child { color: #115e59; }
+[data-hc="logos-label"] { text-wrap: balance; }
 
-/* Phones: in the hero example, the model name keeps its line, metrics go below. */
 @media (max-width: 640px) {
-  [data-hc="hero-mock"] > * > :nth-child(2) > * { flex-wrap: wrap; row-gap: 6px; }
+  [data-hc="hero"] :has(> [data-hc="hero-mock"]) { padding-top: 2.25rem; row-gap: 2rem; }
+  [data-hc="hero-lead"] { margin-top: 1.125rem !important; font-size: 1.0625rem; line-height: 1.55; }
+  [data-hc="hero-actions"] { margin-top: 1.5rem !important; }
+  [data-hc="logos"] :has(> :nth-child(8)) { gap: clamp(.5rem, 4vw, 1.375rem); }
+  [data-hc="hero-mock"] > * { padding: 1rem; }
+  [data-hc="hero-mock"] > * > :nth-child(2) > * {
+    padding-inline: .5rem;
+    gap: .25rem;
+    flex-wrap: wrap;
+  }
+  [data-hc="hero-mock"] > * > :nth-child(2) > * > :first-child { flex-shrink: 0; }
+}
+@media (min-width: 360px) and (max-width: 640px) {
+  [data-hc="hero-actions"] { flex-direction: row; }
+  [data-hc="hero-actions"] > * { padding-inline: .75rem; flex: 1; }
+}
+@media (max-width: 374px) {
   [data-hc="hero-mock"] > * > :nth-child(2) > * > :first-child { flex-basis: 100%; }
   [data-hc="hero-mock"] > * > :nth-child(2) > * > :last-child { margin-left: 22px; }
+}
+
+/* Show the source prompts as source, with the same visual key in both previews. */
+[data-hc="community-lead"], [data-hc="demo-lead"], [data-hc="features-lead"] { text-wrap: balance; }
+[data-hc="capsule-card"] > :first-child > :first-child > * { flex-wrap: wrap; row-gap: .375rem; }
+[data-hc="capsule-card"] > :first-child > :first-child > * > * { flex: 0 1 auto; max-width: 100%; }
+[data-hc="capsule-card"] h3 {
+  display: block;
+  line-height: 1.35;
+  margin-block: .625rem;
+  overflow-wrap: anywhere;
+}
+[data-hc="capsule-card"] p, [data-hc="demo-capsule"] h3 + p {
+  background: #f4f8f8;
+  color: #344750;
+  font-family: "JetBrains Mono", monospace;
+  border: 0;
+  box-shadow: -3px 0 #99d5cf;
+  margin-left: 3px;
+  padding: 0 .75rem;
+  border-block: .625rem solid #f4f8f8;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+[data-hc="capsule-card"] p { font-size: .75rem; line-height: 1.6; -webkit-line-clamp: 3; }
+@media (min-width: 640px) and (max-width: 1023px) {
+  [data-hc="demo-capsule"] :has(> :nth-child(3)):not(:has(h3)) { grid-template-columns: 1fr; }
 }
