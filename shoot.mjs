@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Design Hillclimb · the capture script (shoot 1.1.0).
+// Design Hillclimb · the capture script (shoot 1.1.1).
 //
 // A Relay step never runs the copy in its own tree: `bash ../check.sh --todo`
 // prints the exact command, which reads this file from the commit the capsule
@@ -32,7 +32,7 @@ import { createHash, randomInt } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
-const VERSION = '1.1.0'
+const VERSION = '1.1.1'
 const args = process.argv.slice(2)
 const flag = name => args.includes(`--${name}`)
 const opt = name => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined }
@@ -135,14 +135,28 @@ async function openPage(vp, patch, opts = {}) {
 
 // The first screen, then the page in slices of about two screens.
 const MAX_SLICES = 10
+// A picture with animations run to their end (a fade-in or a transition caught
+// halfway would make two captures of one page differ).
+const snap = (page, o) => page.screenshot({ type: 'jpeg', animations: 'disabled', ...o })
+// The same picture twice in a row, or the page is still settling: try again.
+async function settled(page, o) {
+  let a = await snap(page, o)
+  for (let i = 0; i < 4; i++) {
+    await page.waitForTimeout(250)
+    const b = await snap(page, o)
+    if (b.equals(a)) return b
+    a = b
+  }
+  return a
+}
 async function views(page, vp, quality) {
-  const out = { fold: await page.screenshot({ type: 'jpeg', quality }) }
+  const out = { fold: await settled(page, { quality }) }
   const height = await page.evaluate(() => Math.ceil(Math.max(document.documentElement.scrollHeight, document.body.scrollHeight)))
   const n = Math.min(MAX_SLICES, Math.max(1, Math.ceil(height / (vp.height * 2))))
   const slice = Math.ceil(height / n)
   for (let i = 0; i < n; i++) {
     const y = i * slice, h = Math.min(slice, height - y)
-    out[String(i + 1)] = await page.screenshot({ type: 'jpeg', quality, fullPage: true, clip: { x: 0, y, width: vp.width, height: h } })
+    out[String(i + 1)] = await settled(page, { quality, fullPage: true, clip: { x: 0, y, width: vp.width, height: h } })
   }
   return out
 }
@@ -238,7 +252,7 @@ async function look(round, seat) {
       const scrollY = await page.evaluate(() => window.scrollY)
       const pad = 24, x = Math.max(0, Math.floor(box.x - pad)), y = Math.max(0, Math.floor(box.y + scrollY - pad))
       const clip = { x, y, width: Math.min(vp.width - x, Math.ceil(box.width + 2 * pad)), height: Math.min(1400, Math.ceil(box.height + 2 * pad)) }
-      save(`${vp.name}-${hover ? 'hover' : 'zoom'}-${what.hook}${what.index > 1 ? `-${what.index}` : ''}`, await page.screenshot({ type: 'jpeg', quality: 80, fullPage: true, clip }))
+      save(`${vp.name}-${hover ? 'hover' : 'zoom'}-${what.hook}${what.index > 1 ? `-${what.index}` : ''}`, await snap(page, { quality: 80, fullPage: true, clip }))
     } else if (tab) {
       for (let i = 0; i < tab; i++) await page.keyboard.press('Tab')
       await page.waitForTimeout(200)
@@ -251,7 +265,7 @@ async function look(round, seat) {
         return `focus on <${el.tagName.toLowerCase()}> "${label}"${hook ? ` inside "${hook}"` : ''}`
       })
       await page.waitForTimeout(200)
-      save(`${vp.name}-tab${tab}`, await page.screenshot({ type: 'jpeg', quality: 80 }))
+      save(`${vp.name}-tab${tab}`, await snap(page, { quality: 80 }))
     } else {
       for (const [name, jpg] of Object.entries(await views(page, vp, 75))) save(`${vp.name}-${name}`, jpg)
     }

@@ -236,3 +236,22 @@ test('the rules come from the pinned commit, not from the tree', () => {
     assert.match(t, /--look A or --look B/)
   } finally { r.done() }
 })
+
+test('a model id counts whatever spelling the client gives it', () => {
+  const r = setup()
+  try {
+    // Claude Code writes claude-haiku-5-5; the platform records anthropic/claude-haiku-5.5.
+    r.shots(0); r.judge(0, 1, 'claude-haiku-5-5', { prefer: 'same', newScore: 7, keptScore: 7 }); r.commit(HAIKU, 1)
+    r.judge(0, 2, 'gpt-5-5-codex', { prefer: 'same', newScore: 7, keptScore: 7 }); r.commit(CODEX, 2)
+    assert.doesNotMatch(r.run('--tally').out, /does not count/)
+    r.write('patch/style.css', css); r.write('jury/round-1/design-notes.md', 'Tighter hero.'); r.shots(1)
+    let c = r.run(); assert.equal(c.code, 0, c.out); r.commit(OPUS, 3)
+    // The designer may not judge its own round under another spelling.
+    r.judge(1, 1, 'claude-opus-5-5[1m]'); c = r.run(); assert.equal(c.code, 1); assert.match(c.out, /cannot judge its own work/)
+    r.judge(1, 1, 'claude-haiku-5-5'); c = r.run(); assert.equal(c.code, 0, c.out); r.commit(HAIKU, 4)
+    r.judge(1, 2, 'openai/gpt-5.5-codex'); c = r.run(); assert.equal(c.code, 0, c.out); r.commit(CODEX, 5)
+    const t = r.run('--tally').out
+    assert.doesNotMatch(t, /does not count/)
+    assert.match(t, /Round 1 · designer anthropic\/claude-opus-5.5: KEPT/)
+  } finally { r.done() }
+})

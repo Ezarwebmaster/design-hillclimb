@@ -16,7 +16,7 @@ Make the page better for a first-time visitor, judged on the four criteria of `B
 - Style only through `[data-hc="…"]` selectors (the hooks `--todo` lists), optionally followed by element names, combinators and pseudo-classes: no classes, no ids, no other attributes.
 - Replace only the short texts `--todo` lists, in `patch/text.json` (`{ "hook": "new text" }`). The hero headline keeps its words.
 - Keep the settled decisions of `BRIEF.md`: teal and the hourglass logo, Manrope and Inter, every section, the navigation links.
-- Take the captures, then open all four pictures and look at them before you finish. If something looks broken, fix it and capture again.
+- Take the captures, then open every picture of your version (`new-…`: the first screen and each slice, desktop and mobile) and look at them before you finish. If something looks broken, fix it and capture again.
 - Write in `jury/round-<n>/design-notes.md`, in at most 120 words, what you changed and why. The judges are told not to read it.
 
 ## Judge

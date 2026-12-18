@@ -18,7 +18,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
-const VERSION = '1.1.0'
+const VERSION = '1.1.1'
 const RELAY_EMAIL = 'relay@llmtimemachine.com' // committer of every step the platform replays or pushes
 const MATCH = 0.003 // the share of pixels a judge's captures may differ from the committed ones
 const SIDES = ['A', 'B']
@@ -105,7 +105,10 @@ function modelOf(path) {
   const log = tryGit('log', '--diff-filter=A', '--format=%B%x00', '-n', '1', '--', path)
   return log?.match(/^Model: (.+)$/m)?.[1]?.trim() || null
 }
-const sameModel = (a, b) => !!a && !!b && a.replace(/^openrouter\//, '').toLowerCase() === b.replace(/^openrouter\//, '').toLowerCase()
+// One model, however a client spells it: anthropic/claude-haiku-5.5,
+// claude-haiku-5-5, claude-haiku-5-5[1m] and openrouter/... are the same.
+const modelKey = m => String(m).toLowerCase().trim().replace(/\[[^\]]*\]$/, '').replace(/^.*\//, '').replace(/[._:\s]+/g, '-').replace(/-\d{8}$/, '')
+const sameModel = (a, b) => !!a && !!b && modelKey(a) === modelKey(b)
 
 /* ── Rounds, votes and verdicts ── */
 
