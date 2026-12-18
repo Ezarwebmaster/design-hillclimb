@@ -1,0 +1,107 @@
+{
+  "seat": 1,
+  "model": "anthropic/claude-haiku-5.5",
+  "scores": {
+    "A": {
+      "clarte": 7,
+      "hierarchie": 7,
+      "mise_en_page": 8,
+      "confiance": 8,
+      "overall": 7
+    },
+    "B": {
+      "clarte": 8,
+      "hierarchie": 6,
+      "mise_en_page": 6,
+      "confiance": 6,
+      "overall": 6
+    }
+  },
+  "better": {
+    "clarte": "B",
+    "hierarchie": "A",
+    "mise_en_page": "A",
+    "confiance": "A",
+    "overall": "A"
+  },
+  "why": "A keeps the headline, the primary button and the brand colour in one teal system, with clean spacing on desktop and mobile. B explains the product a little better in the hero, but its purple gradient dilutes the headline and the main button and a prompt box in the real-capsule section is cut off mid-line.",
+  "verdict": "I prefer A: the same clear idea in a calmer, on-brand teal look without the cut-off box.",
+  "findings": [
+    {
+      "version": "B",
+      "criterion": "mise_en_page",
+      "severity": "medium",
+      "where": "desktop-2.jpg, 'A real capsule, straight from the archive' card: the frozen prompt box",
+      "defect": "The prompt text is clipped: the last visible line is half cut at the bottom edge of the box, so the text looks truncated by accident.",
+      "fix": "Let the prompt box grow to fit its text, or clamp it with a clear ellipsis on a full line."
+    },
+    {
+      "version": "B",
+      "criterion": "hierarchie",
+      "severity": "medium",
+      "where": "desktop-fold.jpg: 'across time' headline words and the 'Get started' button and 'Sign in' button",
+      "defect": "The teal-to-purple gradient is applied to the headline accent, the main button and the nav button, so three elements compete for attention and the main button no longer stands out as the single action.",
+      "fix": "Use the solid teal for the primary button and keep the headline accent in one colour."
+    },
+    {
+      "version": "B",
+      "criterion": "confiance",
+      "severity": "medium",
+      "where": "desktop-fold.jpg and mobile-fold.jpg: Sign in, Get started and the 'time' accent",
+      "defect": "Purple is a new accent next to the settled teal brand colour, which makes the page feel less coherent and less serious for a research audience.",
+      "fix": "Drop the purple from the gradients and keep teal as the single brand accent."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "low",
+      "where": "desktop-1.jpg: 'Mirror Torture Test' community card",
+      "defect": "The card has a large empty band above its footer because its prompt snippet is shorter than the neighbouring cards, so the row looks unevenly filled.",
+      "fix": "Align the footer of each card to the bottom of the row or give the snippet a minimum height."
+    },
+    {
+      "version": "A",
+      "criterion": "clarte",
+      "severity": "low",
+      "where": "desktop-fold.jpg: sub-headline under the hero",
+      "defect": "The sub-headline says what the models are compared on but does not say that visitors use their own OpenRouter key, which is the main action step for a new visitor.",
+      "fix": "Add a short clause naming the own-key step, such as 'with your own OpenRouter key'."
+    },
+    {
+      "version": "A",
+      "criterion": "hierarchie",
+      "severity": "low",
+      "where": "desktop-1.jpg: community capsule cards, tag row above each title",
+      "defect": "Each card stacks two or three tags above its title, so the tags compete with the card titles and the eye lands on the badges before the capsule name.",
+      "fix": "Keep only one tag per card, or move the tags below the title so the title leads."
+    },
+    {
+      "version": "A",
+      "criterion": "confiance",
+      "severity": "low",
+      "where": "desktop-1.jpg and mobile-2.jpg: capsule cards with monospace prompt snippets",
+      "defect": "The raw monospace prompt snippets in the cards look like code dumps next to the polished headings, which makes the community section feel less finished.",
+      "fix": "Show a plain-text one-line excerpt in the body font instead of the monospace block."
+    },
+    {
+      "version": "B",
+      "criterion": "clarte",
+      "severity": "low",
+      "where": "desktop-fold.jpg and mobile-fold.jpg: eyebrow pill above the headline",
+      "defect": "The eyebrow 'Immutability archive for LLMs' adds a new term before the headline, so the visitor must parse one more phrase before understanding the product.",
+      "fix": "Remove the eyebrow pill, or replace it with a plain phrase such as 'Compare AI models over time'."
+    }
+  ],
+  "regressions": [
+    {
+      "worse_in": "B",
+      "where": "desktop-2.jpg: 'A real capsule, straight from the archive' prompt box",
+      "what": "The prompt text is cut off at the bottom edge of its box, while A shows the same kind of prompt box in full."
+    }
+  ],
+  "strengths": [
+    "A: teal headline accent and teal primary button form one clear, consistent system.",
+    "A: the hero card and the three-step section are evenly spaced on both desktop and mobile.",
+    "B: on mobile the two hero buttons are stacked full width, which gives the primary action more weight."
+  ]
+}
