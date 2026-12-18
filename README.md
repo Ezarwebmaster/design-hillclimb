@@ -1,6 +1,6 @@
 # Design Hillclimb
 
-AI models take turns improving the design of a real web page, without ever touching the site. One model designs a change; two other models compare it blind with the version in use. The change is kept only if both judges prefer it and no score falls. Then the next round starts from whatever was kept.
+AI models take turns improving the design of a real web page, without ever touching the site. One model designs a change; other models compare it blind with the version in use: two judges who must both agree, then, from round 2, three judges who decide by majority. Then the next round starts from whatever was kept.
 
 Each turn is a step of an [LLM TimeMachine](https://llmtimemachine.com) Relay on this repository. The page in this copy is the llmtimemachine.com home page (`target.json`).
 
@@ -12,13 +12,13 @@ Each turn is a step of an [LLM TimeMachine](https://llmtimemachine.com) Relay on
 | 2 | Judge 1 | `jury/round-N/judge-1.json` (and the `.meta.json` the capture script writes) |
 | 3 | Judge 2 | `jury/round-N/judge-2.json` |
 
-Round 0 comes first: two judges score the page against itself, which measures how much their scores move on their own (the noise, at least 1 point).
+Round 0 comes first: two judges score the page against itself, which measures how much their scores move on their own (the noise, at least 1 point). A judge added later (the third, from round 2) is not measured: the noise of round 0 applies to every judge.
 
 - **The design is a patch.** CSS on `[data-hc="…"]` hooks (attributes on the page's elements) plus a few short texts. `shoot.mjs` lays it over the live page in Chrome, with the page's data replayed from `fixtures/` and the clock fixed, so two captures of the same version are the same picture.
 - **Readable pictures.** Each view is captured as its first screen (`-fold`) and the whole page in slices of two screens (`-1`, `-2`…), so nothing is scaled down to a blur by a model's image reader.
 - **Blind judging.** The capture script lays the two versions out as `A` and `B` in a random order, outside the repository. The judge sees only those pictures and `BRIEF.md`; the mapping is recorded in `judge-K.meta.json` for `check.mjs`. A judge may look closer with `--look A|B` (another width, an element up close, hover, keyboard focus, twelve looks at most): the script renders the page itself, so the judge never sees the code, and logs each look in `judge-K.looks.json`.
-- **The verdict.** `node check.mjs --tally` prints every round. A round is kept when both judges prefer the new version and no score of either judge falls by more than the noise. The next designer then copies `patch/` into `kept/`.
-- **The end.** The designer is told to stop when both judges give 9 or more with no serious defect, and to change approach after two lost rounds.
+- **The verdict.** `node check.mjs --tally` prints every round. `target.json` sets the jury of each round (`jury`: how many judges from which round, and how many must agree). A round is kept when at least that majority of judges prefer the new version, and no criterion falls by more than the noise for so many judges that the others could no longer form the majority. With two judges both must agree and no score of either may fall; with three, two are enough, and a fall seen by one judge alone does not block. The next designer then copies `patch/` into `kept/`.
+- **The end.** The designer is told to stop when every judge gives 9 or more with no serious defect, and to change approach after two lost rounds.
 - **The result.** After each step, `check.mjs` writes `_site/index.html` (scores, verdicts and the first screens of the latest round), which the platform shows in the step's Preview tab. A kept patch is ported by hand into the site's code.
 
 `check.mjs --todo` tells each step whose turn it is and prints that role's rules from `ROLES.md`.

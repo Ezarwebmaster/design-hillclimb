@@ -9,7 +9,7 @@ A Relay step does not read this file: `bash ../check.sh --todo` prints its own r
 - Never edit `target.json`, `BRIEF.md`, `ROLES.md`, `check.mjs`, `shoot.mjs`, `fixtures/`, or the files of another round or another judge.
 
 ## Designer
-Make the page better for a first-time visitor, judged on the four criteria of `BRIEF.md`. A jury of two other models will compare your version with the kept one, without knowing which is which. Your version is kept only if both judges prefer it and no score falls.
+Make the page better for a first-time visitor, judged on the four criteria of `BRIEF.md`. A jury of other models (two or three; `--todo` says how many and the rule of your round) will compare your version with the kept one, without knowing which is which. Your version is kept only if enough judges prefer it and no score falls for too many of them.
 - Start where `--todo` says: it tells you whether the last round was kept, and what to copy first.
 - Read the judges' findings that `--todo` lists, and fix what they agree on first, then the most serious defects.
 - Make one coherent change, not a pile of small ones. Removing or simplifying is often better than adding.
@@ -20,7 +20,7 @@ Make the page better for a first-time visitor, judged on the four criteria of `B
 - Write in `jury/round-<n>/design-notes.md`, in at most 120 words, what you changed and why. The judges are told not to read it.
 
 ## Judge
-Compare two versions of the page as a visitor would, and say which is better. You are one of two independent judges.
+Compare two versions of the page as a visitor would, and say which is better. You are one of several independent judges.
 - Run the capture command `--todo` gives you. It checks the round's pictures and lays them out as `A` and `B`, in a random order, in its own folder.
 - Judge only from that folder: its `brief.md` and the pictures in `A/` and `B/`. Do not open `patch/`, `kept/`, `design-notes.md`, the other judges' files, your own `.meta.json` file or `git log`: the verdict must come from the pictures alone.
 - Open every picture: the first screens, then every slice. Compare the same view side by side, desktop and mobile.

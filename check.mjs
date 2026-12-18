@@ -18,7 +18,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
-const VERSION = '1.1.1'
+const VERSION = '1.2.0'
 const RELAY_EMAIL = 'relay@llmtimemachine.com' // committer of every step the platform replays or pushes
 const MATCH = 0.003 // the share of pixels a judge's captures may differ from the committed ones
 const SIDES = ['A', 'B']
@@ -112,6 +112,16 @@ const sameModel = (a, b) => !!a && !!b && modelKey(a) === modelKey(b)
 
 /* ── Rounds, votes and verdicts ── */
 
+// The jury of round n: how many judges, and how many must prefer the new
+// version. target.json may change it from a given round on ("jury"); a jury
+// of two needs both, which was the rule before.
+function juryOf(T, n) {
+  const steps = Array.isArray(T.jury) && T.jury.length ? T.jury : [{ from_round: 0, judges: T.judges ?? 2, majority: T.judges ?? 2 }]
+  const j = steps.filter(x => x.from_round <= n).sort((a, b) => b.from_round - a.from_round)[0] || steps[0]
+  return { judges: j.judges, majority: j.majority ?? j.judges }
+}
+const seatsOf = (T, n) => Array.from({ length: juryOf(T, n).judges }, (_, i) => String(i + 1))
+
 function rounds(view, T) {
   const out = new Map()
   for (const p of view.files) {
@@ -126,7 +136,7 @@ function rounds(view, T) {
     const k = m[2].match(/^judge-(\d)\.meta\.json$/)
     if (k) r.metas[k[1]] = parse(view.text(p)) ?? null
   }
-  for (const r of out.values()) r.complete = Array.from({ length: T.judges }, (_, i) => String(i + 1)).every(s => isObj(r.judges[s]) && isObj(r.metas[s]))
+  for (const r of out.values()) r.complete = seatsOf(T, r.n).every(s => isObj(r.judges[s]) && isObj(r.metas[s]))
   return out
 }
 
@@ -154,27 +164,40 @@ function noiseOf(T, all) {
   return Math.max(1, max)
 }
 
-// A round's verdict: kept only if every judge picks the new version and no
-// score of any judge falls by more than the noise. A tie is a loss.
+// A round's verdict. Kept only if enough judges (the jury's majority) pick the
+// new version, and no criterion falls by more than the noise for so many
+// judges that the others could no longer form that majority (with two judges
+// who must both agree: no score of either may fall). A tie is a loss.
 function verdict(T, all, n) {
   const r = all.get(n)
   if (!r?.complete) return null
   const noise = noiseOf(T, all) ?? 1
-  const votes = Object.keys(r.judges).sort().map(s => vote(T, r, s))
-  const reasons = []
-  for (const v of votes) {
-    if (v.recorded && !sameModel(v.declared, v.recorded)) reasons.push(`judge ${v.seat} declared ${v.declared} but the platform recorded ${v.recorded}: the vote does not count`)
-    if (n > 0 && v.pick !== 'new') reasons.push(`judge ${v.seat} ${v.pick === 'kept' ? 'prefers the kept version' : 'sees no difference that matters'}`)
-    for (const k of v.keys) if (n > 0 && v.kept[k] - v.new[k] > noise) reasons.push(`judge ${v.seat}: ${k} falls from ${v.kept[k]} to ${v.new[k]} (noise ${noise})`)
+  const jury = juryOf(T, n)
+  const votes = seatsOf(T, n).map(s => vote(T, r, s))
+  const reasons = [], notes = []
+  const counts = v => !v.recorded || sameModel(v.declared, v.recorded)
+  for (const v of votes) if (!counts(v)) reasons.push(`judge ${v.seat} declared ${v.declared} but the platform recorded ${v.recorded}: the vote does not count`)
+  if (n > 0) {
+    const valid = votes.filter(counts)
+    const yes = valid.filter(v => v.pick === 'new')
+    for (const v of valid) if (v.pick !== 'new') notes.push(`judge ${v.seat} ${v.pick === 'kept' ? 'prefers the kept version' : 'sees no difference that matters'}`)
+    if (yes.length < jury.majority) reasons.push(`${yes.length} of ${jury.judges} judges prefer the new version: ${jury.majority} needed`)
+    const blocking = jury.judges - jury.majority + 1
+    for (const k of votes[0]?.keys || []) {
+      const falls = valid.filter(v => v.kept[k] - v.new[k] > noise)
+      const say = falls.map(v => `judge ${v.seat}: ${k} falls from ${v.kept[k]} to ${v.new[k]}`).join('; ')
+      if (falls.length >= blocking) reasons.push(`${say} (noise ${noise})`)
+      else if (falls.length) notes.push(`${say} (noise ${noise}; one judge alone does not block)`)
+    }
+    if (reasons.length) reasons.push(...notes)
   }
-  return { n, kept: n > 0 && !reasons.length, reasons, votes, noise }
+  return { n, kept: n > 0 && !reasons.length, reasons, notes: reasons.length ? [] : notes, votes, noise, jury }
 }
 
 // Where the climb stands at a view of the repository.
 function state(T, view) {
   const all = rounds(view, T)
-  const seats = Array.from({ length: T.judges }, (_, i) => String(i + 1))
-  const missingSeat = r => seats.find(s => !isObj(r.judges[s]) || !isObj(r.metas[s]))
+  const missingSeat = r => seatsOf(T, r.n).find(s => !isObj(r.judges[s]) || !isObj(r.metas[s]))
   const r0 = all.get(0)
   if (!r0?.complete) return { all, role: 'judge', round: 0, seat: r0 ? missingSeat(r0) : '1' }
   const last = Math.max(0, ...[...all.keys()].filter(n => n > 0 && all.get(n).shot))
@@ -393,6 +416,8 @@ function todo(T, before, S) {
     let streak = 0
     for (const n of lost) { if (verdict(T, S.all, n)?.kept) break; streak++ }
     if (streak >= 2) p(`${streak} rounds in a row were not kept: change your approach, do not retry the same idea.`)
+    const J = juryOf(T, S.round)
+    p(J.majority === J.judges ? `This round has ${J.judges} judges: your version is kept only if all of them prefer it and no score falls by more than the noise.` : `This round has ${J.judges} judges: your version is kept if at least ${J.majority} of them prefer it, and no criterion falls by more than the noise for ${J.judges - J.majority + 1} of them or more.`)
     if (S.round > T.rounds_budget) p(`The climb has used its budget of ${T.rounds_budget} rounds: continue only if the owner's instruction says so.`)
     const last = verdict(T, S.all, S.round - 1)
     if (last) {
@@ -417,7 +442,7 @@ function todo(T, before, S) {
     p(`Take the captures (the brief's capture command, followed by): ${shoot}`,
       `It prints the folder to judge from. To look closer at one version, run the same command again followed by --look A or --look B and one of: --width <px> (the whole page at another width), --zoom <hook> (one element up close), --hover <hook> (an element under the mouse), --tab <n> (where keyboard focus is after n Tab presses). Add :2, :3… to a hook for its second, third… occurrence. Twelve looks at most.`,
       `Then write jury/round-${S.round}/judge-${S.seat}.json in the shape its brief.md gives, with "seat": ${S.seat} and "model": the exact id of the model you are running on.`)
-    if (S.round > 0) p('You may not judge a round you designed, nor be the same model as the other judge.')
+    if (S.round > 0) p(`You are one of ${juryOf(T, S.round).judges} judges of this round. You may not judge a round you designed, nor be the same model as another judge.`)
   }
   if (noise != null) p('', `Noise measured in round 0: ${noise} point${noise === 1 ? '' : 's'}.`)
   p('', rolesText(S.role === 'designer' ? 'designer' : 'judge'), '', `Before you finish: ${CMD} must print OK. It compares your files with the commit your step started from.`)
@@ -437,6 +462,7 @@ function tallyLines(T, S) {
     L.push(`Round ${n}${designer ? ` · designer ${designer}` : ''}: ${n === 0 ? 'starting point' : v.kept ? 'KEPT' : 'not kept'}`)
     for (const x of v.votes) L.push(`  judge ${x.seat} (${x.declared}): prefers ${x.pick} · overall kept ${x.kept.overall} → new ${x.new.overall} · ${x.verdict}`)
     for (const r of v.reasons) L.push(`  - ${r}`)
+    for (const r of v.notes || []) L.push(`  · ${r}`)
   }
   return L
 }
@@ -454,7 +480,7 @@ function writeReport(T, view, S) {
     const votes = v ? v.votes : Object.keys(r.judges).filter(s => isObj(r.metas[s]) && isObj(r.judges[s])).map(s => vote(T, r, s))
     const rows = votes.map(x => `<tr><td>Judge ${x.seat}<br><small>${esc(x.declared)}</small></td><td>${esc(x.pick)}</td>${x.keys.map(k => `<td>${esc(x.kept[k])} → ${esc(x.new[k])}</td>`).join('')}<td>${esc(x.verdict)}</td></tr>`).join('')
     const table = votes.length ? `<div class="scroll"><table><tr><th>Judge</th><th>Prefers</th>${[...T.criteria.map(c => c.name), 'Overall'].map(h => `<th>${esc(h)}</th>`).join('')}<th>Verdict</th></tr>${rows}</table></div>` : ''
-    const reasons = v?.reasons.length ? `<ul>${v.reasons.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''
+    const reasons = v && (v.reasons.length || v.notes?.length) ? `<ul>${[...v.reasons, ...(v.notes || [])].map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''
     const notes = view.text(`jury/round-${n}/design-notes.md`)
     // Only the first screens: the report is stored for every step. The whole
     // pages are in the repository, in jury/round-<n>/shots/.

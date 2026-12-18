@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url'
 
 const SRC = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const sha256 = b => createHash('sha256').update(b).digest('hex')
-const CODEX = 'openai/gpt-5.5-codex', HAIKU = 'anthropic/claude-haiku-5.5', OPUS = 'anthropic/claude-opus-5.5'
+const CODEX = 'openai/gpt-5.5-codex', HAIKU = 'anthropic/claude-haiku-5.5', OPUS = 'anthropic/claude-opus-5.5', SOL = 'openai/gpt-6.2-sol'
 
 function setup() {
   const dir = mkdtempSync(join(tmpdir(), 'hc-test-'))
@@ -129,7 +129,8 @@ test('a round is lost when one judge prefers the kept version or a score falls',
     r.judge(1, 1, CODEX); r.commit(CODEX, 4)
     r.judge(1, 2, HAIKU, { prefer: 'kept', newScore: 6, keptScore: 8 }); r.commit(HAIKU, 5)
     const t = r.run('--todo').out
-    assert.match(t, /Round 1 was NOT kept \(judge 2 prefers the kept version; judge 2: clarte falls from 8 to 6/)
+    assert.match(t, /Round 1 was NOT kept \(1 of 2 judges prefer the new version: 2 needed; judge 2: clarte falls from 8 to 6 \(noise 1\); judge 2: hierarchie falls/)
+    assert.match(t, /judge 2 prefers the kept version/)
     // The kept patch must not move, and the new one must differ from it.
     r.write('kept/style.css', css); r.shots(2)
     let c = r.run(); assert.match(c.out, /kept\/ must not change: the last round was not kept/)
@@ -147,6 +148,7 @@ test('after two lost rounds the designer is told to change approach', () => {
       r.write('patch/style.css', css + `/* try ${n} */\n[data-hc="cta"] { padding: ${n * 10}px; }\n`); r.shots(n); r.commit(OPUS, step++)
       r.judge(n, 1, CODEX, { prefer: 'kept' }); r.commit(CODEX, step++)
       r.judge(n, 2, HAIKU, { prefer: 'kept' }); r.commit(HAIKU, step++)
+      if (n >= 2) { r.judge(n, 3, SOL, { prefer: 'kept' }); r.commit(SOL, step++) }
     }
     assert.match(r.run('--todo').out, /2 rounds in a row were not kept/)
   } finally { r.done() }
@@ -254,4 +256,65 @@ test('a model id counts whatever spelling the client gives it', () => {
     assert.doesNotMatch(t, /does not count/)
     assert.match(t, /Round 1 · designer anthropic\/claude-opus-5.5: KEPT/)
   } finally { r.done() }
+})
+
+// From round 2 the jury has three judges and a majority of two (target.json).
+function lostRound1(r) {
+  calibrate(r)
+  r.write('patch/style.css', css); r.shots(1); r.commit(OPUS, 3)
+  r.judge(1, 1, CODEX, { prefer: 'same', newScore: 7, keptScore: 7 }); r.commit(CODEX, 4)
+  r.judge(1, 2, HAIKU); r.commit(HAIKU, 5)
+  r.write('patch/style.css', css + '[data-hc="footer"] { padding: 40px 0; }\n'); r.shots(2); r.commit(OPUS, 6)
+}
+
+test('round 2 has three judges, and two of them are enough to keep a version', () => {
+  const r = setup()
+  try {
+    lostRound1(r)
+    assert.match(r.run('--tally').out, /Round 1 · designer anthropic\/claude-opus-5.5: not kept\n[\s\S]*1 of 2 judges prefer the new version: 2 needed/)
+    r.judge(2, 1, CODEX); r.commit(CODEX, 7)
+    r.judge(2, 2, HAIKU); r.commit(HAIKU, 8)
+    let t = r.run('--todo').out
+    assert.match(t, /JUDGE 3 of round 2/)
+    assert.match(t, /You are one of 3 judges of this round/)
+    // The third judge prefers the kept version and sees a score fall: alone, it does not block.
+    r.judge(2, 3, SOL, { prefer: 'kept', newScore: 6, keptScore: 8 })
+    const c = r.run(); assert.equal(c.code, 0, c.out); r.commit(SOL, 9)
+    t = r.run('--tally').out
+    assert.match(t, /Round 2 · designer anthropic\/claude-opus-5.5: KEPT/)
+    assert.match(t, /judge 3: clarte falls from 8 to 6 \(noise 1; one judge alone does not block\)/)
+    assert.match(r.run('--todo').out, /Round 2 was KEPT/)
+  } finally { r.done() }
+})
+
+test('with three judges, one vote for the new version or a fall seen by two judges loses the round', () => {
+  for (const [a, b, c, why] of [
+    [{ prefer: 'new' }, { prefer: 'kept' }, { prefer: 'same', newScore: 7, keptScore: 7 }, /1 of 3 judges prefer the new version: 2 needed/],
+    [{ prefer: 'new', newScore: 6, keptScore: 8 }, { prefer: 'new', newScore: 6, keptScore: 8 }, { prefer: 'new' }, /judge 1: clarte falls from 8 to 6; judge 2: clarte falls from 8 to 6 \(noise 1\)/],
+  ]) {
+    const r = setup()
+    try {
+      lostRound1(r)
+      r.judge(2, 1, CODEX, a); r.commit(CODEX, 7)
+      r.judge(2, 2, HAIKU, b); r.commit(HAIKU, 8)
+      r.judge(2, 3, SOL, c); r.commit(SOL, 9)
+      const t = r.run('--tally').out
+      assert.match(t, /Round 2 · designer anthropic\/claude-opus-5.5: not kept/)
+      assert.match(t, why)
+    } finally { r.done() }
+  }
+})
+
+test('the designer is told the rule of its round', () => {
+  const r = setup()
+  try {
+    calibrate(r)
+    assert.match(r.run('--todo').out, /This round has 2 judges: your version is kept only if all of them prefer it/)
+  } finally { r.done() }
+  const r2 = setup()
+  try {
+    lostRound1(r2)
+    r2.judge(2, 1, CODEX); r2.commit(CODEX, 7); r2.judge(2, 2, HAIKU); r2.commit(HAIKU, 8); r2.judge(2, 3, SOL); r2.commit(SOL, 9)
+    assert.match(r2.run('--todo').out, /This round has 3 judges: your version is kept if at least 2 of them prefer it, and no criterion falls by more than the noise for 2 of them or more/)
+  } finally { r2.done() }
 })

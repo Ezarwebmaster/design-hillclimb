@@ -39,7 +39,10 @@
     { "key": "mise_en_page", "name": "Layout", "meaning": "Alignment, spacing rhythm, consistent sizes; nothing clipped, overlapping or cramped, on desktop and on mobile." },
     { "key": "confiance", "name": "Trust", "meaning": "The page looks serious and credible: nothing garish, cheap or unfinished." }
   ],
-  "judges": 2,
+  "jury": [
+    { "from_round": 0, "judges": 2, "majority": 2 },
+    { "from_round": 2, "judges": 3, "majority": 2 }
+  ],
   "rounds_budget": 4,
   "css_max_lines": 120,
   "text_max_chars": 160,
