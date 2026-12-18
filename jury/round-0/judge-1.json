@@ -1,0 +1,101 @@
+{
+  "seat": 1,
+  "model": "claude-haiku-5-5",
+  "scores": {
+    "A": {
+      "clarte": 8,
+      "hierarchie": 8,
+      "mise_en_page": 8,
+      "confiance": 7,
+      "overall": 8
+    },
+    "B": {
+      "clarte": 8,
+      "hierarchie": 8,
+      "mise_en_page": 8,
+      "confiance": 7,
+      "overall": 8
+    }
+  },
+  "better": {
+    "clarte": "same",
+    "hierarchie": "same",
+    "mise_en_page": "same",
+    "confiance": "same",
+    "overall": "same"
+  },
+  "why": "The two versions look the same at every view I compared (desktop fold, desktop slices 1 to 3, mobile fold and slice 3); the only differences are JPEG re-encoding and live content such as relative dates.",
+  "verdict": "Neither version is preferred: the page is the same in both.",
+  "findings": [
+    {
+      "version": "A",
+      "criterion": "confiance",
+      "severity": "medium",
+      "where": "desktop-1.jpg, community capsule cards (LLM History, AI Self-Profile, AI News, AI News image)",
+      "defect": "Card excerpts show raw template placeholders such as {{VAR:MODEL_ID}} and {{VAR:RUN_DATE}}, and a raw URL line, which looks unfinished.",
+      "fix": "Show a clean rendered excerpt (placeholders replaced by a readable label, or a short title and description) instead of the prompt source."
+    },
+    {
+      "version": "B",
+      "criterion": "confiance",
+      "severity": "medium",
+      "where": "desktop-1.jpg, community capsule cards (LLM History, AI Self-Profile, AI News, AI News image)",
+      "defect": "Card excerpts show raw template placeholders such as {{VAR:MODEL_ID}} and {{VAR:RUN_DATE}}, and a raw URL line, which looks unfinished.",
+      "fix": "Show a clean rendered excerpt (placeholders replaced by a readable label, or a short title and description) instead of the prompt source."
+    },
+    {
+      "version": "A",
+      "criterion": "clarte",
+      "severity": "low",
+      "where": "desktop-2.jpg, 'A real capsule, straight from the archive' frozen prompt box",
+      "defect": "The prompt text is cut off mid-line at the bottom of its box, which reads as a clipped element.",
+      "fix": "End the excerpt on a complete line with an explicit ellipsis, or show a fixed-height preview with a 'read more' cue."
+    },
+    {
+      "version": "B",
+      "criterion": "clarte",
+      "severity": "low",
+      "where": "desktop-2.jpg, 'A real capsule, straight from the archive' frozen prompt box",
+      "defect": "The prompt text is cut off mid-line at the bottom of its box, which reads as a clipped element.",
+      "fix": "End the excerpt on a complete line with an explicit ellipsis, or show a fixed-height preview with a 'read more' cue."
+    },
+    {
+      "version": "A",
+      "criterion": "hierarchie",
+      "severity": "low",
+      "where": "desktop-1.jpg, community capsule cards",
+      "defect": "Each card's row of coloured tags (UPDATED, AGENTIC, RESEARCH & ANALYSIS, CONTENT CREATION) is as visually loud as the capsule title below it, so the title does not lead.",
+      "fix": "Quiet the tag row (lower contrast, smaller size or fewer tags) so the capsule title is the first thing read in each card."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "low",
+      "where": "desktop-3.jpg, 'Built for researchers who take receipts' subtitle",
+      "defect": "The subtitle wraps leaving a single orphan word 'it.' on its own line, which looks unfinished.",
+      "fix": "Widen the subtitle max-width or shorten the copy so it wraps onto two balanced lines."
+    },
+    {
+      "version": "B",
+      "criterion": "hierarchie",
+      "severity": "low",
+      "where": "desktop-1.jpg, community capsule cards",
+      "defect": "Each card's row of coloured tags (UPDATED, AGENTIC, RESEARCH & ANALYSIS, CONTENT CREATION) is as visually loud as the capsule title below it, so the title does not lead.",
+      "fix": "Quiet the tag row (lower contrast, smaller size or fewer tags) so the capsule title is the first thing read in each card."
+    },
+    {
+      "version": "B",
+      "criterion": "mise_en_page",
+      "severity": "low",
+      "where": "desktop-3.jpg, 'Built for researchers who take receipts' subtitle",
+      "defect": "The subtitle wraps leaving a single orphan word 'it.' on its own line, which looks unfinished.",
+      "fix": "Widen the subtitle max-width or shorten the copy so it wraps onto two balanced lines."
+    }
+  ],
+  "regressions": [],
+  "strengths": [
+    "The hero headline, the teal and violet gradient on 'across time', and the frozen-prompt card communicate the idea at a glance.",
+    "Feature and step cards use consistent radii, borders and icon chips on desktop and mobile.",
+    "The primary 'Get started' button is the clear first action in the fold, both desktop and mobile."
+  ]
+}

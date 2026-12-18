@@ -1,0 +1,11 @@
+{
+  "shoot": "1.1.0",
+  "round": 0,
+  "seat": 1,
+  "mapping": {
+    "A": "kept",
+    "B": "new"
+  },
+  "match": {},
+  "build": "/_nuxt/B7FWyaFB.js"
+}
