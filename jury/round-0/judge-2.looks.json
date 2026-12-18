@@ -1,0 +1,28 @@
+[
+  {
+    "version": "A",
+    "width": 360,
+    "files": [
+      "looks/1-A-w360-1.jpg",
+      "looks/1-A-w360-2.jpg",
+      "looks/1-A-w360-3.jpg",
+      "looks/1-A-w360-4.jpg",
+      "looks/1-A-w360-5.jpg",
+      "looks/1-A-w360-6.jpg",
+      "looks/1-A-w360-fold.jpg"
+    ]
+  },
+  {
+    "version": "B",
+    "width": 360,
+    "files": [
+      "looks/2-B-w360-1.jpg",
+      "looks/2-B-w360-2.jpg",
+      "looks/2-B-w360-3.jpg",
+      "looks/2-B-w360-4.jpg",
+      "looks/2-B-w360-5.jpg",
+      "looks/2-B-w360-6.jpg",
+      "looks/2-B-w360-fold.jpg"
+    ]
+  }
+]

@@ -1,0 +1,165 @@
+{
+  "seat": 2,
+  "model": "openai/gpt-6.3-astra",
+  "scores": {
+    "A": {
+      "clarte": 7,
+      "hierarchie": 8,
+      "mise_en_page": 7,
+      "confiance": 8,
+      "overall": 7
+    },
+    "B": {
+      "clarte": 7,
+      "hierarchie": 8,
+      "mise_en_page": 7,
+      "confiance": 8,
+      "overall": 7
+    }
+  },
+  "better": {
+    "clarte": "same",
+    "hierarchie": "same",
+    "mise_en_page": "same",
+    "confiance": "same",
+    "overall": "same"
+  },
+  "why": "Both versions make the same promise and offer the same two clear next steps. The same dense introduction and clipped examples get in the way at the same points on both pages.",
+  "verdict": "The mobile captures differed slightly from the committed ones (up to 1.28%), but I see no difference between A and B that would change how a visitor understands or uses the page.",
+  "findings": [
+    {
+      "version": "A",
+      "criterion": "clarte",
+      "severity": "medium",
+      "where": "mobile-fold.jpg and desktop-fold.jpg, text between the headline and Get started",
+      "defect": "The opening sentence takes six lines on mobile to cover capsules, OpenRouter, keys and archiving. It leaves visitors to infer that they can compare answers, prices and speed side by side.",
+      "fix": "Lead with “Compare answers, cost and speed across models. Run the same prompt again months later.” Put the key requirement beside the action that needs it."
+    },
+    {
+      "version": "A",
+      "criterion": "clarte",
+      "severity": "low",
+      "where": "desktop-fold.jpg and mobile-fold.jpg, pill above the headline",
+      "defect": "“Immutability archive for LLMs” introduces two abstract terms before the much clearer headline says what visitors can do.",
+      "fix": "Remove the pill and let the headline open the page."
+    },
+    {
+      "version": "A",
+      "criterion": "hierarchie",
+      "severity": "low",
+      "where": "desktop-fold.jpg and mobile-fold.jpg, top right and below the introduction",
+      "defect": "Sign in uses the same saturated gradient, white bold type and shadow as Get started. Returning users get the first strong visual cue on a page aimed at newcomers.",
+      "fix": "Keep Sign in in place as a plain dark link or outlined button and reserve the filled gradient for Get started."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "medium",
+      "where": "desktop-2.jpg and mobile-4.jpg, bottom edge of the live demo prompt",
+      "defect": "The gray box cuts through a fifth line of letters even though the fourth line already ends in an ellipsis. The broken line is visible inside the card above its bottom padding.",
+      "fix": "End the preview after four complete lines with one ellipsis. Leave the padding below the final line clear."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "medium",
+      "where": "mobile-1.jpg, second model in the hero example, and looks/1-A-w360-1.jpg",
+      "defect": "The metrics take enough space to reduce Claude Sonnet 4 to “Claude Son…” at 390 px and “Claud…” at 360 px. Visitors lose the version they need to interpret those figures.",
+      "fix": "On phones, give the model name the first line and place the metrics directly below it."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "low",
+      "where": "desktop-1.jpg and mobile-2.jpg, LLM History card",
+      "defect": "The Updated and Agentic badges crowd the category into “Research & Anal…”, even in the desktop grid.",
+      "fix": "Allow the category to wrap as a unit onto a second line when all three labels do not fit."
+    },
+    {
+      "version": "A",
+      "criterion": "confiance",
+      "severity": "medium",
+      "where": "desktop-1.jpg and mobile-2.jpg, first two community previews, and mobile-4.jpg, frozen prompt",
+      "defect": "Unexplained strings such as {{VAR:MODEL_ID}} and {{VAR:RUN_DATE}} look like unreplaced template fields in the first public examples.",
+      "fix": "Preserve the prompt text and add a short note above the examples explaining that each run fills in the model name and date."
+    },
+    {
+      "version": "A",
+      "criterion": "confiance",
+      "severity": "low",
+      "where": "desktop-fold.jpg and mobile-1.jpg, Gemini row of the example",
+      "defect": "The model name, spinner and running label nearly disappear into the pale background. An active run looks disabled.",
+      "fix": "Keep the light row tint and use a dark model name with a readable teal status and spinner."
+    },
+    {
+      "version": "B",
+      "criterion": "clarte",
+      "severity": "medium",
+      "where": "mobile-fold.jpg and desktop-fold.jpg, text between the headline and Get started",
+      "defect": "The opening sentence takes six lines on mobile to cover capsules, OpenRouter, keys and archiving. It leaves visitors to infer that they can compare answers, prices and speed side by side.",
+      "fix": "Lead with “Compare answers, cost and speed across models. Run the same prompt again months later.” Put the key requirement beside the action that needs it."
+    },
+    {
+      "version": "B",
+      "criterion": "clarte",
+      "severity": "low",
+      "where": "desktop-fold.jpg and mobile-fold.jpg, pill above the headline",
+      "defect": "“Immutability archive for LLMs” introduces two abstract terms before the much clearer headline says what visitors can do.",
+      "fix": "Remove the pill and let the headline open the page."
+    },
+    {
+      "version": "B",
+      "criterion": "hierarchie",
+      "severity": "low",
+      "where": "desktop-fold.jpg and mobile-fold.jpg, top right and below the introduction",
+      "defect": "Sign in uses the same saturated gradient, white bold type and shadow as Get started. Returning users get the first strong visual cue on a page aimed at newcomers.",
+      "fix": "Keep Sign in in place as a plain dark link or outlined button and reserve the filled gradient for Get started."
+    },
+    {
+      "version": "B",
+      "criterion": "mise_en_page",
+      "severity": "medium",
+      "where": "desktop-2.jpg and mobile-4.jpg, bottom edge of the live demo prompt",
+      "defect": "The gray box cuts through a fifth line of letters even though the fourth line already ends in an ellipsis. The broken line is visible inside the card above its bottom padding.",
+      "fix": "End the preview after four complete lines with one ellipsis. Leave the padding below the final line clear."
+    },
+    {
+      "version": "B",
+      "criterion": "mise_en_page",
+      "severity": "medium",
+      "where": "mobile-1.jpg, second model in the hero example, and looks/2-B-w360-1.jpg",
+      "defect": "The metrics take enough space to reduce Claude Sonnet 4 to “Claude Son…” at 390 px and “Claud…” at 360 px. Visitors lose the version they need to interpret those figures.",
+      "fix": "On phones, give the model name the first line and place the metrics directly below it."
+    },
+    {
+      "version": "B",
+      "criterion": "mise_en_page",
+      "severity": "low",
+      "where": "desktop-1.jpg and mobile-2.jpg, LLM History card",
+      "defect": "The Updated and Agentic badges crowd the category into “Research & Anal…”, even in the desktop grid.",
+      "fix": "Allow the category to wrap as a unit onto a second line when all three labels do not fit."
+    },
+    {
+      "version": "B",
+      "criterion": "confiance",
+      "severity": "medium",
+      "where": "desktop-1.jpg and mobile-2.jpg, first two community previews, and mobile-4.jpg, frozen prompt",
+      "defect": "Unexplained strings such as {{VAR:MODEL_ID}} and {{VAR:RUN_DATE}} look like unreplaced template fields in the first public examples.",
+      "fix": "Preserve the prompt text and add a short note above the examples explaining that each run fills in the model name and date."
+    },
+    {
+      "version": "B",
+      "criterion": "confiance",
+      "severity": "low",
+      "where": "desktop-fold.jpg and mobile-1.jpg, Gemini row of the example",
+      "defect": "The model name, spinner and running label nearly disappear into the pale background. An active run looks disabled.",
+      "fix": "Keep the light row tint and use a dark model name with a readable teal status and spinner."
+    }
+  ],
+  "regressions": [],
+  "strengths": [
+    "The large headline gives the time comparison a memorable final line on both screen sizes.",
+    "Both hero actions fit on the first phone screen, with a clear option to inspect a live capsule.",
+    "The live demo pairs each output with its model, date and measurements in the same order, making comparisons easy to scan."
+  ]
+}
