@@ -1,0 +1,26 @@
+{
+  "seat": 3,
+  "model": "openai/gpt-6.1-terra",
+  "scores": {
+    "A": {"clarte": 9, "hierarchie": 9, "mise_en_page": 9, "confiance": 9, "overall": 9},
+    "B": {"clarte": 7, "hierarchie": 7, "mise_en_page": 7, "confiance": 7, "overall": 7}
+  },
+  "better": {"clarte": "A", "hierarchie": "A", "mise_en_page": "A", "confiance": "A", "overall": "A"},
+  "why": "A explains the comparison quickly and shows the example in full on the first mobile screen. B uses more jargon and clips important labels and prompt text.",
+  "verdict": "A is easier to understand and feels more polished on both screen sizes.",
+  "findings": [
+    {"version":"A","criterion":"clarte","severity":"low","where":"desktop-fold.jpg, secondary button","defect":"View live demo does not tell a new visitor that it leads to a real capsule.","fix":"Label it See a real capsule if that is its destination."},
+    {"version":"A","criterion":"hierarchie","severity":"low","where":"desktop-fold.jpg, right of headline","defect":"The large example panel competes with the primary button for attention.","fix":"Reduce the visual weight of the example panel slightly."},
+    {"version":"A","criterion":"mise_en_page","severity":"low","where":"desktop-1.jpg, community cards","defect":"The first card's badges wrap to a second line while neighboring cards keep one row.","fix":"Allow a consistent badge area height across the row."},
+    {"version":"A","criterion":"confiance","severity":"low","where":"mobile-4.jpg, model result previews","defect":"The miniature screenshots contain text too small to read, making the example feel incomplete.","fix":"Provide a legible excerpt or a clear open-result affordance beside each preview."},
+    {"version":"B","criterion":"clarte","severity":"medium","where":"mobile-fold.jpg, hero description","defect":"The description leads with immutable capsules and latency before plainly explaining that visitors can compare answers.","fix":"Lead with a short sentence about asking models the same question and comparing their answers."},
+    {"version":"B","criterion":"hierarchie","severity":"medium","where":"mobile-fold.jpg, hero","defect":"The badge and long paragraph push the primary button far down and leave the example mostly below the first screen.","fix":"Remove the jargon badge and shorten the description so the action and example appear sooner."},
+    {"version":"B","criterion":"mise_en_page","severity":"medium","where":"mobile-1.jpg, example model row","defect":"The Claude model name is truncated even though the full name fits in A.","fix":"Give the model label more width or let the metrics wrap."},
+    {"version":"B","criterion":"confiance","severity":"medium","where":"mobile-4.jpg, frozen prompt card","defect":"A partial extra line is visibly cut off at the bottom of the prompt box.","fix":"Clamp the text cleanly at a full line with an ellipsis."}
+  ],
+  "regressions": [
+    {"worse_in":"B","where":"mobile-1.jpg, hero example","what":"The Claude model label is truncated while A shows the full label."},
+    {"worse_in":"B","where":"mobile-4.jpg, frozen prompt","what":"A partial text line is clipped at the bottom while A ends cleanly."}
+  ],
+  "strengths": ["The headline and primary action are prominent.","The three-step explanation makes the workflow tangible.","Real public capsules offer a path to explore without signing in."]
+}
