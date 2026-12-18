@@ -1,0 +1,132 @@
+{
+  "seat": 2,
+  "model": "openai/gpt-6.2-sol",
+  "scores": {
+    "A": { "clarte": 6, "hierarchie": 7, "mise_en_page": 6, "confiance": 7, "overall": 6 },
+    "B": { "clarte": 7, "hierarchie": 8, "mise_en_page": 7, "confiance": 7, "overall": 7 }
+  },
+  "better": {
+    "clarte": "B",
+    "hierarchie": "B",
+    "mise_en_page": "B",
+    "confiance": "same",
+    "overall": "B"
+  },
+  "why": "B explains the side-by-side comparison in plain language, puts Get started above the midpoint on mobile, and shows a complete model name in each example row. Its community cards lose useful context, but the first screen does a better job of helping a new visitor decide what to try.",
+  "verdict": "I would start with B because I understand what I can compare and can see a model result before I scroll.",
+  "findings": [
+    {
+      "version": "A",
+      "criterion": "clarte",
+      "severity": "medium",
+      "where": "mobile-fold.jpg, hero label and paragraph",
+      "defect": "The opening uses “Immutability archive for LLMs,” “immutable capsules,” and “reproducible chronicle” before telling me plainly how I can compare model answers.",
+      "fix": "Remove the label and describe the workflow in two short sentences covering the shared prompt, the side-by-side comparison, and later reruns."
+    },
+    {
+      "version": "A",
+      "criterion": "clarte",
+      "severity": "medium",
+      "where": "desktop-1.jpg, LLM History and AI Self-Profile cards",
+      "defect": "The previews lead with raw model and date placeholders, using most of the available space without describing what either capsule tests.",
+      "fix": "Use a one-line summary of the capsule where the prompt begins with setup instructions or template fields."
+    },
+    {
+      "version": "A",
+      "criterion": "hierarchie",
+      "severity": "medium",
+      "where": "desktop-fold.jpg and mobile-fold.jpg, header and hero buttons",
+      "defect": "The header’s Sign in and the hero’s Get started share the same saturated gradient and shadow, giving the returning visitor action primary emphasis.",
+      "fix": "Use a quiet outlined button for Sign in and reserve the filled treatment for Get started."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "medium",
+      "where": "mobile-1.jpg, Claude row in the hero example",
+      "defect": "The cost, time, and token badge squeezes the model name into “Claude Son...”.",
+      "fix": "Move the badge below the name in the mobile model rows."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "medium",
+      "where": "desktop-2.jpg and mobile-4.jpg, frozen prompt preview",
+      "defect": "A partial line of text is visible below the line that already ends with an ellipsis.",
+      "fix": "Clamp the excerpt to complete lines and leave bottom padding within the preview."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "medium",
+      "where": "looks/1-A-w768-3.jpg, three live-demo output cards",
+      "defect": "At 768 px all three model names truncate alongside their dates, and the metric chips wrap unevenly so the thumbnails start at different heights.",
+      "fix": "Place dates below model names at tablet widths and give the chips a consistent amount of space above each thumbnail."
+    },
+    {
+      "version": "A",
+      "criterion": "confiance",
+      "severity": "medium",
+      "where": "mobile-6.jpg, first point under Bring your own OpenRouter key",
+      "defect": "The copy calls the saved copy of an API key “scrambled,” leaving a visitor unsure what protection the account copy actually has.",
+      "fix": "Name the verified protection in plain language and put the link to key handling details next to that statement."
+    },
+    {
+      "version": "B",
+      "criterion": "clarte",
+      "severity": "medium",
+      "where": "mobile-2.jpg, Mirror Torture Test card",
+      "defect": "The card gives model and run counts but no indication that this is an image prompt about a clock and its reflection.",
+      "fix": "Add a short plain-language subject line to capsules whose titles leave the test unclear."
+    },
+    {
+      "version": "B",
+      "criterion": "clarte",
+      "severity": "low",
+      "where": "mobile-3.jpg, introduction to the live demo",
+      "defect": "The introduction explains the template fields but leaves out that visitors can try the example without an account.",
+      "fix": "Add a brief account-free cue by the demo heading or the entry link."
+    },
+    {
+      "version": "B",
+      "criterion": "hierarchie",
+      "severity": "low",
+      "where": "desktop-1.jpg, first row of community cards",
+      "defect": "LLM History begins with two rows of colored metadata ahead of its title, placing that title below the other titles in the same row.",
+      "fix": "Place the capsule title first and put the category and status badges beneath it."
+    },
+    {
+      "version": "B",
+      "criterion": "mise_en_page",
+      "severity": "medium",
+      "where": "looks/2-B-w768-3.jpg, three live-demo output cards",
+      "defect": "At 768 px the three model names truncate beside their dates, and the two outer thumbnails sit lower than the middle one because their metric chips wrap.",
+      "fix": "Place dates beneath model names at tablet widths and reserve the same chip area above each thumbnail."
+    },
+    {
+      "version": "B",
+      "criterion": "confiance",
+      "severity": "medium",
+      "where": "mobile-6.jpg, first point under Bring your own OpenRouter key",
+      "defect": "The key storage description says “scrambled form” without explaining the protection applied to the account copy.",
+      "fix": "State the verified protection directly and link to the key handling details from the same point."
+    }
+  ],
+  "regressions": [
+    {
+      "worse_in": "B",
+      "where": "mobile-2.jpg, Mirror Torture Test card",
+      "what": "A shows enough of the prompt to identify the mirrored clock test before opening the card. B leaves only its title and activity metadata."
+    },
+    {
+      "worse_in": "B",
+      "where": "desktop-2.jpg, live demo subtitle",
+      "what": "A explicitly says the example needs no account at the point of entry. B replaces that cue with an explanation of template fields."
+    }
+  ],
+  "strengths": [
+    "The hero pairs the promise with a concrete prompt and familiar model names, so the idea has an immediate example.",
+    "The three steps connect prompt immutability to later comparisons in a clear sequence.",
+    "The live demo pairs real output previews with dates and run metrics, making the archive tangible."
+  ]
+}
