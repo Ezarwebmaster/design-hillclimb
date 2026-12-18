@@ -1,0 +1,3 @@
+# Round 3 · MiniMax M4
+
+The capsule cards were the busy part of a calm page: a code block, coloured badges and a coloured top bar in each, with rows that did not line up. Every card now carries one quiet category chip, a two-line title and a plain two-line description, on the same white card as the rest of the page. A subgrid lines up tags, titles, descriptions and footers across a row, so nothing floats in an empty band. The hero example gets a lighter shadow, so the headline and button lead, and its second button says what it opens: a real capsule. I kept the sentence that explains the braces: the descriptions still show them.
