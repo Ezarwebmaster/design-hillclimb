@@ -1,0 +1,120 @@
+{
+  "seat": 2,
+  "model": "anthropic/claude-sonnet-5.5",
+  "scores": {
+    "A": {
+      "clarte": 8,
+      "hierarchie": 8,
+      "mise_en_page": 8,
+      "confiance": 9,
+      "overall": 8
+    },
+    "B": {
+      "clarte": 7,
+      "hierarchie": 8,
+      "mise_en_page": 7,
+      "confiance": 8,
+      "overall": 7
+    }
+  },
+  "better": {
+    "clarte": "A",
+    "hierarchie": "same",
+    "mise_en_page": "A",
+    "confiance": "A",
+    "overall": "A"
+  },
+  "why": "The two versions share the same hero, how-it-works, demo, features and footer; the difference is the secondary hero button and the community capsule cards. A keeps the cards calm and uniform, and its hero button names the real destination; B adds a rainbow of accent colours and stacked badges that make the grid busier and less even.",
+  "verdict": "A is the calmer, more credible page: the capsule cards read cleanly and 'See a real capsule' tells the visitor exactly where the button goes.",
+  "findings": [
+    {
+      "version": "B",
+      "criterion": "mise_en_page",
+      "severity": "medium",
+      "where": "desktop-1.jpg and mobile-1.jpg, first capsule card (LLM History)",
+      "defect": "The UPDATED, AGENTIC and category badges do not fit on one line, so the category drops to a second row and pushes the title lower than in the neighbouring cards; the first card's title and prompt box no longer line up with the other two in the row.",
+      "fix": "Keep a single badge row per card (show at most one status badge, or drop the category when a status badge is shown) so all titles start at the same height."
+    },
+    {
+      "version": "B",
+      "criterion": "confiance",
+      "severity": "medium",
+      "where": "desktop-1.jpg and mobile-2.jpg, capsule card tops",
+      "defect": "Each card has a thick purple, blue or green curved top edge plus matching tinted badges and counters. Three accent colours on one grid, next to the teal brand, look decorative and the curved edge looks like a rendering artefact on the card corners.",
+      "fix": "Use one neutral card style with the teal brand as the only accent, or at most a thin 2px top rule that is straight and the same colour on every card."
+    },
+    {
+      "version": "B",
+      "criterion": "clarte",
+      "severity": "low",
+      "where": "desktop-1.jpg, capsule cards badges 'UPDATED' and 'AGENTIC'",
+      "defect": "A first-time visitor does not know what 'Updated' or 'Agentic' mean, and these badges compete with the category label and the title for attention in each card.",
+      "fix": "Remove the status badges from the home page cards or explain them with a short tooltip or label such as 'Agent run'."
+    },
+    {
+      "version": "B",
+      "criterion": "clarte",
+      "severity": "low",
+      "where": "desktop-fold.jpg and mobile-fold.jpg, secondary hero button",
+      "defect": "'View live demo' repeats the 'Live demo' nav link and does not say it opens a real capsule; the visitor cannot tell if it is a video, a sandbox or a real result.",
+      "fix": "Use a label that names the destination, such as 'See a real capsule'."
+    },
+    {
+      "version": "B",
+      "criterion": "hierarchie",
+      "severity": "low",
+      "where": "desktop-1.jpg, bottom row, 'AI News image' card",
+      "defect": "The long title wraps on three lines and the prompt excerpt below it is a boxed code block, so this card is taller and heavier than the others and draws the eye away from the headline of the section.",
+      "fix": "Clamp card titles to two lines and keep the excerpt in a lighter style so all cards keep the same height."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "low",
+      "where": "desktop-1.jpg, 'Mirror Torture Test' and 'Forbes Top 10' cards",
+      "defect": "A blank space sits between the title and the excerpt in cards with a one-line title, because room is kept for a two-line title, so the text blocks look unevenly spaced.",
+      "fix": "Align the excerpt to the title (or top-align every card block) so the vertical gap is the same in all cards."
+    },
+    {
+      "version": "A",
+      "criterion": "hierarchie",
+      "severity": "low",
+      "where": "desktop-1.jpg, capsule cards",
+      "defect": "The prompt excerpt is plain grey text of about the same weight as the card metadata, so the 'this is the frozen prompt' idea is not marked as clearly as in the hero card.",
+      "fix": "Give the excerpt a light monospace treatment like the hero's frozen prompt box, without adding colours."
+    },
+    {
+      "version": "A",
+      "criterion": "clarte",
+      "severity": "low",
+      "where": "desktop-fold.jpg, logo strip below the hero",
+      "defect": "The row of eight grey model logos has no names and is very light, so it is hard to tell which providers they are.",
+      "fix": "Darken the logos a little or add a visible provider name on hover or below each one."
+    },
+    {
+      "version": "A",
+      "criterion": "confiance",
+      "severity": "low",
+      "where": "desktop-1.jpg, capsule cards 'Mirror Torture Test' and 'Forbes Top 10' (gap between title and excerpt)",
+      "defect": "The uneven blank gap in the one-line-title cards looks slightly unfinished next to the cards with longer titles.",
+      "fix": "Top-align the excerpt right under the title in every card."
+    }
+  ],
+  "regressions": [
+    {
+      "worse_in": "B",
+      "where": "desktop-1.jpg, capsule grid",
+      "what": "The cards of the first row in B are uneven (the first one is taller because of its two badge rows), where A's three cards keep one clean rhythm."
+    },
+    {
+      "worse_in": "B",
+      "where": "desktop-1.jpg and mobile-2.jpg, card accent colours",
+      "what": "A uses one neutral card style; B introduces purple, blue and green accents that are not used anywhere else on the page."
+    }
+  ],
+  "strengths": [
+    "The hero is clear: headline, teal 'across time', one filled Get started button and a live-looking frozen prompt card.",
+    "The three-steps and one-prompt-three-answers sections are consistent and give a real result next to the prompt.",
+    "Cards, radii, borders and spacing stay uniform in the features and own-key sections."
+  ]
+}
