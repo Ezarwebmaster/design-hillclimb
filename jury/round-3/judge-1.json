@@ -1,0 +1,23 @@
+{
+  "seat": 1,
+  "model": "openai/gpt-6.1-terra",
+  "scores": {
+    "A": {"clarte": 9, "hierarchie": 9, "mise_en_page": 9, "confiance": 9, "overall": 9},
+    "B": {"clarte": 8, "hierarchie": 8, "mise_en_page": 8, "confiance": 8, "overall": 8}
+  },
+  "better": {"clarte": "A", "hierarchie": "A", "mise_en_page": "A", "confiance": "A", "overall": "A"},
+  "why": "A offers a more concrete route to an example and makes the capsule list quicker to scan. B's colorful labels and enlarged prompt excerpts add visual noise and length to the list.",
+  "verdict": "A is clearer and calmer for a first-time visitor; the capture tool reported a 0.52% difference from the committed desktop image.",
+  "findings": [
+    {"version":"A","criterion":"clarte","severity":"low","where":"desktop-1.jpg, public capsule cards","defect":"Prompt excerpts expose template variables that are hard to interpret at a glance.","fix":"Replace the raw excerpt with a short human-readable summary while preserving the actual prompt inside the capsule."},
+    {"version":"A","criterion":"hierarchie","severity":"low","where":"mobile-fold.jpg, hero buttons","defect":"The secondary button is nearly as visually prominent as the primary action.","fix":"Reduce the secondary button's visual weight while retaining a clear tap target."},
+    {"version":"A","criterion":"mise_en_page","severity":"low","where":"desktop-1.jpg, final public capsule card","defect":"The long card title is truncated before its conclusion.","fix":"Allow an additional line for long titles."},
+    {"version":"A","criterion":"confiance","severity":"low","where":"desktop-1.jpg, public capsule cards","defect":"Raw brace-delimited variables in card previews look like unfinished placeholder text.","fix":"Display a readable summary or explain the variables within the preview."},
+    {"version":"B","criterion":"clarte","severity":"medium","where":"desktop-fold.jpg, secondary hero button","defect":"View live demo does not tell a visitor they can inspect a real public capsule.","fix":"Use a label that names the real capsule destination."},
+    {"version":"B","criterion":"hierarchie","severity":"medium","where":"desktop-1.jpg, public capsule cards","defect":"Multiple brightly colored badges compete with the capsule titles for attention.","fix":"Subdue the metadata and prioritize the titles."},
+    {"version":"B","criterion":"mise_en_page","severity":"medium","where":"mobile-2.jpg, public capsule cards","defect":"Tall prompt boxes and extra badges make the list substantially longer to scan on mobile.","fix":"Condense the prompt previews and metadata rows."},
+    {"version":"B","criterion":"confiance","severity":"low","where":"desktop-1.jpg, public capsule cards","defect":"The collection of saturated status badges and colored borders makes the cards feel busier than the rest of the page.","fix":"Use a restrained, consistent treatment for secondary metadata."}
+  ],
+  "regressions": [{"worse_in":"B","where":"mobile-2.jpg, public capsules","what":"The larger prompt panels and additional badges make the cards taller and harder to scan than A's compact list."}],
+  "strengths": ["The hero explains comparison across models and time in plain language.","The primary action stands out and the mobile hero remains readable.","The three-step explanation makes the workflow approachable."]
+}
