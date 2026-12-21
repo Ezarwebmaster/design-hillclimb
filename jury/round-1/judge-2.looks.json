@@ -1,0 +1,91 @@
+[
+  {
+    "version": "A",
+    "width": 1024,
+    "files": [
+      "looks/1-A-w1024-1.jpg",
+      "looks/1-A-w1024-2.jpg",
+      "looks/1-A-w1024-3.jpg",
+      "looks/1-A-w1024-fold.jpg"
+    ]
+  },
+  {
+    "version": "B",
+    "width": 1024,
+    "files": [
+      "looks/2-B-w1024-1.jpg",
+      "looks/2-B-w1024-2.jpg",
+      "looks/2-B-w1024-3.jpg",
+      "looks/2-B-w1024-4.jpg",
+      "looks/2-B-w1024-fold.jpg"
+    ]
+  },
+  {
+    "version": "A",
+    "zoom": "demo:1",
+    "files": [
+      "looks/3-A-desktop-zoom-demo.jpg"
+    ]
+  },
+  {
+    "version": "B",
+    "zoom": "demo:1",
+    "files": [
+      "looks/4-B-desktop-zoom-demo.jpg"
+    ]
+  },
+  {
+    "version": "A",
+    "hover": "hero-cta:1",
+    "files": [
+      "looks/5-A-desktop-hover-hero-cta.jpg"
+    ]
+  },
+  {
+    "version": "B",
+    "hover": "hero-cta:1",
+    "files": [
+      "looks/6-B-desktop-hover-hero-cta.jpg"
+    ]
+  },
+  {
+    "version": "A",
+    "width": 768,
+    "files": [
+      "looks/7-A-w768-1.jpg",
+      "looks/7-A-w768-2.jpg",
+      "looks/7-A-w768-3.jpg",
+      "looks/7-A-w768-4.jpg",
+      "looks/7-A-w768-5.jpg",
+      "looks/7-A-w768-fold.jpg"
+    ]
+  },
+  {
+    "version": "B",
+    "width": 768,
+    "files": [
+      "looks/8-B-w768-1.jpg",
+      "looks/8-B-w768-2.jpg",
+      "looks/8-B-w768-3.jpg",
+      "looks/8-B-w768-4.jpg",
+      "looks/8-B-w768-5.jpg",
+      "looks/8-B-w768-fold.jpg"
+    ]
+  },
+  {
+    "version": "A",
+    "tab": 8,
+    "found": "focus on <button> \"Get started\" inside \"hero-cta\"",
+    "files": [
+      "looks/9-A-desktop-tab8.jpg"
+    ]
+  },
+  {
+    "version": "B",
+    "tab": 8,
+    "found": "focus on <a> \"Get started\" inside \"hero-cta\"",
+    "files": [
+      "looks/10-B-desktop-tab8.jpg"
+    ]
+  }
+]

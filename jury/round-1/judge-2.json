@@ -1,0 +1,210 @@
+{
+  "seat": 2,
+  "model": "google/gemini-4-neon",
+  "scores": {
+    "A": {
+      "clarte": 7,
+      "hierarchie": 8,
+      "mise_en_page": 7,
+      "confiance": 7,
+      "distinction": 4,
+      "overall": 6
+    },
+    "B": {
+      "clarte": 8,
+      "hierarchie": 7,
+      "mise_en_page": 7,
+      "confiance": 8,
+      "distinction": 9,
+      "overall": 8
+    }
+  },
+  "better": {
+    "clarte": "B",
+    "hierarchie": "A",
+    "mise_en_page": "same",
+    "confiance": "B",
+    "distinction": "B",
+    "overall": "B"
+  },
+  "why": "B replaces a generic 2023-2024 SaaS layout with a cohesive archival identity, clearer data presentation, working mobile navigation, and visible keyboard focus, making it far more credible for AI researchers and developers. It still needs targeted responsive and polish fixes around hero fold height, the 1024px em-dash wrap, 768px demo card stacking, sticky header clearance, and the AUG2026 label typo.",
+  "verdict": "Ship B for its authoritative archival identity and clearer product storytelling, then tighten its hero proportions and tablet/scroll edge cases.",
+  "findings": [
+    {
+      "version": "A",
+      "criterion": "clarte",
+      "severity": "high",
+      "where": "A/mobile-fold.jpg and A/mobile-1.jpg, top navigation bar",
+      "defect": "All five navigation links (How it works, Live demo, Features, Blog, Docs) disappear completely on 390px mobile with no menu toggle or fallback, leaving Blog and Docs unreachable on a phone.",
+      "fix": "Add a compact secondary navigation row or accessible menu button on mobile so all five links remain reachable."
+    },
+    {
+      "version": "A",
+      "criterion": "clarte",
+      "severity": "medium",
+      "where": "A/desktop-2.jpg and A/mobile-4.jpg, Live Demo section",
+      "defect": "The GPT-6.3 Astra card shows an unlabeled green '-' pill where cost belongs, which is cryptic on its own, and the mobile frozen prompt truncates after four lines before explaining that models must generate an HTML slide presentation.",
+      "fix": "Add column labels or explicit 'cost not recorded' text instead of a lone '-' pill, and show enough of the frozen prompt on mobile to include the slide-presentation instruction."
+    },
+    {
+      "version": "A",
+      "criterion": "clarte",
+      "severity": "low",
+      "where": "A/desktop-fold.jpg, hero capsule card footer and metric pills",
+      "defect": "The hero mock places an unexplained teal dot on the bottom right of the card footer and packs cost, latency, and tokens into one small unlabeled monospace pill.",
+      "fix": "Remove the decorative dot or pair it with a status label, and separate cost, speed, and tokens into labeled columns."
+    },
+    {
+      "version": "A",
+      "criterion": "hierarchie",
+      "severity": "medium",
+      "where": "A/desktop-1.jpg and A/mobile-2.jpg, Explore public capsules cards",
+      "defect": "Brightly colored circular author avatars draw visual weight to the bottom-left corner of every card while the run counts sit in small muted monospace, inverting the importance of capsule activity over author badges.",
+      "fix": "Mute or remove the saturated avatar badges and give the capsule title, model count, and run count clearer typographic hierarchy."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "high",
+      "where": "looks/9-A-desktop-tab8.jpg, hero 'Get started' button",
+      "defect": "When keyboard focus lands on the primary 'Get started' button after 8 Tab presses, there is no visible focus outline or ring at all.",
+      "fix": "Provide a high-contrast offset focus-visible ring on all interactive buttons and links."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "medium",
+      "where": "A/desktop-2.jpg, looks/3-A-desktop-zoom-demo.jpg, and looks/1-A-w1024-2.jpg, Live Demo cards",
+      "defect": "In the DeepSeek card header, the model name nearly collides with 'Dec 15, 2026' at 1280px and truncates to 'DeepSeek V4.1 Flash ...' at 1024px (hiding the '1214' version), while token counts ('200473 tok', '338475 tok') lack thousands separators.",
+      "fix": "Stack or wrap the date cleanly so the full model name never truncates, and format large token counts with commas."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "low",
+      "where": "A/desktop-1.jpg, Explore public capsules cards",
+      "defect": "The same author ('Ezarwebmaster') is assigned three different avatar background colors (purple, blue, green) across the six cards, and the sixth card title truncates mid-headline.",
+      "fix": "Use one consistent color per author (or omit avatar fills) and allow full capsule titles to wrap cleanly."
+    },
+    {
+      "version": "A",
+      "criterion": "confiance",
+      "severity": "medium",
+      "where": "A/desktop-3.jpg and A/mobile-6.jpg, Bring your own OpenRouter key section",
+      "defect": "The macOS three-dot traffic-light terminal box looks like a generic marketing prop rather than a credible technical artifact, and the lone '-' cost pill in the live demo reads like a missing-data glitch.",
+      "fix": "Replace the three-dot fake terminal with a clean, real-looking request trace or receipt, and replace the lone '-' pill with explicit 'not recorded' wording."
+    },
+    {
+      "version": "A",
+      "criterion": "distinction",
+      "severity": "high",
+      "where": "A/desktop-fold.jpg, A/desktop-2.jpg, and A/desktop-3.jpg, across the entire page",
+      "defect": "The page relies on every 2023-2024 SaaS template cliché: a two-column hero on a pastel mint-to-lavender gradient, tinted rounded-square icon tiles in How It Works and Features, a three-dot fake terminal in the BYOK band, and alternating white and light-grey horizontal bands.",
+      "fix": "Establish an original visual language rooted in LLM TimeMachine's archival benchmarking identity—replacing tinted icon tiles, pastel hero washes, and the three-dot terminal with editorial typography, bespoke diagrams, and data-first layouts."
+    },
+    {
+      "version": "B",
+      "criterion": "clarte",
+      "severity": "medium",
+      "where": "B/desktop-fold.jpg, B/mobile-fold.jpg, and looks/2-B-w1024-fold.jpg, hero section",
+      "defect": "The oversized hero headline pushes Capsule #0142 down so its bottom row ('Gemini 2.5 Flash') and 'FROZEN MAY 2026 -> REPLAY IN 2027' footer are clipped off the 1280px first screen, no model rows appear above the fold at 1024px, and only a single model ('GPT-4o') is visible above the fold on mobile—hiding the multi-model comparison on first glance.",
+      "fix": "Reduce the hero headline scale and top/bottom vertical padding so the entire Capsule #0142 card (including all three model rows and its time-replay footer) fits cleanly inside the 1280px and 1024px first screens and shows at least two models on mobile."
+    },
+    {
+      "version": "B",
+      "criterion": "clarte",
+      "severity": "low",
+      "where": "B/desktop-fold.jpg (Capsule #0142) and B/desktop-2.jpg (Explore public capsules RUNS column)",
+      "defect": "The horizontal teal bars beneath GPT-4o's '$0.0042', '1.6s', and '174 tok' fill 100% of their tracks with no legend or baseline, making them look like decorative underlines or completion bars rather than relative model comparisons.",
+      "fix": "Scale relative bars with clear headroom and subtle track labels, or reserve bars strictly for multi-row distributions where relative length is immediately obvious."
+    },
+    {
+      "version": "B",
+      "criterion": "hierarchie",
+      "severity": "medium",
+      "where": "B/desktop-fold.jpg and looks/2-B-w1024-fold.jpg, hero above the fold",
+      "defect": "Because the full-width display headline takes nearly half the viewport height, the primary 'Get started' button sits near the bottom quarter at 1280px and the secondary 'See a real capsule' button wraps and falls completely below the fold at 1024px.",
+      "fix": "Tighten the hero headline size and line-height (and keep both hero CTAs on a single row at 1024px) so the eye flows immediately from headline to both CTAs to the complete capsule preview above the fold."
+    },
+    {
+      "version": "B",
+      "criterion": "hierarchie",
+      "severity": "low",
+      "where": "B/mobile-1.jpg, Explore public capsules header",
+      "defect": "On mobile, the 'Explore all ->' link is positioned between the 'Explore public capsules.' heading and its explanatory subtitle, interrupting the natural heading-to-description reading order.",
+      "fix": "Place the subtitle directly beneath the section heading on mobile and move 'Explore all ->' below the subtitle or at the bottom of the ledger."
+    },
+    {
+      "version": "B",
+      "criterion": "mise_en_page",
+      "severity": "high",
+      "where": "looks/2-B-w1024-fold.jpg and looks/2-B-w1024-1.jpg, hero headline and Capsule #0142",
+      "defect": "At 1024px width, the hero headline wraps so the em-dash '—' sits orphaned alone on its own line ('Replay it across every model' / '—' / 'and across time.'), while 'Claude Sonnet 4' inside Capsule #0142 orphans the numeral '4' onto a second line.",
+      "fix": "Use a fluid clamp font-size with a non-breaking space before the em-dash (or bind 'model —' together) so the dash never orphans, and prevent model names from wrapping a trailing version digit alone."
+    },
+    {
+      "version": "B",
+      "criterion": "mise_en_page",
+      "severity": "medium",
+      "where": "looks/8-B-w768-3.jpg, looks/8-B-w768-4.jpg, and looks/2-B-w1024-3.jpg, Live Demo cards",
+      "defect": "At 768px, the three Live Demo run cards stay in three narrow columns instead of stacking: the overlaid 'RUN 1' and 'RUN 3' badges cover parts of the slide headlines ('Qwen4-3' and 'DeepSeek'), and wrapped model names ('DeepSeek / V4.1 Flash / 1214') push the COST/TIME/TOKENS rows out of horizontal alignment across cards (also misaligned at 1024px).",
+      "fix": "Stack the Live Demo cards to one column below 900px, move the 'RUN 1/2/3' labels out of the thumbnail canvas into the card header, and align card metadata rows with a shared grid or fixed-height header."
+    },
+    {
+      "version": "B",
+      "criterion": "mise_en_page",
+      "severity": "medium",
+      "where": "B/desktop-3.jpg and looks/4-B-desktop-zoom-demo.jpg, Live Demo timeline and section heading",
+      "defect": "The first month label on the desktop timeline reads 'AUG2026' without a space between month and year, and when scrolled to the Live Demo anchor, the sticky navigation bar overlaps and obscures the 'One prompt, three answers.' heading.",
+      "fix": "Insert a space ('AUG 2026') or match the other month labels ('AUG'), and add scroll-margin-top equal to or greater than the sticky header height on all anchor sections."
+    },
+    {
+      "version": "B",
+      "criterion": "confiance",
+      "severity": "medium",
+      "where": "B/desktop-3.jpg, looks/4-B-desktop-zoom-demo.jpg, and looks/2-B-w1024-fold.jpg",
+      "defect": "Small production slips—the 'AUG2026' missing space on the timeline, the orphaned em-dash at 1024px, low-contrast '— not recorded' text in GPT-6.3 Astra's cost cell, and the sticky bar covering the Live Demo heading—undercut the page's otherwise meticulous research-grade credibility.",
+      "fix": "Fix the 'AUG2026' spacing, prevent the em-dash orphan, darken the '— not recorded' text slightly for comfortable contrast, and add sticky-header scroll-margin clearance."
+    },
+    {
+      "version": "B",
+      "criterion": "distinction",
+      "severity": "low",
+      "where": "B/desktop-fold.jpg, hero CTA buttons and Capsule #0142 metric bars",
+      "defect": "While the warm archival ledger, calibrated rulers, bespoke How It Works diagrams, chronological demo timeline, and perforated BYOK receipt are highly original, the standard rounded-rectangle hero CTA pair and progress-bar-like metric underlines feel slightly more conventional than the rest of the system.",
+      "fix": "Bring the hero CTA styling and Capsule #0142 comparison rows closer to the crisp editorial precision of the ledger and receipt below, using tighter corner radii or tabular data cues."
+    }
+  ],
+  "regressions": [
+    {
+      "worse_in": "B",
+      "where": "B/desktop-fold.jpg, B/mobile-fold.jpg, and looks/2-B-w1024-fold.jpg",
+      "what": "Above-the-fold framing: A keeps the headline, both CTAs, and the entire three-model hero capsule card cleanly inside the first screen on desktop, 1024px, and mobile, whereas B clips Capsule #0142 at 1280px, hides all model rows and the secondary CTA at 1024px (with an orphaned em-dash), and shows only one model on mobile."
+    },
+    {
+      "worse_in": "B",
+      "where": "looks/8-B-w768-3.jpg and looks/8-B-w768-4.jpg",
+      "what": "Tablet (768px) Live Demo readability: A stacks the three demo cards into a single spacious column with unobstructed slides, whereas B keeps three narrow columns where RUN badges obscure slide titles and multi-line model names misalign the metric rows."
+    },
+    {
+      "worse_in": "B",
+      "where": "looks/4-B-desktop-zoom-demo.jpg",
+      "what": "Sticky header anchor clearance: A leaves the 'One prompt, three answers' heading clearly visible below the sticky bar when scrolled to the demo section, whereas B's sticky navigation bar covers the section heading."
+    },
+    {
+      "worse_in": "A",
+      "where": "A/mobile-fold.jpg and A/mobile-1.jpg",
+      "what": "Mobile navigation access: B keeps all five navigation links visible in a clean second header row at 390px, whereas A removes all five links with no menu fallback."
+    },
+    {
+      "worse_in": "A",
+      "where": "looks/9-A-desktop-tab8.jpg",
+      "what": "Keyboard focus indicator: B displays a crisp teal focus outline on the focused 'Get started' button at Tab 8, whereas A renders no visible focus indicator."
+    }
+  ],
+  "strengths": [
+    "B's cohesive archival chronometer visual system—warm paper ground, calibrated ruler dividers, tabular public-capsules ledger, bespoke How It Works diagrams, chronological Live Demo timeline, and perforated paper receipt in the dark BYOK section—gives LLM TimeMachine a memorable late-2026 identity.",
+    "B's strong information clarity and accessibility details: persistent mobile navigation bar, visible keyboard focus ring, highlighted template-variable chips, full untruncated mobile demo prompt, comma-formatted token counts, and explicit 'not recorded' cost labeling.",
+    "A's disciplined above-the-fold hero proportions and clean single-column tablet stacking at 768px, which keep the headline, both CTAs, and the complete multi-model preview immediately visible without clipping."
+  ]
+}
