@@ -1,0 +1,226 @@
+{
+  "seat": 2,
+  "model": "google/gemini-4-neon",
+  "scores": {
+    "A": {
+      "clarte": 8,
+      "hierarchie": 8,
+      "mise_en_page": 8,
+      "confiance": 9,
+      "distinction": 8,
+      "overall": 8
+    },
+    "B": {
+      "clarte": 5,
+      "hierarchie": 5,
+      "mise_en_page": 4,
+      "confiance": 5,
+      "distinction": 7,
+      "overall": 5
+    }
+  },
+  "better": {
+    "clarte": "A",
+    "hierarchie": "A",
+    "mise_en_page": "A",
+    "confiance": "A",
+    "distinction": "A",
+    "overall": "A"
+  },
+  "why": "A delivers a clear, immediately actionable first screen, legible 16:9 model slide outputs, high-contrast logos, and a cohesive fanned-card visual system across desktop and mobile. B has an appealing dark archival aesthetic, but breaks core usability with its primary CTA pushed below the desktop fold, severely cropped live-demo slides, and nearly invisible dark-on-dark OpenAI and xAI logos.",
+  "verdict": "Version A is substantially stronger and ready to ship with minor polish, while Version B suffers from major layout, cropping, and contrast defects that undermine its distinct visual concept.",
+  "findings": [
+    {
+      "version": "A",
+      "criterion": "clarte",
+      "severity": "low",
+      "where": "A/desktop-3.jpg and A/mobile-4.jpg, bottom of the Community capsules list",
+      "defect": "The link 'Explore all capsules ↓' uses a downward arrow even though scrolling down leads to the Features section rather than more capsules.",
+      "fix": "Change the icon to a rightward arrow ('Explore all capsules →') to clearly indicate navigation to the full archive."
+    },
+    {
+      "version": "A",
+      "criterion": "clarte",
+      "severity": "low",
+      "where": "A/desktop-2.jpg and A/mobile-3.jpg, Live Demo footer bar",
+      "defect": "'Sign in or continue as a guest researcher.' is rendered in uniform muted text with no visible link cue on 'Sign in', making it unclear whether it is clickable.",
+      "fix": "Style 'Sign in' with an underline or teal accent color so its interactive affordance is immediately obvious."
+    },
+    {
+      "version": "A",
+      "criterion": "hierarchie",
+      "severity": "low",
+      "where": "A/desktop-4.jpg and A/mobile-5.jpg, final CTA banner",
+      "defect": "The secondary action 'Browse public capsules' looks like plain bold dark text with no arrow, underline, or border, giving weaker visual affordance than 'See a real capsule ↓' in the hero.",
+      "fix": "Add a subtle underline or rightward arrow (or pill outline) to 'Browse public capsules' so it reads clearly as a secondary link next to the filled pill button."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "medium",
+      "where": "looks/7-A-desktop-tab8.jpg, hero primary CTA under keyboard focus",
+      "defect": "When 'Get started' receives keyboard focus, it displays a browser-default blue rectangular focus outline that clashes with the pill shape of the button.",
+      "fix": "Apply a custom pill-shaped :focus-visible ring with a subtle offset that matches the button's border-radius."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "low",
+      "where": "A/mobile-fold.jpg and A/mobile-4.jpg, hero capsule card and Features latency chart card",
+      "defect": "The fanned teal card stack extends to the right near the mobile viewport edge, making both cards appear slightly off-center horizontally on 390px screens.",
+      "fix": "Tighten the rightward fan offset on mobile or add symmetric horizontal padding so the composite card stack sits optically centered."
+    },
+    {
+      "version": "A",
+      "criterion": "confiance",
+      "severity": "low",
+      "where": "A/desktop-2.jpg and A/desktop-3.jpg, Live Demo footer and Community footer",
+      "defect": "Small affordance mismatches—a downward arrow on 'Explore all capsules ↓' pointing into Features and an unstyled 'Sign in' mention in the Live Demo footer—slightly interrupt an otherwise thorough finish.",
+      "fix": "Standardize link arrows and interactive styling across all section footers."
+    },
+    {
+      "version": "A",
+      "criterion": "distinction",
+      "severity": "low",
+      "where": "A/desktop-1.jpg and A/desktop-3.jpg, hero/logo strip, How It Works row, and Features right column",
+      "defect": "Despite a cohesive fanned-deck motif, the macro layout relies on familiar SaaS scaffolding—a left-copy/right-card hero over a horizontal logo strip, a three-column numbered steps row, and a standard icon-plus-text feature list.",
+      "fix": "Push the editorial archival concept further in the Features and How It Works sections—for example, structuring Features as compact evidence cards tied to real capsule metrics instead of a conventional icon list."
+    },
+    {
+      "version": "B",
+      "criterion": "clarte",
+      "severity": "high",
+      "where": "B/desktop-fold.jpg, hero left column at 1280px",
+      "defect": "Both 'Get started →' and 'See a real capsule' are pushed completely below the fold, leaving a first-time desktop visitor with no visible primary call to action before scrolling.",
+      "fix": "Reduce hero top padding, remove or tighten the 'IMMUTABLE CAPSULES' eyebrow pill, and scale the headline slightly so both CTAs sit comfortably above the fold at 1280×800."
+    },
+    {
+      "version": "B",
+      "criterion": "clarte",
+      "severity": "high",
+      "where": "B/desktop-3.jpg, B/mobile-4.jpg, and B/mobile-5.jpg, Live Demo model slide previews",
+      "defect": "All three 16:9 model slides are cropped horizontally inside narrow tall frames, slicing off model names ('Seek / Flash 1214', '6.3', '5B-A3B') and paragraphs so visitors cannot read the actual model answers.",
+      "fix": "Display the slide previews in 16:9 containers with full-width fit (object-fit: contain or 16:9 aspect ratio) so every slide is completely legible."
+    },
+    {
+      "version": "B",
+      "criterion": "clarte",
+      "severity": "medium",
+      "where": "B/desktop-1.jpg, looks/4-B-desktop-zoom-hero-mock.jpg, and B/mobile-1.jpg, hero specimen card",
+      "defect": "The bottom cream bar merely repeats 'Capsule #0142 · immutable' without conveying the 'replay across time' timeline, and the mobile view drops the token counts column altogether.",
+      "fix": "Replace the redundant bottom bar with a concise time-replay indicator (e.g., 'Frozen May 2026 → Replay in 2027') and keep compact token metrics visible on mobile."
+    },
+    {
+      "version": "B",
+      "criterion": "clarte",
+      "severity": "low",
+      "where": "B/desktop-3.jpg and B/mobile-5.jpg, Live Demo footer",
+      "defect": "There is no link to open the featured capsule directly, and the footer awkwardly repeats 'Sign in' ('Sign in or continue as a guest researcher. Sign in').",
+      "fix": "Add an 'Open the full capsule →' link and turn the first 'Sign in' into the inline link instead of appending a duplicate."
+    },
+    {
+      "version": "B",
+      "criterion": "hierarchie",
+      "severity": "high",
+      "where": "B/desktop-fold.jpg, hero section",
+      "defect": "The oversized five-line serif headline and pill eyebrow consume the entire 800px desktop viewport height, breaking the headline → primary button → supporting detail hierarchy on the first screen.",
+      "fix": "Tighten hero typography scale and vertical spacing so the headline, subhead, primary CTA, and specimen card read as one unified above-the-fold composition."
+    },
+    {
+      "version": "B",
+      "criterion": "hierarchie",
+      "severity": "medium",
+      "where": "B/desktop-2.jpg and B/mobile-2.jpg, Community archive grid",
+      "defect": "Six tall uniform cream cards placed immediately below the hero create large empty beige spaces inside shorter entries (cards 01, 03, 04, 05) and stretch mobile scrolling to seven slices before reaching the visual Live Demo.",
+      "fix": "Tighten card height and cap title lines (or show a compact curated subset with an 'Explore all' link) so the archive stays scannable and leads sooner to the Live Demo."
+    },
+    {
+      "version": "B",
+      "criterion": "mise_en_page",
+      "severity": "high",
+      "where": "B/desktop-3.jpg, B/mobile-4.jpg, and B/mobile-5.jpg, Live Demo slide frames",
+      "defect": "Landscape 16:9 slide captures are forced into tall portrait boxes using cover-cropping, visibly amputating left and right text edges on all three cards across desktop and mobile.",
+      "fix": "Match each preview container's aspect ratio to 16:9 so the slides render uncropped."
+    },
+    {
+      "version": "B",
+      "criterion": "mise_en_page",
+      "severity": "high",
+      "where": "B/desktop-1.jpg, B/mobile-1.jpg, and looks/2-B-desktop-zoom-logos.jpg, model provider logo strip",
+      "defect": "The OpenAI (first) and xAI (seventh) logos are dark black marks placed directly on the near-black background, making them practically invisible and creating broken gaps in the row.",
+      "fix": "Use light/inverted monochrome SVG variants for all dark provider marks on the dark background so every logo has uniform visibility."
+    },
+    {
+      "version": "B",
+      "criterion": "mise_en_page",
+      "severity": "medium",
+      "where": "looks/4-B-desktop-zoom-hero-mock.jpg and B/mobile-1.jpg, hero specimen frame",
+      "defect": "The lower 'Capsule #0142 · immutable' bar is indented on the left and misaligned with the main card above it; on mobile, 'CAPSULE N° 0142 · MAY 2026' orphans '2026' onto a second line.",
+      "fix": "Align the lower bar flush with the specimen card edges (or fold it into the card footer) and prevent awkward date wrapping with nowrap or a shorter label."
+    },
+    {
+      "version": "B",
+      "criterion": "mise_en_page",
+      "severity": "medium",
+      "where": "B/mobile-2.jpg, B/mobile-3.jpg, B/mobile-5.jpg, and B/desktop-3.jpg, metadata rows and footers",
+      "defect": "On mobile, capsule metadata orphans dates ('Aug 23', '3 weeks ago') onto a second line and 'Sign / in' splits across two lines in the Live Demo footer; Live Demo token counts ('200473', '338475') omit thousands separators.",
+      "fix": "Keep 'Sign in' non-breaking, structure card metadata as a two-row grid on narrow screens, and format token counts with thousands commas."
+    },
+    {
+      "version": "B",
+      "criterion": "confiance",
+      "severity": "high",
+      "where": "B/desktop-1.jpg, looks/2-B-desktop-zoom-logos.jpg, and B/desktop-3.jpg",
+      "defect": "Severely cropped unreadable Live Demo outputs combined with invisible black-on-black OpenAI and xAI logos make the page look untested and unfinished.",
+      "fix": "Fix the 16:9 slide framing and invert the dark provider logos for the dark palette."
+    },
+    {
+      "version": "B",
+      "criterion": "confiance",
+      "severity": "medium",
+      "where": "B/desktop-4.jpg, B/desktop-5.jpg, and B/mobile-3.jpg, Your Keys card and How It Works footers",
+      "defect": "The 'REQUEST' card in Your Keys only shows direct browser chat runs while omitting the Agentic server-proxy path explained in the bullets, and the faint How It Works footers ('capsule.lock() → sealed') read like decorative pseudo-code.",
+      "fix": "Diagram both Chat runs and Agentic sandbox runs in the Keys panel, and replace fake code strings in How It Works with concise real facts or remove them."
+    },
+    {
+      "version": "B",
+      "criterion": "distinction",
+      "severity": "medium",
+      "where": "B/desktop-1.jpg through B/desktop-5.jpg, section eyebrows, Features grid, and Your Keys card",
+      "defect": "Although the dark obsidian palette with warm cream specimen cards and condensed serif display type is memorable, the page falls back to 2023–2024 dark-SaaS clichés: glowing-dot pill eyebrows above every section, a text-only 3×2 hairline-bordered Features grid, and a faux HTTP request box ('POST ... 200 OK').",
+      "fix": "Carry the cream specimen-card editorial language into Features (with real benchmark visuals) and Keys (with a clean two-path architectural schematic) and drop the repetitive glowing-dot pill eyebrows."
+    }
+  ],
+  "regressions": [
+    {
+      "worse_in": "B",
+      "where": "B/desktop-fold.jpg vs A/desktop-fold.jpg",
+      "what": "Primary CTA ('Get started →') and secondary link ('See a real capsule') are pushed below the 1280×800 desktop fold in B, whereas both CTAs and the logo strip sit cleanly above the fold in A."
+    },
+    {
+      "worse_in": "B",
+      "where": "B/desktop-3.jpg and B/mobile-4.jpg–5.jpg vs A/desktop-2.jpg and A/mobile-2.jpg–3.jpg",
+      "what": "All three 16:9 Live Demo slide previews are heavily cropped horizontally inside tall containers in B, making headlines and copy unreadable, whereas A frames all three slides cleanly in full 16:9."
+    },
+    {
+      "worse_in": "B",
+      "where": "looks/2-B-desktop-zoom-logos.jpg vs looks/1-A-desktop-zoom-logos.jpg",
+      "what": "OpenAI and xAI logos are nearly invisible dark-on-dark marks in B, whereas all eight provider logos are crisp and clearly legible in A."
+    },
+    {
+      "worse_in": "B",
+      "where": "B/desktop-4.jpg–5.jpg vs A/desktop-4.jpg",
+      "what": "The Your Keys visual in B only depicts browser-direct chat runs and omits the Agentic sandbox proxy flow, whereas A clearly diagrams both Chat runs and Agentic runs."
+    },
+    {
+      "worse_in": "A",
+      "where": "looks/7-A-desktop-tab8.jpg vs looks/8-B-desktop-tab8.jpg",
+      "what": "Keyboard focus on the hero 'Get started' button uses an unstyled rectangular blue browser outline in A that clashes with the pill shape, whereas B applies a clean pill-shaped teal focus ring."
+    }
+  ],
+  "strengths": [
+    "Version A's above-the-fold composition on both desktop and mobile immediately presents the headline, both CTAs, a clear multi-model capsule preview with a 'Frozen May 2026 → Replay in 2027' timeline, and all eight provider logos.",
+    "Version A's dark-teal Live Demo band frames all three 16:9 model slide outputs cleanly with clear branching connectors from the frozen prompt and aligned cost, latency, and token figures.",
+    "Version A's two-path architecture diagram in 'Bring your own OpenRouter key' clearly explains both browser-direct Chat runs and server-proxied Agentic sandbox runs, reinforcing technical trust."
+  ]
+}
