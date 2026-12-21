@@ -1,0 +1,3 @@
+Direction: the archive register — a paper ledger measured by time rulers
+
+The page reads like an archival record of AI answers: warm paper, ink, one teal accent; Instrument Serif for statements, Geist for reading, Geist Mono for every measured value. A tick ruler (the archive's time axis) opens each numbered section and returns inside the product: the hero capsule ends on a frozen-to-replay ruler, the steps sit on one axis (day one → months later), and the demo plots its real dates (frozen Aug 23, runs Dec 9–15). Public capsules become a ledger with run-count bars, not a card grid; features a ruled spec sheet without icon tiles; the key section a dark vault with a request receipt.

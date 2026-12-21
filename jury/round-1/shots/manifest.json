@@ -1,0 +1,49 @@
+{
+  "shoot": "2.0.0",
+  "round": 1,
+  "url": "https://llmtimemachine.com/",
+  "clock": "2026-12-17T12:00:00Z",
+  "quality": 75,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "page": {
+    "kept": "c2ff41ea721e58415d6cc635ac86fdfe3123f8ba432c0b91b9400ae6943983a2",
+    "new": "151195a4fce59697f0e0dbabfb4c037defc8b61659e2881d124ff62566e414dd"
+  },
+  "contract": [],
+  "images": {
+    "kept-desktop-1.jpg": "f637323db29cd8dd13518d8d08994e36ad47f790dfdd19d73015d8124cba4bd4",
+    "kept-desktop-2.jpg": "68d93d3f09c9161f25d20483af6473141e98db34ee2a829ebcdde4c530aa37ba",
+    "kept-desktop-3.jpg": "8b2f6013107d84509d02c84240607a974d103db14c8f524a08a2dc91ad123a61",
+    "kept-desktop-fold.jpg": "7f0cd3001496f900e003bf2ac480d9e438492b4c3d6e3ee5ec7201d0f5467c82",
+    "new-desktop-1.jpg": "fbb96ffac25fae8e325b395358d75399bc697d473b0277088a02cc03a30a6cd1",
+    "new-desktop-2.jpg": "5d4465a4a7c066647df153cfe1fbaabc47b99e13a414ab36e4021125e93bb24b",
+    "new-desktop-3.jpg": "71e152780c754f13cd6d4f3af976e20f5cadec0fcd135c790fd9b636cf10d9a7",
+    "new-desktop-4.jpg": "151c10dadbd61490b505bf269ce7604eb7900038c5d8b296f4c2aa6d35d058c6",
+    "new-desktop-fold.jpg": "629c38eb93692b06b209bf96eb984561cdd18e7b4025573b2c6aa270d8baf577",
+    "kept-mobile-1.jpg": "7d30a79e123458db37d008e71a09140d864c5327ec9c5229f08bf615f16b388c",
+    "kept-mobile-2.jpg": "ac6cb7017658a7db4ed9a714192fe30d6048fbf1a5ec4eb5b2f77ed0cd2ab521",
+    "kept-mobile-3.jpg": "3551651119ea022e1f44b3e94353c2bc993910966a7b394b4909cefed07fd027",
+    "kept-mobile-4.jpg": "823ce21e33ec202a6665f28ac8358b5cd8eb61f2e8ae68931f5ddd03b4c747ea",
+    "kept-mobile-5.jpg": "66b7d488c108e8285f01bb0714c7af606033d70c014eb29bb94df5be9c4a044d",
+    "kept-mobile-6.jpg": "62e1447f63d9156a5b4c2c9d47dda420ba9ba25eb2c9a923eb664a3cf6c7935b",
+    "kept-mobile-fold.jpg": "39aaa15c51a0992dd8a530271e69e48d40cf2c67e205070b5ed02de95007e780",
+    "new-mobile-1.jpg": "b8a8bfd0eee3ef36c6608cc55e3b6cf2f4b9c179848ec3ba228c6d36ccbe5d49",
+    "new-mobile-2.jpg": "a006aed87001feeebba35865a3c5e597cd2a58e384d1978d4d383b679fa6bf5b",
+    "new-mobile-3.jpg": "d46ca9b3a515d7fb966cb0ce54b14b91991ca1205e614262ddf678b79198e68a",
+    "new-mobile-4.jpg": "027ae350ace5e159fca0947b3d58620a5da2edb4c910017a38831730de635362",
+    "new-mobile-5.jpg": "afbcbc5fed505b9eece60f3b7349588245fa6e7c3e776d5286c128440437d552",
+    "new-mobile-6.jpg": "d96e1b9c55c6bd6694698afe7192c6b49080161579d0efb009120c46529421e8",
+    "new-mobile-fold.jpg": "401773febe95cea5267bcea524fd61d9ae3b36b45d6c6b6dae531fa6c98e2b59"
+  }
+}
