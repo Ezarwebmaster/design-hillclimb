@@ -1,0 +1,144 @@
+{
+  "seat": 2,
+  "model": "openai/gpt-6.2-sol",
+  "scores": {
+    "A": {
+      "clarte": 8,
+      "hierarchie": 7,
+      "mise_en_page": 7,
+      "confiance": 8,
+      "distinction": 7,
+      "overall": 7
+    },
+    "B": {
+      "clarte": 8,
+      "hierarchie": 9,
+      "mise_en_page": 8,
+      "confiance": 7,
+      "distinction": 8,
+      "overall": 8
+    }
+  },
+  "better": {
+    "clarte": "same",
+    "hierarchie": "B",
+    "mise_en_page": "B",
+    "confiance": "A",
+    "distinction": "B",
+    "overall": "B"
+  },
+  "why": "Both first screens explain the same-prompt comparison quickly. B gives the headline and Get started more room and carries the capsule stack from the first example through the archive and closing action, while A gives visitors better evidence about what is archived and what they will pay.",
+  "verdict": "I would ship B because its headline, primary button and capsule example form a clearer path into the product.",
+  "findings": [
+    {
+      "version": "A",
+      "criterion": "clarte",
+      "severity": "medium",
+      "where": "looks/2-A-desktop-zoom-community.jpg, lower-right corner of the capsule cards",
+      "defect": "The filled ticks next to the model and run counts have no label or scale, so they look like a third metric whose meaning visitors have to guess.",
+      "fix": "Remove the tick clusters and give the existing labelled counts more visual weight."
+    },
+    {
+      "version": "A",
+      "criterion": "hierarchie",
+      "severity": "medium",
+      "where": "A/desktop-fold.jpg, hero heading and actions",
+      "defect": "The dark prompt panel competes with the headline for the first look, and the larger bordered secondary action competes with Get started underneath it.",
+      "fix": "Lighten the prompt panel and use a simple text link for See a real capsule so the filled primary button has the clearest action treatment."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "medium",
+      "where": "looks/1-A-w320-5.jpg, comparison and telemetry example headers",
+      "defect": "The comparison header cuts off the second date, and the telemetry header clips both its date range and metric label. The missing text is what puts the examples in context.",
+      "fix": "At narrow widths, put dates and metric labels on a second line and give the Export control a separate slot."
+    },
+    {
+      "version": "A",
+      "criterion": "confiance",
+      "severity": "low",
+      "where": "A/mobile-6.jpg, top of the key-routing diagram",
+      "defect": "The badge reading 200 OK · archived to capsule looks like a live success message even though this panel is explaining where a key travels.",
+      "fix": "Replace the status badge with a plain Example request label."
+    },
+    {
+      "version": "A",
+      "criterion": "distinction",
+      "severity": "low",
+      "where": "A/desktop-1.jpg, provider strip below the hero",
+      "defect": "The provider logos sit in eight identical gray rounded tiles, a familiar integration strip that drops the dated archive idea established by the capsule above.",
+      "fix": "Present the provider logos in one ruled index under the capsule timeline, using the same restrained tick marks as the dated views."
+    },
+    {
+      "version": "B",
+      "criterion": "clarte",
+      "severity": "medium",
+      "where": "B/mobile-2.jpg, northeast arrow beside the Dec 9 demo date",
+      "defect": "An unlabelled arrow is the only visible cue for opening a specific run, and its position beside the date leaves the destination unclear.",
+      "fix": "Label each arrow Open run and keep it aligned with its corresponding preview."
+    },
+    {
+      "version": "B",
+      "criterion": "hierarchie",
+      "severity": "low",
+      "where": "B/mobile-3.jpg, actions below the three run previews",
+      "defect": "Open the full capsule and Browse all public capsules use the same teal text treatment, leaving no clear next action from the demo.",
+      "fix": "Give Open the full capsule a compact filled button and leave browsing as a text link."
+    },
+    {
+      "version": "B",
+      "criterion": "mise_en_page",
+      "severity": "low",
+      "where": "looks/4-B-w320-fold.jpg, capsule table header",
+      "defect": "TIME and TOKENS are crowded into a near-continuous label at 320 px, even though the figures beneath them still appear as separate columns.",
+      "fix": "Use explicit metric column widths and increase the gap between the last two headings."
+    },
+    {
+      "version": "B",
+      "criterion": "confiance",
+      "severity": "medium",
+      "where": "B/desktop-4.jpg, closing call to action",
+      "defect": "Start archiving — free sits under copy about free browsing, with no adjacent explanation of what is free when creating a capsule or what a run costs.",
+      "fix": "Explain beside the button that creating a capsule is free and that users pay OpenRouter for the runs they trigger."
+    },
+    {
+      "version": "B",
+      "criterion": "confiance",
+      "severity": "low",
+      "where": "looks/6-B-desktop-zoom-demo.jpg, left side of the frozen prompt card",
+      "defect": "The demo shows three previews with no count for the full capsule, so visitors have no visible indication of how much evidence exists behind the sample.",
+      "fix": "Put the model and archived run counts directly below the capsule title."
+    },
+    {
+      "version": "B",
+      "criterion": "distinction",
+      "severity": "low",
+      "where": "B/mobile-4.jpg, feature list below the timing chart",
+      "defect": "The six repeated icon-and-text rows could describe any benchmarking product. The layered capsule treatment stops at the chart and never reaches the comparison feature.",
+      "fix": "Make the comparison entry a small two-layer record showing an actual change between dated replies."
+    }
+  ],
+  "regressions": [
+    {
+      "worse_in": "B",
+      "where": "looks/5-B-desktop-zoom-community.jpg, capsule list",
+      "what": "A gives AI Self-Profile its own archive entry with a teaser and labelled counts. B shows three entries and offers AI Self-Profile only in the demo."
+    },
+    {
+      "worse_in": "B",
+      "where": "B/desktop-4.jpg, footer",
+      "what": "Blog and Docs are available at the bottom of A but are absent from B’s footer."
+    },
+    {
+      "worse_in": "A",
+      "where": "looks/1-A-w320-fold.jpg, hero actions",
+      "what": "A breaks the actions into two short rows and pushes the capsule lower. B keeps both actions legible on one row at the same width."
+    }
+  ],
+  "strengths": [
+    "B’s layers give the frozen capsule a recognizable shape, then carry it into the three-step illustrations, archive entries and closing section.",
+    "A’s labelled run links and aligned cost, time and token columns make it clear how to inspect an example from the demo.",
+    "A’s closing call to action explains the difference between browsing, creating a capsule and paying for model runs at the point where a visitor chooses."
+  ]
+}

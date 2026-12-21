@@ -1,0 +1,56 @@
+[
+  {
+    "version": "A",
+    "width": 320,
+    "files": [
+      "looks/1-A-w320-1.jpg",
+      "looks/1-A-w320-2.jpg",
+      "looks/1-A-w320-3.jpg",
+      "looks/1-A-w320-4.jpg",
+      "looks/1-A-w320-5.jpg",
+      "looks/1-A-w320-6.jpg",
+      "looks/1-A-w320-7.jpg",
+      "looks/1-A-w320-fold.jpg"
+    ]
+  },
+  {
+    "version": "A",
+    "zoom": "community:1",
+    "files": [
+      "looks/2-A-desktop-zoom-community.jpg"
+    ]
+  },
+  {
+    "version": "A",
+    "zoom": "demo:1",
+    "files": [
+      "looks/3-A-desktop-zoom-demo.jpg"
+    ]
+  },
+  {
+    "version": "B",
+    "width": 320,
+    "files": [
+      "looks/4-B-w320-1.jpg",
+      "looks/4-B-w320-2.jpg",
+      "looks/4-B-w320-3.jpg",
+      "looks/4-B-w320-4.jpg",
+      "looks/4-B-w320-5.jpg",
+      "looks/4-B-w320-fold.jpg"
+    ]
+  },
+  {
+    "version": "B",
+    "zoom": "community:1",
+    "files": [
+      "looks/5-B-desktop-zoom-community.jpg"
+    ]
+  },
+  {
+    "version": "B",
+    "zoom": "demo:1",
+    "files": [
+      "looks/6-B-desktop-zoom-demo.jpg"
+    ]
+  }
+]
