@@ -1,0 +1,35 @@
+{
+  "shoot": "2.0.0",
+  "round": 5,
+  "seat": 1,
+  "mapping": {
+    "A": "kept",
+    "B": "new"
+  },
+  "match": {
+    "kept-desktop-1": 0,
+    "kept-desktop-2": 0,
+    "kept-desktop-3": 0,
+    "kept-desktop-4": 0,
+    "kept-desktop-fold": 0,
+    "new-desktop-1": 0,
+    "new-desktop-2": 0,
+    "new-desktop-3": 0,
+    "new-desktop-4": 0,
+    "new-desktop-5": 0,
+    "new-desktop-fold": 0,
+    "kept-mobile-1": 0,
+    "kept-mobile-2": 0,
+    "kept-mobile-3": 0,
+    "kept-mobile-4": 0,
+    "kept-mobile-5": 0,
+    "kept-mobile-fold": 0,
+    "new-mobile-1": 0,
+    "new-mobile-2": 0,
+    "new-mobile-3": 0,
+    "new-mobile-4": 0,
+    "new-mobile-5": 0,
+    "new-mobile-6": 0,
+    "new-mobile-fold": 0
+  }
+}

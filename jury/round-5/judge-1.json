@@ -1,0 +1,255 @@
+{
+  "seat": 1,
+  "model": "google/gemini-4-neon",
+  "scores": {
+    "A": {
+      "clarte": 7,
+      "hierarchie": 7,
+      "mise_en_page": 7,
+      "confiance": 8,
+      "distinction": 7,
+      "overall": 7
+    },
+    "B": {
+      "clarte": 9,
+      "hierarchie": 9,
+      "mise_en_page": 8,
+      "confiance": 9,
+      "distinction": 9,
+      "overall": 9
+    }
+  },
+  "better": {
+    "clarte": "B",
+    "hierarchie": "B",
+    "mise_en_page": "B",
+    "confiance": "B",
+    "distinction": "B",
+    "overall": "B"
+  },
+  "why": "B outperforms A across every criterion by carrying the stacked-capsule visual language through the entire page, proving word-level diffs and real archive scale visually, strengthening Live Demo calls to action, and fixing A's focus-ring, arrow-direction, and layout-balance defects. B's remaining flaws are minor responsive details, most notably the stray mobile timeline stubs in the Live Demo.",
+  "verdict": "Version B is a cohesive, ship-ready late-2026 product page that earns trust through concrete visual proof and clear next actions, needing only small mobile polish on the Live Demo connectors and Community row wrapping.",
+  "findings": [
+    {
+      "version": "A",
+      "criterion": "clarte",
+      "severity": "medium",
+      "where": "A/desktop-3.jpg and A/mobile-4.jpg, bottom of Community section",
+      "defect": "The link reads 'Explore all capsules ↓' with a downward arrow, implying more capsules appear lower on the page, when the next section is Features.",
+      "fix": "Change the arrow to '→' so it clearly signals navigation to the full public archive."
+    },
+    {
+      "version": "A",
+      "criterion": "clarte",
+      "severity": "medium",
+      "where": "A/desktop-2.jpg and A/mobile-2.jpg, Live Demo prompt box and three run cards",
+      "defect": "Each run card only shows a lone '↗' icon with no action label, and the Live Demo omits elapsed days since freezing and total model/run counts, weakening the across-time proof.",
+      "fix": "Label each card link 'Open run ↗', display the capsule's model/run counts in the frozen prompt box, and annotate elapsed time on the branches."
+    },
+    {
+      "version": "A",
+      "criterion": "clarte",
+      "severity": "low",
+      "where": "A/desktop-fold.jpg and A/mobile-1.jpg, provider logo strip below the hero",
+      "defect": "Eight provider icons are displayed without text labels, leaving less-famous marks unidentifiable to first-time visitors.",
+      "fix": "Add subtle muted provider names beneath or beside the marks so every supported lab is legible."
+    },
+    {
+      "version": "A",
+      "criterion": "hierarchie",
+      "severity": "medium",
+      "where": "A/desktop-2.jpg and A/mobile-3.jpg, bottom action bar of Live Demo",
+      "defect": "'Open the full capsule →' and 'Browse all public capsules ↓' share identical plain text link styling while 'Sign in' has no link styling, leaving no clear primary action after the demo.",
+      "fix": "Promote 'Open the full capsule →' to a high-contrast primary pill button and underline 'Sign in' as an interactive link."
+    },
+    {
+      "version": "A",
+      "criterion": "hierarchie",
+      "severity": "medium",
+      "where": "A/desktop-3.jpg and A/desktop-4.jpg, Features section",
+      "defect": "All six capabilities sit in a uniform vertical text list on the right while the single 'Time to complete' chart sits disconnected on the left, failing to prioritize the flagship analytics and comparison tools.",
+      "fix": "Elevate Run analytics and Side-by-side comparison into top-row visual showcase cards and group the four supporting features below."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "high",
+      "where": "looks/7-A-desktop-tab7.jpg and looks/9-A-desktop-tab8.jpg, keyboard focus on 'Sign in' and 'Get started' pill buttons",
+      "defect": "Keyboard focus displays a harsh default rectangular blue outline around rounded pill buttons, clashing with the pill geometry.",
+      "fix": "Style ':focus-visible' with a rounded outline matching the pill border-radius and a crisp offset."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "medium",
+      "where": "A/desktop-3.jpg, A/desktop-4.jpg, and looks/1-A-w1024-4.jpg, bottom of Features section",
+      "defect": "The left column ends early, leaving the sixth feature ('Your key across devices') stranded on the right beside a large empty void on the left at both 1280px and 1024px.",
+      "fix": "Use a full-width section header and a balanced grid so rows align cleanly across viewports without orphaned items."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "medium",
+      "where": "looks/1-A-w1024-2.jpg, Live Demo bottom bar at 1024px",
+      "defect": "'Sign in or continue as a guest researcher.' wraps awkwardly onto a second left-aligned line beneath 'Open the full capsule →'.",
+      "fix": "Tighten horizontal spacing so the primary CTA, sign-in hint, and secondary link remain aligned on a single row at 1024px."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "low",
+      "where": "A/desktop-4.jpg and A/mobile-5.jpg, Footer",
+      "defect": "The footer omits 'Blog' and 'Docs', providing only 'API' and 'Sign in' despite those links existing in the top navigation.",
+      "fix": "Include 'Blog' and 'Docs' alongside 'API' and 'Sign in' in the footer link group."
+    },
+    {
+      "version": "A",
+      "criterion": "confiance",
+      "severity": "medium",
+      "where": "A/desktop-3.jpg and A/mobile-4.jpg, Features and Community sections",
+      "defect": "The page promises a 'word-level diff' in Compare Studio without showing one, surfaces only three public capsules, and hides the Live Demo's 101-model scale, making the archive feel thinner than it is.",
+      "fix": "Add a visual word-level diff preview, show the Live Demo's model and run counts, and expand the public capsule sample."
+    },
+    {
+      "version": "A",
+      "criterion": "confiance",
+      "severity": "low",
+      "where": "A/desktop-4.jpg and A/mobile-5.jpg, Keys & Spending diagram and Final CTA",
+      "defect": "OpenRouter reuses the generic share-nodes icon from Multi-model benchmarks, and the final CTA omits that creating capsules is free and users only pay OpenRouter for runs.",
+      "fix": "Use a distinct cloud/API icon for OpenRouter and state the free-capsule / pay-OpenRouter-only pricing model in the final CTA."
+    },
+    {
+      "version": "A",
+      "criterion": "distinction",
+      "severity": "medium",
+      "where": "A/desktop-3.jpg and A/desktop-4.jpg, Features section",
+      "defect": "The Features section falls back to a generic SaaS pattern—one chart next to a stacked icon-and-text list—losing the distinctive archival capsule language established in the hero.",
+      "fix": "Replace the plain list with product-native visual cards (latency bars, word-level diff, frozen prompt and replay micro-artifacts)."
+    },
+    {
+      "version": "A",
+      "criterion": "distinction",
+      "severity": "medium",
+      "where": "A/desktop-4.jpg and A/mobile-5.jpg, Final CTA band",
+      "defect": "Angled teal sheet strips jutting from the outer screen edges (and bottom corners on mobile) look like decorative filler rather than a meaningful product motif.",
+      "fix": "Frame the final CTA itself as a Draft capsule card to bookend the frozen hero capsule."
+    },
+    {
+      "version": "B",
+      "criterion": "clarte",
+      "severity": "low",
+      "where": "B/desktop-fold.jpg and B/mobile-1.jpg, provider logo strip below the hero",
+      "defect": "Eight provider marks appear without text names, so visitors who do not recognize smaller icons (such as the 4th purple dot-ring or 8th purple hexagon) cannot tell which providers are supported.",
+      "fix": "Pair the provider icons with small muted text labels or focus on labeled flagship labs."
+    },
+    {
+      "version": "B",
+      "criterion": "clarte",
+      "severity": "low",
+      "where": "B/desktop-3.jpg and B/mobile-4.jpg, Community section (3rd and 6th capsule rows)",
+      "defect": "The 3rd row repeats 'AI Self-Profile — Full Model Introduction' immediately after the Live Demo dedicated to it, and the 6th row's preview prints a raw URL ('https://llmtimemachine.com/blog/...'), adding visual noise.",
+      "fix": "Show distinct public capsules in the Community list and summarize or trim raw URLs in prompt snippets so the task stays immediately readable."
+    },
+    {
+      "version": "B",
+      "criterion": "clarte",
+      "severity": "low",
+      "where": "B/desktop-4.jpg, B/mobile-5.jpg, and looks/2-B-w1024-4.jpg, Features 'Immutable capsules' mini-card",
+      "defect": "The prompt preview 'Explain entropy to a curious...' is truncated with a literal ellipsis even at 1024px and mobile widths where half the card remains blank.",
+      "fix": "Render the full sentence with CSS single-line truncation ('text-overflow: ellipsis') so wider viewports display more of the prompt naturally."
+    },
+    {
+      "version": "B",
+      "criterion": "hierarchie",
+      "severity": "low",
+      "where": "B/desktop-3.jpg and B/mobile-4.jpg, Community section",
+      "defect": "Listing six capsules creates a long scroll stretch on mobile before reaching Features, and the 6th capsule's long multi-line headline draws disproportionate weight compared to the 300+-run flagship capsules at the top.",
+      "fix": "Limit the home-page list to four or five distinct capsules and clamp long capsule titles cleanly so row rhythm stays consistent."
+    },
+    {
+      "version": "B",
+      "criterion": "hierarchie",
+      "severity": "low",
+      "where": "B/desktop-4.jpg and B/mobile-5.jpg, Features section",
+      "defect": "Applying the same angled teal fanned-stack silhouette to all four bottom mini-cards as well as the two top showcase cards softens the hierarchy between primary and secondary features.",
+      "fix": "Keep the fanned stack on the two primary showcase cards and give the four secondary mini-cards a calmer flat border."
+    },
+    {
+      "version": "B",
+      "criterion": "mise_en_page",
+      "severity": "medium",
+      "where": "B/mobile-2.jpg and B/mobile-3.jpg, Live Demo mobile timeline connectors above '111 days later' and '114 days later'",
+      "defect": "On mobile, a short vertical dotted line hangs down directly beneath the previous card's left-aligned 'COST' value ('$0.0814' and 'Not recorded') into the next badge, looking disconnected and misaligned.",
+      "fix": "Remove the dangling inter-card stubs on mobile or align a continuous left rail cleanly with the card edges and elapsed-time pills."
+    },
+    {
+      "version": "B",
+      "criterion": "mise_en_page",
+      "severity": "low",
+      "where": "looks/2-B-w1024-4.jpg, Features 'Multi-model benchmarks' mini-card at 1024px",
+      "defect": "At 1024px, the five provider logos spread far apart across the wide 2-column card, leaving awkward empty gaps between small marks.",
+      "fix": "Group the five provider icons with a fixed gap instead of stretching them across the full card width."
+    },
+    {
+      "version": "B",
+      "criterion": "mise_en_page",
+      "severity": "low",
+      "where": "B/mobile-3.jpg and B/mobile-4.jpg, Community capsule rows on mobile",
+      "defect": "Keeping the thumbnail in a fixed left column narrows the text column on 390px screens, pushing metadata like 'CONTENT CREATION | Ezarwebmaster · 3 weeks ago' close to the right edge and wrapping snippets to 4–5 narrow lines.",
+      "fix": "Place the thumbnail beside the category/author header and let the title and prompt preview span full width on narrow viewports."
+    },
+    {
+      "version": "B",
+      "criterion": "confiance",
+      "severity": "low",
+      "where": "B/desktop-4.jpg and B/mobile-5.jpg, Features 'What changed' diff card",
+      "defect": "The side-by-side diff shows synthetic May 2026 vs Dec 2026 entropy text directly beside the real 'AI Self-Profile' timing chart, slightly mixing illustrative mock copy with real archived telemetry.",
+      "fix": "Use a short real excerpt diff from an archived public capsule, or visually separate the 'Example' callout so mock vs live data is unmistakable."
+    },
+    {
+      "version": "B",
+      "criterion": "distinction",
+      "severity": "low",
+      "where": "B/desktop-4.jpg, B/desktop-5.jpg, and B/mobile-5.jpg, secondary Features mini-cards and Keys & Spending card",
+      "defect": "The fanned-stack edge motif appears on nearly every container on the page (hero, community thumbnails, all six feature cards, Keys card, and final CTA), slightly diluting its impact on the signature hero and final Draft capsule.",
+      "fix": "Reserve the multi-layer stack for the Hero capsule, proportional Community stacks, primary Feature showcases, and final Draft CTA, keeping supporting cards flat."
+    }
+  ],
+  "regressions": [
+    {
+      "worse_in": "B",
+      "where": "B/mobile-2.jpg and B/mobile-3.jpg, Live Demo mobile run cards",
+      "what": "Dangling vertical dotted stubs drop directly from the 'COST' metric of one card into the next 'days later' badge on mobile, whereas A's mobile Live Demo cards stack cleanly without stray connector lines."
+    },
+    {
+      "worse_in": "B",
+      "where": "B/mobile-3.jpg and B/mobile-4.jpg, Community rows on mobile",
+      "what": "Indenting the entire text block beside the thumbnail cramps long metadata lines against the right edge and increases line wrapping compared to A, which gives titles and prompt snippets full width below the thumbnail header."
+    },
+    {
+      "worse_in": "A",
+      "where": "looks/7-A-desktop-tab7.jpg and looks/9-A-desktop-tab8.jpg, nav 'Sign in' and hero 'Get started' buttons",
+      "what": "Keyboard focus draws a jarring rectangular browser outline around pill buttons, whereas B renders a clean rounded teal focus ring matching the pill silhouette."
+    },
+    {
+      "worse_in": "A",
+      "where": "A/desktop-3.jpg and A/mobile-4.jpg, bottom of Community section",
+      "what": "The 'Explore all capsules ↓' link uses a misleading downward arrow pointing toward Features, whereas B correctly uses 'Explore all capsules →'."
+    },
+    {
+      "worse_in": "A",
+      "where": "A/desktop-3.jpg, A/desktop-4.jpg, and looks/1-A-w1024-4.jpg, Features section",
+      "what": "The asymmetric two-column layout strands 'Your key across devices' beside empty left-column space and omits any word-level diff visual, whereas B delivers a balanced two-tier visual showcase."
+    },
+    {
+      "worse_in": "A",
+      "where": "A/desktop-4.jpg and A/mobile-5.jpg, Footer",
+      "what": "The footer omits 'Blog' and 'Docs' links, whereas B provides full footer navigation ('Blog', 'Docs', 'API', 'Sign in')."
+    }
+  ],
+  "strengths": [
+    "The hero pairs the grotesque and italic serif headline with the fanned Capsule #0142 stack and official-color provider marks, explaining the frozen-prompt replay concept in seconds on both desktop and mobile.",
+    "The dark Live Demo stage showcases real multi-model slide outputs with elapsed-time markers ('108–114 days later'), explicit 'Open run ↗' links, and a clear high-contrast 'Open the full capsule →' CTA.",
+    "The two-tier Features showcase (real timing bars paired with a word-level diff) and the final 'Your first capsule · Draft' CTA card carry one memorable archival-artifact idea through the entire page."
+  ]
+}
