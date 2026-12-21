@@ -1,0 +1,55 @@
+[
+  {
+    "version": "A",
+    "width": 900,
+    "files": [
+      "looks/1-A-w900-1.jpg",
+      "looks/1-A-w900-2.jpg",
+      "looks/1-A-w900-3.jpg",
+      "looks/1-A-w900-4.jpg",
+      "looks/1-A-w900-5.jpg",
+      "looks/1-A-w900-fold.jpg"
+    ]
+  },
+  {
+    "version": "B",
+    "width": 900,
+    "files": [
+      "looks/2-B-w900-1.jpg",
+      "looks/2-B-w900-2.jpg",
+      "looks/2-B-w900-3.jpg",
+      "looks/2-B-w900-4.jpg",
+      "looks/2-B-w900-fold.jpg"
+    ]
+  },
+  {
+    "version": "A",
+    "hover": "hero-cta:1",
+    "files": [
+      "looks/3-A-desktop-hover-hero-cta.jpg"
+    ]
+  },
+  {
+    "version": "B",
+    "hover": "hero-cta:1",
+    "files": [
+      "looks/4-B-desktop-hover-hero-cta.jpg"
+    ]
+  },
+  {
+    "version": "A",
+    "tab": 2,
+    "found": "focus on <a> \"How it works\" inside \"nav\"",
+    "files": [
+      "looks/5-A-desktop-tab2.jpg"
+    ]
+  },
+  {
+    "version": "B",
+    "tab": 2,
+    "found": "focus on <a> \"How it works\" inside \"nav\"",
+    "files": [
+      "looks/6-B-desktop-tab2.jpg"
+    ]
+  }
+]
