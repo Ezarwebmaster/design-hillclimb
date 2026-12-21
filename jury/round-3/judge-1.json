@@ -1,0 +1,181 @@
+{
+  "seat": 1,
+  "model": "openai/gpt-6.3-astra",
+  "scores": {
+    "A": {
+      "clarte": 9,
+      "hierarchie": 9,
+      "mise_en_page": 9,
+      "confiance": 9,
+      "distinction": 9,
+      "overall": 9
+    },
+    "B": {
+      "clarte": 7,
+      "hierarchie": 6,
+      "mise_en_page": 4,
+      "confiance": 6,
+      "distinction": 7,
+      "overall": 6
+    }
+  },
+  "better": {
+    "clarte": "A",
+    "hierarchie": "A",
+    "mise_en_page": "A",
+    "confiance": "A",
+    "distinction": "A",
+    "overall": "A"
+  },
+  "why": "A puts both ways to try the product beside a legible example, then lets me compare three complete slide covers and their measurements. B's paper archive is memorable, but the desktop actions fall below the first screen and the demo cuts the very answers I came to compare into fragments.",
+  "verdict": "I would ship A because I can see how a replay works and where to try one without scrolling on either screen.",
+  "findings": [
+    {
+      "version": "A",
+      "criterion": "clarte",
+      "severity": "low",
+      "where": "desktop-3.jpg and mobile-4.jpg, Explore all capsules below the third row",
+      "defect": "The down arrow suggests more public examples immediately below, but the next visible section is Features.",
+      "fix": "Use a right arrow for opening the archive and reserve down arrows for destinations further down this page."
+    },
+    {
+      "version": "A",
+      "criterion": "hierarchie",
+      "severity": "low",
+      "where": "mobile-3.jpg, links below the DeepSeek run",
+      "defect": "Open the full capsule and Browse all public capsules have identical teal weight and nearly identical spacing, so the way to inspect this specific result gets lost beside the broader exit.",
+      "fix": "Keep Open the full capsule bold and give Browse all a quieter treatment and a little more separation."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "low",
+      "where": "looks/1-A-w320-fold.jpg, table header on the right",
+      "defect": "TIME and TOKENS almost run together at 320px even though the model column has room to spare.",
+      "fix": "Move the cost and time columns slightly left at narrow widths and give the metric headings a minimum gutter."
+    },
+    {
+      "version": "A",
+      "criterion": "confiance",
+      "severity": "low",
+      "where": "mobile-5.jpg, closing offer below Keys & Spending",
+      "defect": "The button says Start archiving — free, while the qualification above it describes free browsing. After reading about spending limits I still have to infer which activity can cost money.",
+      "fix": "Put a short distinction between free archive access and model charges next to the button."
+    },
+    {
+      "version": "A",
+      "criterion": "distinction",
+      "severity": "low",
+      "where": "desktop-3.jpg and mobile-4.jpg, feature list beside or below the time chart",
+      "defect": "The repeated outline icon, bold label and divider rows are a familiar software feature checklist. They lose the specificity of the nearby chart drawn from the demo.",
+      "fix": "Carry the same example into the list with a miniature dated replay or a two-line answer diff in place of a generic icon."
+    },
+    {
+      "version": "B",
+      "criterion": "clarte",
+      "severity": "medium",
+      "where": "desktop-fold.jpg and mobile-1.jpg, cream slip under the prompt",
+      "defect": "The slip repeats the capsule number and immutable status already printed on the card. It gives no example of what happens across time, even though it gets a separate panel.",
+      "fix": "Use the slip to pair the freeze date with a future replay date and keep one immutable stamp."
+    },
+    {
+      "version": "B",
+      "criterion": "clarte",
+      "severity": "medium",
+      "where": "looks/4-B-desktop-hover-capsule-card.jpg and mobile-2.jpg, LLM History",
+      "defect": "The numbered public record has no visible cue to open it even under the pointer. Explore all is the first obvious archive action after six records.",
+      "fix": "Give each record an open arrow beside its title and underline the title on hover or focus."
+    },
+    {
+      "version": "B",
+      "criterion": "hierarchie",
+      "severity": "high",
+      "where": "desktop-fold.jpg and desktop-1.jpg, left side of hero",
+      "defect": "The five-line title leaves time alone on the last line. With the badge and large top gap, both Get started and See a real capsule land below the 800px screen, leaving Sign in as the only framed action in view.",
+      "fix": "Fit the last phrase on one line by reducing the desktop type size and trim the top spacing until both actions fit under the summary in the first screen."
+    },
+    {
+      "version": "B",
+      "criterion": "hierarchie",
+      "severity": "medium",
+      "where": "mobile-5.jpg and mobile-6.jpg, numbered feature cells",
+      "defect": "Each small number gets a large empty area before its title. Scanning six equally prominent cells takes more than a phone screen before the key explanation.",
+      "fix": "Place numbers beside titles and reduce the vertical padding so visitors can scan the feature names together."
+    },
+    {
+      "version": "B",
+      "criterion": "mise_en_page",
+      "severity": "high",
+      "where": "desktop-3.jpg and mobile-4.jpg to mobile-5.jpg, all three demo previews",
+      "defect": "Portrait frames cut both sides off landscape slides. The central desktop title reads only 6.3 and the Qwen slide loses the beginning and end of text lines.",
+      "fix": "Size the preview area to the original landscape ratio and fit the entire slide inside it at both widths. Keep the metrics outside that area."
+    },
+    {
+      "version": "B",
+      "criterion": "mise_en_page",
+      "severity": "high",
+      "where": "looks/2-B-w320-2.jpg and looks/2-B-w320-3.jpg, right edge of public records",
+      "defect": "The cards extend past the right edge of a 320px screen. Record numbers, prompt excerpts and dates are visibly cut off.",
+      "fix": "Let the card column shrink to the available width, wrap long prompt tokens and give author and date their own row."
+    },
+    {
+      "version": "B",
+      "criterion": "mise_en_page",
+      "severity": "low",
+      "where": "mobile-5.jpg, end of demo",
+      "defect": "Sign sits at the far right after the guest sentence and in wraps alone to the far left.",
+      "fix": "Keep Sign in together on a separate action line."
+    },
+    {
+      "version": "B",
+      "criterion": "confiance",
+      "severity": "medium",
+      "where": "desktop-1.jpg and mobile-1.jpg, provider marks under the hero",
+      "defect": "The OpenAI and xAI marks are nearly black on black. On mobile the second row appears to have a missing logo before the last mark.",
+      "fix": "Use light monochrome versions for dark backgrounds and arrange the eight marks in two equal mobile rows."
+    },
+    {
+      "version": "B",
+      "criterion": "confiance",
+      "severity": "medium",
+      "where": "mobile-4.jpg and mobile-5.jpg, demo captions and bottom actions",
+      "defect": "After seeing partial slides, I get a Sign in link and a general archive button but no clear way to verify this exact comparison as a guest.",
+      "fix": "Add a prominent Open the full capsule link to this demo and a visible open cue on each slide."
+    },
+    {
+      "version": "B",
+      "criterion": "distinction",
+      "severity": "medium",
+      "where": "desktop-4.jpg and mobile-6.jpg, Features after the cream records",
+      "defect": "The archive idea gives way to a stock dark grid of six numbered text boxes. The numbers repeat the preceding steps' styling without describing a sequence or showing an archive artifact.",
+      "fix": "Carry the paper record into Features with a compact comparison from the demo, including measured times and dated runs, and group related capabilities around it."
+    }
+  ],
+  "regressions": [
+    {
+      "worse_in": "B",
+      "where": "desktop-fold.jpg, beneath the summary",
+      "what": "A offers both starting and inspecting a capsule before scrolling. B shows neither action on this screen."
+    },
+    {
+      "worse_in": "B",
+      "where": "A/desktop-2.jpg and B/desktop-3.jpg, live demo",
+      "what": "A shows the composition of each whole slide side by side. B crops all three, making it hard to judge how the models answered."
+    },
+    {
+      "worse_in": "B",
+      "where": "looks/1-A-w320-3.jpg and looks/2-B-w320-2.jpg, public list",
+      "what": "A keeps the metadata and open arrow within the phone screen. B loses the right edge of the records."
+    },
+    {
+      "worse_in": "A",
+      "where": "A/mobile-3.jpg to mobile-4.jpg and B/mobile-2.jpg, public selection",
+      "what": "A shows three examples before Explore all. B also surfaces the self-profile, infographic and news image directly, giving visitors more ways to sample creative work."
+    }
+  ],
+  "strengths": [
+    "A's fanned sheets recur in the workflow drawings, public records and chart, tying a recognizable shape to the act of saving runs.",
+    "A connects one frozen prompt to three dated outputs and reuses their timings in a chart that makes the speed difference immediately visible.",
+    "B's cream records, serif titles and monospaced prompt excerpts make the public archive feel like a catalog worth browsing."
+  ]
+}
