@@ -1,0 +1,245 @@
+{
+  "seat": 2,
+  "model": "google/gemini-helium",
+  "scores": {
+    "A": {
+      "clarte": 7,
+      "hierarchie": 7,
+      "mise_en_page": 6,
+      "confiance": 7,
+      "distinction": 8,
+      "overall": 7
+    },
+    "B": {
+      "clarte": 8,
+      "hierarchie": 9,
+      "mise_en_page": 8,
+      "confiance": 9,
+      "distinction": 8,
+      "overall": 8
+    }
+  },
+  "better": {
+    "clarte": "B",
+    "hierarchie": "B",
+    "mise_en_page": "B",
+    "confiance": "B",
+    "distinction": "same",
+    "overall": "B"
+  },
+  "why": "Both versions bring a strong, cohesive visual idea, but B delivers a markedly clearer first screen on desktop and mobile, a more logical section order, a clearer two-flow key privacy diagram, and far stronger responsive execution at 768px. A is hurt by concrete defects a careful visitor immediately notices: a cropped hero mock on desktop and mobile folds, RUN overlay pills covering model slide titles at 768px, a missing space in AUG2026, and misleading teal progress bars on cost and speed.",
+  "verdict": "Ship B today: it explains the product faster on every screen size and avoids A's layout collisions while carrying an equally memorable stacked-card visual system.",
+  "findings": [
+    {
+      "version": "A",
+      "criterion": "clarte",
+      "severity": "high",
+      "where": "A/desktop-fold.jpg and A/mobile-fold.jpg, hero Capsule #0142 card",
+      "defect": "The hero comparison card is cropped at the bottom of the 1280x720 desktop fold (slicing through Gemini 2.5 Flash and hiding the May 2026 to 2027 timeline) and pushed almost entirely below the 390px mobile fold (showing only GPT-4o), delaying the visual proof of replay across models and time.",
+      "fix": "Set the hero as a tighter two-column split on desktop and tighten headline/padding on mobile so the full Capsule #0142 card, all three models, and the replay timeline remain visible above the fold."
+    },
+    {
+      "version": "A",
+      "criterion": "clarte",
+      "severity": "medium",
+      "where": "A/desktop-1.jpg and A/desktop-2.jpg, Public capsules section",
+      "defect": "A dense six-row capsule table introducing template syntax ({{VAR:MODEL_ID}}) appears immediately after the logos, before How it works explains what a capsule is, and duplicates the AI Self-Profile capsule shown right below in Live demo.",
+      "fix": "Move How it works ahead of Public capsules and feature three curated, distinct capsules that complement rather than duplicate the Live demo example."
+    },
+    {
+      "version": "A",
+      "criterion": "clarte",
+      "severity": "low",
+      "where": "A/desktop-fold.jpg, secondary hero button",
+      "defect": "The 'See a real capsule' button has no directional indicator, so visitors cannot tell whether it scrolls to the Live demo section below or navigates to another page.",
+      "fix": "Add a downward arrow (↓) and style it as a quieter secondary action so it clearly signals an in-page jump."
+    },
+    {
+      "version": "A",
+      "criterion": "hierarchie",
+      "severity": "medium",
+      "where": "A/desktop-fold.jpg and A/mobile-fold.jpg, hero headline and action buttons",
+      "defect": "On desktop the giant full-width three-line headline separates the hero from its lead, buttons, and cropped card; on mobile the primary ('Get started →') and secondary ('See a real capsule') buttons sit side by side with identical width and box weight, softening the primary call to action.",
+      "fix": "Keep the headline beside the mock card on desktop to shorten vertical height, and differentiate the secondary button on mobile as a borderless text link so 'Get started' leads unmistakably."
+    },
+    {
+      "version": "A",
+      "criterion": "hierarchie",
+      "severity": "low",
+      "where": "A/desktop-4.jpg (looks/9-A-desktop-zoom-trust.jpg), Your key heading",
+      "defect": "Italic teal serif emphasis highlights 'OpenRouter' inside 'Bring your own OpenRouter key.', drawing more visual weight to the third-party vendor name than to the core concept of owning your key.",
+      "fix": "Apply the accent styling to 'your own' or keep the entire heading balanced without over-emphasizing the vendor name."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "high",
+      "where": "looks/5-A-w768-3.jpg and looks/5-A-w768-4.jpg, Live demo cards at 768px width",
+      "defect": "At 768px tablet width the three demo cards stay cramped in three narrow columns: the dark 'RUN 1' and 'RUN 3' overlay pills cover and obscure the actual slide titles ('Qwen4-35B-A3B' reads '5B-A3B', 'DeepSeek' reads 'Seek'), model names wrap onto 2-3 lines throwing the metric rows out of horizontal alignment, and '— not recorded' wraps onto two lines.",
+      "fix": "Switch the demo cards to a stacked horizontal row layout below 1024px (thumbnail left, metadata right) and move 'RUN 1/2/3' labels above or outside the screenshot frame."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "medium",
+      "where": "A/desktop-3.jpg and looks/3-A-desktop-zoom-demo.jpg, Live demo timeline",
+      "defect": "The left-most month label on the desktop and tablet timeline reads 'AUG2026' with no space between the month and year.",
+      "fix": "Insert a space ('AUG 2026') or align it with the other single-word month labels ('AUG') and place the year below or on the range note."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "medium",
+      "where": "looks/3-A-desktop-zoom-demo.jpg, sticky header over Live demo",
+      "defect": "When jumping/scrolling to the Live demo anchor, the translucent sticky header overlaps and blurs across the 'One prompt, three answers.' heading, leaving obscured letterforms bleeding behind the nav bar.",
+      "fix": "Add scroll-margin-top equal to or greater than the sticky header height on section anchors and make the sticky header background more opaque."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "low",
+      "where": "A/desktop-3.jpg, Live demo prompt box and GPT-6.3 Astra card",
+      "defect": "The trailing prompt text ('Search the web extensively to verify…') and the '— not recorded' cost value render in very faint grey on light cream/grey surfaces with low reading contrast.",
+      "fix": "Darken both secondary text colors to meet comfortable contrast on their surfaces, or omit the fade effect on truncated prompt text."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "low",
+      "where": "looks/5-A-w768-5.jpg, footer at 768px width",
+      "defect": "At 768px the hourglass icon aligns vertically against the two-line tagline below 'LLM TimeMachine' instead of sitting beside the wordmark.",
+      "fix": "Keep the hourglass and 'LLM TimeMachine' grouped in one non-wrapping flex row aligned at the top of the brand block."
+    },
+    {
+      "version": "A",
+      "criterion": "confiance",
+      "severity": "medium",
+      "where": "looks/1-A-desktop-zoom-hero-mock.jpg, hero card metric bars",
+      "defect": "Identical full-width teal progress bars sit under COST, SPEED, and TOKENS, visually presenting GPT-4o's higher cost ($0.0042 vs $0.0031) and slower time (1.6s vs 1.4s) as fuller, seemingly stronger scores than Claude Sonnet 4.",
+      "fix": "Remove progress bars beneath metrics where lower is better, or use plain aligned tabular numerals without implying a positive fill score."
+    },
+    {
+      "version": "A",
+      "criterion": "confiance",
+      "severity": "low",
+      "where": "A/desktop-4.jpg (looks/9-A-desktop-zoom-trust.jpg), BYOK request receipt",
+      "defect": "The perforated HTTP receipt illustrates only direct browser Chat runs and omits Agentic runs (which route through the TimeMachine server), leaving half of the key-safety model unexplained visually.",
+      "fix": "Pair the Chat run diagram with an equally clear Agentic run diagram (Sandbox → TimeMachine → OpenRouter) so researchers can verify both paths at a glance."
+    },
+    {
+      "version": "A",
+      "criterion": "confiance",
+      "severity": "low",
+      "where": "A/desktop-2.jpg and looks/11-A-desktop-zoom-community.jpg, row 06 in Public capsules",
+      "defect": "Showing an uncurated, three-line news headline ('AI News image · Nvidia's board unanimously reinstates Jensen Huang...') as the sixth row creates visual noise next to concise titles and pushes row heights off rhythm; similarly, 'take receipts.' feels informal next to the archival tone.",
+      "fix": "Clamp long capsule titles to a single line with an ellipsis (or feature three concise representative capsules) and tighten the Features heading copy to match the calm editorial voice."
+    },
+    {
+      "version": "A",
+      "criterion": "distinction",
+      "severity": "low",
+      "where": "A/desktop-2.jpg and A/desktop-3.jpg, How it works diagrams and Features grid",
+      "defect": "While the warm archival parchment, condensed serif, ruler ticks, and perforated receipt give the page a distinct editorial identity, the three flat step diagrams feel sparse and the 3x2 icon-title Features grid falls back to a conventional SaaS layout.",
+      "fix": "Carry the rich archival-instrument craft into the How it works visuals and vary the Features presentation (for instance with one real comparison artifact beside the list) so the entire page holds the same originality."
+    },
+    {
+      "version": "B",
+      "criterion": "clarte",
+      "severity": "medium",
+      "where": "B/desktop-3.jpg, looks/12-B-desktop-zoom-community.jpg, and B/mobile-4.jpg, Community section link",
+      "defect": "'Explore all capsules ↓' uses a downward arrow even though it sits at the end of the Community section directly above Features, misdirecting visitors into expecting more capsules immediately below.",
+      "fix": "Replace the downward arrow with a right or diagonal arrow (→ or ↗) to signal navigation to the full archive view."
+    },
+    {
+      "version": "B",
+      "criterion": "clarte",
+      "severity": "low",
+      "where": "B/desktop-2.jpg and looks/4-B-desktop-zoom-demo.jpg, Live demo prompt box",
+      "defect": "Template variables ({{VAR:MODEL_ID}} and {{VAR:RUN_DATE}}) appear in the Live demo prompt before the Community section below explains what text in braces means, and 'Sign in or continue as a guest researcher.' floats detached between two unrelated action links.",
+      "fix": "Briefly note in the Live demo intro that braces fill in each model's ID and run date, and place the guest-researcher line directly beneath the primary action it qualifies."
+    },
+    {
+      "version": "B",
+      "criterion": "hierarchie",
+      "severity": "low",
+      "where": "B/desktop-1.jpg, B/desktop-2.jpg, and B/desktop-3.jpg, section headers",
+      "defect": "Splitting section titles to the far left and short lead paragraphs to the far right leaves a wide empty gulf in the middle on desktop, slightly weakening the connection between heading and supporting copy.",
+      "fix": "Pair each heading and lead closer together on a tighter max-width column (or narrow the gap) so the eye reads both as one unit."
+    },
+    {
+      "version": "B",
+      "criterion": "mise_en_page",
+      "severity": "low",
+      "where": "looks/8-B-desktop-tab7.jpg, keyboard focus on Sign in button",
+      "defect": "Keyboard focus renders the browser's default bright blue outline ring instead of a brand-consistent teal focus indicator.",
+      "fix": "Define a crisp :focus-visible outline using the brand teal (#0D9488) with a 2px offset so keyboard navigation matches the design system."
+    },
+    {
+      "version": "B",
+      "criterion": "mise_en_page",
+      "severity": "low",
+      "where": "B/mobile-5.jpg, Final CTA bottom corners",
+      "defect": "On 390px mobile the fanned card stacks framing the Final CTA shrink into two stubby angled teal triangles peeking out at the bottom corners above the footer.",
+      "fix": "Simplify, soften, or hide the side decorative card edges on narrow mobile viewports so the centered CTA rests cleanly above the footer."
+    },
+    {
+      "version": "B",
+      "criterion": "mise_en_page",
+      "severity": "low",
+      "where": "B/desktop-4.jpg and B/mobile-5.jpg, Final CTA button shadow",
+      "defect": "The dark-teal drop shadow beneath 'Start archiving — free →' feels heavy and fuzzy against the pale mint gradient background.",
+      "fix": "Reduce the button shadow opacity and blur to a subtle crisp elevation matching the rest of the page's refined surfaces."
+    },
+    {
+      "version": "B",
+      "criterion": "mise_en_page",
+      "severity": "low",
+      "where": "looks/4-B-desktop-zoom-demo.jpg, GPT-6.3 Astra metric row",
+      "defect": "'Not recorded' renders in smaller sans text next to larger tabular monospace figures ('$0.0814', '$0.0609') on neighboring cards, creating a slight visual baseline mismatch across the three-card row.",
+      "fix": "Align 'Not recorded' to the exact same font size, line height, and baseline as the numeric cost figures while keeping it muted in color."
+    },
+    {
+      "version": "B",
+      "criterion": "confiance",
+      "severity": "low",
+      "where": "B/desktop-3.jpg and B/mobile-4.jpg, Features 'Time to complete' card",
+      "defect": "The Features chart repeats the exact same three latency figures already shown in the Live demo (539.5s, 150.8s, 131.5s) without clarifying 'shorter is faster', making the dataset feel slightly recycled across sections.",
+      "fix": "Display a different metric (such as cost or token distribution from another capsule) or add a concise caption comparing speed and token efficiency."
+    },
+    {
+      "version": "B",
+      "criterion": "distinction",
+      "severity": "low",
+      "where": "B/desktop-fold.jpg and B/desktop-4.jpg, white ground shadows and Final CTA band",
+      "defect": "Although the fanned stacked-card motif is carried cohesively through every section, the bright outer mint glow around the hero stack, soft drop-shadow pill buttons, and centered pale-teal gradient CTA band borrow familiar 2024-2025 SaaS polish.",
+      "fix": "Replace the outer glow and heavy gradient CTA band with crisper, flatter layered card geometry to let the stacked-archive motif stand on its own."
+    }
+  ],
+  "regressions": [
+    {
+      "worse_in": "A",
+      "where": "A/desktop-fold.jpg and A/mobile-fold.jpg, hero Capsule #0142 card",
+      "what": "B displays the entire Capsule #0142 card and timeline above the fold on both desktop and mobile (plus the provider strip on desktop), whereas A crops the card mid-table on both viewports."
+    },
+    {
+      "worse_in": "A",
+      "where": "looks/5-A-w768-3.jpg and looks/5-A-w768-4.jpg, Live demo cards at 768px",
+      "what": "B cleanly switches the demo cards to horizontal rows at 768px with unobstructed slide titles and aligned metrics, whereas A squeezes three columns so 'RUN 1' and 'RUN 3' cover the slide headlines and wrap metric rows unevenly."
+    },
+    {
+      "worse_in": "A",
+      "where": "A/desktop-4.jpg vs B/desktop-4.jpg, Keys & spending diagram",
+      "what": "B diagrams both Chat runs (Browser → OpenRouter) and Agentic runs (Sandbox → TimeMachine → OpenRouter) cleanly, whereas A's receipt illustrates only Chat runs."
+    },
+    {
+      "worse_in": "B",
+      "where": "looks/8-B-desktop-tab7.jpg vs looks/7-A-desktop-tab7.jpg, keyboard focus indicator",
+      "what": "A styles keyboard focus on 'Sign in' with a crisp brand-matched teal outline, whereas B falls back to the browser's default blue focus ring."
+    }
+  ],
+  "strengths": [
+    "B's fanned stacked-card visual motif carries coherently from the hero Capsule #0142 deck through the isometric How it works diagrams, the dark Live demo branching connectors, the Community category icons, and the Features chart card.",
+    "B's dark Live demo band shows three authentic, unobstructed model slide outputs connected to one frozen prompt with clean orthogonal lines, crisp tabular figures, and responsive horizontal reflow at 768px.",
+    "B's Keys & spending two-flow diagram (Browser → OpenRouter for Chat runs, Sandbox → TimeMachine → OpenRouter for Agentic runs) builds immediate technical credibility."
+  ]
+}
