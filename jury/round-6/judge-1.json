@@ -1,0 +1,181 @@
+{
+  "seat": 1,
+  "model": "google/gemini-4-neon",
+  "scores": {
+    "A": {
+      "clarte": 7,
+      "hierarchie": 8,
+      "mise_en_page": 7,
+      "confiance": 7,
+      "distinction": 8,
+      "overall": 7
+    },
+    "B": {
+      "clarte": 9,
+      "hierarchie": 9,
+      "mise_en_page": 9,
+      "confiance": 9,
+      "distinction": 9,
+      "overall": 9
+    }
+  },
+  "better": {
+    "clarte": "B",
+    "hierarchie": "B",
+    "mise_en_page": "B",
+    "confiance": "B",
+    "distinction": "B",
+    "overall": "B"
+  },
+  "why": "B preserves the strong fanned-capsule identity while fixing every major clarity, redundancy, and mobile layout weakness present in A—adding provider names to the logo strip, clarifying the live demo timeline with a continuous mobile rail, deduplicating and cleaning the community list, replacing the repetitive four-card feature row with a connected three-step strip, and consolidating all three key-handling flows into the Keys & Spending diagram.",
+  "verdict": "B is a cohesive, distinctive, ship-ready landing page that outperforms A on clarity, mobile craft, trust, and restraint.",
+  "findings": [
+    {
+      "version": "A",
+      "criterion": "clarte",
+      "severity": "medium",
+      "where": "A/desktop-fold.jpg, A/mobile-1.jpg, and looks/3-A-desktop-zoom-logos.jpg (provider logo strip)",
+      "defect": "The eight provider marks appear without text labels, forcing visitors who do not recognize lesser-known symbols (Llama, Mistral, DeepSeek, Qwen) to guess which model families are supported.",
+      "fix": "Pair each provider icon with its short provider name in crisp body text, wrapping cleanly into a 4x2 grid on mobile."
+    },
+    {
+      "version": "A",
+      "criterion": "clarte",
+      "severity": "medium",
+      "where": "A/desktop-3.jpg (Community list, row 3) and A/desktop-4.jpg (Features bottom row, 4th tile)",
+      "defect": "Two pieces of content repeat sections directly adjacent to them: 'AI Self-Profile — Full Model Introduction' reappears in the Community list right beneath its full Live Demo showcase, and 'Your key across devices' repeats the OpenRouter key sync message directly above the 'Bring your own OpenRouter key' section.",
+      "fix": "Omit the already-showcased capsule from the Community preview list and fold multi-device key sync solely into the Keys & Spending section."
+    },
+    {
+      "version": "A",
+      "criterion": "clarte",
+      "severity": "low",
+      "where": "A/desktop-2.jpg and A/mobile-2.jpg (Live Demo timeline pills)",
+      "defect": "The labels '108 days later', '111 days later', and '114 days later' do not explicitly state the reference point, leaving visitors to work out whether the elapsed days count from the freeze date or between runs.",
+      "fix": "Label each marker '108 days after freeze', '111 days after freeze', and '114 days after freeze'."
+    },
+    {
+      "version": "A",
+      "criterion": "hierarchie",
+      "severity": "medium",
+      "where": "A/desktop-4.jpg and A/mobile-5.jpg (Features bottom row)",
+      "defect": "All four secondary feature items use the same elevated fanned-card shell as the two primary showcase cards above them, flattening visual separation between major product proofs and supporting points.",
+      "fix": "Reserve the fanned-card treatment for the two flagship feature cards and render the supporting points in a flatter, lighter row."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "medium",
+      "where": "A/mobile-2.jpg and A/mobile-3.jpg (Live Demo stacked runs)",
+      "defect": "Short disconnected vertical dotted stubs poke down beneath the 'COST' metric of the first two runs into floating 'days later' pills, breaking visual continuity and reading like a leftover desktop connector.",
+      "fix": "Connect the frozen prompt card and all three replay runs along one continuous vertical timeline rail with circular nodes on the left margin."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "medium",
+      "where": "A/mobile-3.jpg and A/mobile-4.jpg (Community capsule rows) and A/desktop-4.jpg ('Immutable capsules' tile)",
+      "defect": "On mobile, placing all text beside the square thumbnail narrows the copy column so metadata nearly touches the right edge and long titles truncate ('...'), while on desktop the 'Immutable capsules' mini-card truncates its sample prompt ('Explain entropy to a curious...').",
+      "fix": "Place only the category and author beside the thumbnail on mobile so titles and snippets span full width, and give the sample prompt enough width to display in full."
+    },
+    {
+      "version": "A",
+      "criterion": "confiance",
+      "severity": "medium",
+      "where": "A/desktop-3.jpg and A/mobile-4.jpg (Community list, last row 'AI News image')",
+      "defect": "The prompt snippet dumps an unformatted raw URL ('https://llmtimemachine.com/blog/2026-11-23-nvidia-reinstates-jensen-huang...') under a long two-line title, making the row look like raw database output rather than a curated showcase.",
+      "fix": "Use the concise capsule title ('AI News image') and display the human-readable headline in the snippet instead of a raw URL."
+    },
+    {
+      "version": "A",
+      "criterion": "confiance",
+      "severity": "low",
+      "where": "looks/1-A-desktop-zoom-trust.jpg and A/desktop-4.jpg (Keys & Spending and Features)",
+      "defect": "Describing synced OpenRouter keys as a 'scrambled copy' sounds informal to security-minded developers and researchers, and the right-hand diagram omits the cross-device sync flow altogether.",
+      "fix": "Use precise security phrasing ('encrypted copy') and include the multi-device sync path alongside Chat runs and Agentic runs in the diagram."
+    },
+    {
+      "version": "A",
+      "criterion": "distinction",
+      "severity": "medium",
+      "where": "A/desktop-4.jpg and A/mobile-5.jpg (Features bottom row)",
+      "defect": "Repeating the tilted fanned-stack card shell across four small feature tiles right below two large fanned cards turns the page's signature capsule motif into a generic multi-card SaaS grid and dilutes its impact.",
+      "fix": "Limit the fanned-stack shell to true capsules and primary showcases, and express the three supporting mechanics through a lighter connected pipeline."
+    },
+    {
+      "version": "B",
+      "criterion": "clarte",
+      "severity": "low",
+      "where": "B/desktop-4.jpg and B/mobile-5.jpg (Features three-step bottom strip)",
+      "defect": "The three supporting items ('Immutable capsules', 'Multi-model benchmarks', 'Time-series archive') largely restate the three steps already introduced in 'How it works' ('Freeze the prompt', 'Run the models', 'Compare across time').",
+      "fix": "Use those three slots to highlight distinct capabilities not already covered in 'How it works' (such as template variables, public sharing/embeds, or reproducible exports)."
+    },
+    {
+      "version": "B",
+      "criterion": "hierarchie",
+      "severity": "low",
+      "where": "B/desktop-3.jpg and B/mobile-4.jpg (Community list, last row 'AI News image')",
+      "defect": "In the last community row, the headline portion of the snippet ('Nvidia's board unanimously reinstates...') is set in near-black ink instead of the muted grey used on the other four rows, visually competing with the capsule title above it.",
+      "fix": "Keep the entire prompt snippet in the same muted secondary ink as the other rows so the capsule title stays the clear focal point."
+    },
+    {
+      "version": "B",
+      "criterion": "mise_en_page",
+      "severity": "low",
+      "where": "B/mobile-fold.jpg and B/mobile-6.jpg (hero and final CTA fanned capsule stacks on 390px mobile)",
+      "defect": "The fanned teal sheets extending off the right side of the hero and bottom CTA cards leave noticeably less breathing room on the right viewport edge (~8-10px) than on the left (~20px), creating slight horizontal asymmetry.",
+      "fix": "Add matching right inset or tighten the horizontal fan offset on narrow screens so the whole card-plus-fan assembly centers visually within the 390px viewport."
+    },
+    {
+      "version": "B",
+      "criterion": "mise_en_page",
+      "severity": "low",
+      "where": "B/mobile-1.jpg (provider logo grid), looks/6-B-desktop-hover-capsule-card.jpg (Community hover), and looks/10-B-w900-2.jpg (Live Demo 900px metrics)",
+      "defect": "Three small polish glitches appear across views: in the mobile 4x2 logo grid wider names ('Anthropic', 'DeepSeek') tighten the gap to the next column; hovered community rows show almost no background or title color feedback; and at 900px width 'Not recorded' sits slightly close to '150.8s' on the middle demo card.",
+      "fix": "Use a 2-column or flexible centered pill wrap for the mobile logo strip, add a subtle row hover tint and teal title transition on community rows, and abbreviate or tighten padding around 'Not recorded' at mid-widths."
+    },
+    {
+      "version": "B",
+      "criterion": "confiance",
+      "severity": "low",
+      "where": "looks/2-B-desktop-zoom-trust.jpg and B/mobile-6.jpg ('Your other devices' row in Keys & Spending)",
+      "defect": "Saying the account keeps a copy of the user's API key 'in scrambled form' feels colloquial and vague for developers and researchers evaluating credential handling.",
+      "fix": "Replace 'in scrambled form' with clear, accurate security terminology (such as 'encrypted' with a brief note on where it is decrypted)."
+    },
+    {
+      "version": "B",
+      "criterion": "distinction",
+      "severity": "low",
+      "where": "looks/2-B-desktop-zoom-trust.jpg (Keys & Spending diagram card) and B/desktop-4.jpg (Features 3-column strip)",
+      "defect": "While much more restrained than A, the flat pale-mint Keys & Spending box and the three-column supporting row in Features feel slightly more conventional than the bespoke hero, variable-thickness community stacks, and dark Live Demo showcase.",
+      "fix": "Echo the dark-ink editorial contrast or technical schematic detailing from the Live Demo in the Keys & Spending architecture diagram so the lower half of the page maintains the same bespoke craft."
+    }
+  ],
+  "regressions": [
+    {
+      "worse_in": "A",
+      "where": "A/desktop-fold.jpg, A/mobile-1.jpg, and looks/3-A-desktop-zoom-logos.jpg (provider logo strip)",
+      "what": "Provider logos lack text labels in A, leaving lesser-known marks (Llama, Mistral, DeepSeek, Qwen) unidentifiable to many visitors, whereas B labels all eight cleanly on desktop, tablet, and mobile."
+    },
+    {
+      "worse_in": "A",
+      "where": "A/mobile-2.jpg and A/mobile-3.jpg (Live Demo timeline on mobile)",
+      "what": "A renders awkward disconnected vertical dotted stubs under the COST column above floating 'days later' pills, whereas B uses a clean continuous left-hand timeline rail with unambiguous 'days after freeze' markers."
+    },
+    {
+      "worse_in": "A",
+      "where": "A/desktop-3.jpg, A/mobile-3.jpg, and A/mobile-4.jpg (Community public capsules)",
+      "what": "A duplicates the 'AI Self-Profile' capsule already showcased immediately above, exposes a raw URL in the last row, and cramps mobile rows beside the thumbnail, whereas B deduplicates the list, formats the news headline cleanly, and gives mobile rows full-width copy."
+    },
+    {
+      "worse_in": "A",
+      "where": "A/desktop-4.jpg, A/mobile-5.jpg, and looks/1-A-desktop-zoom-trust.jpg (Features and Keys & Spending)",
+      "what": "A repeats 'Your key across devices' in a cramped 4-card fanned-stack row (truncating the sample prompt) while omitting cross-device sync from the Keys & Spending diagram, whereas B replaces the row with a clean connected 3-step strip and shows all three key flows together in Keys & Spending."
+    }
+  ],
+  "strengths": [
+    "The fanned teal capsule-stack motif paired with bold geometric sans and italic teal serif accents ('across time.', 'three answers.', 'every run.', 'today.') creates an immediate, memorable visual identity that fits the product metaphor.",
+    "The dark-teal Live Demo band with real frozen prompt variables, elapsed-day timeline markers, actual model slide captures, and monospace cost/time/token readouts proves the product convincingly in one glance.",
+    "The variable-thickness capsule thumbnails in the Community list (visually encoding run volume) and the clean above-the-fold mobile framing make the page both informative and distinctive across screen sizes."
+  ]
+}
