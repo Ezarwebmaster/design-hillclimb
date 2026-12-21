@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Design Hillclimb · the check of a step (check 1.0.0).
+// Design Hillclimb · the check of a step (check 2.0.0, season 2: a version
+// of the page is a whole static HTML file, kept/index.html and patch/index.html).
 //
 //   node check.mjs          checks what your step changed: prints OK, or what to fix
 //   node check.mjs --todo   prints whose turn it is, the role, the exact capture command and the rules
@@ -18,12 +19,13 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
-const VERSION = '1.3.0'
+const VERSION = '2.0.0'
 const RELAY_EMAIL = 'relay@llmtimemachine.com' // committer of every step the platform replays or pushes
 const MATCH = 0.003 // the share of pixels a judge's captures may differ from the committed ones
 const SIDES = ['A', 'B']
 const SEVERITIES = ['high', 'medium', 'low']
-const PROTECTED = ['target.json', 'BRIEF.md', 'ROLES.md', 'check.mjs', 'shoot.mjs', 'README.md', '.gitignore']
+const PROTECTED = ['target.json', 'BRIEF.md', 'ROLES.md', 'CONTENT.md', 'check.mjs', 'shoot.mjs', 'README.md', '.gitignore']
+const PROTECTED_DIRS = ['assets/', 'tools/', 'tests/']
 
 const ROOT = (() => {
   try { return execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() } catch { return null }
@@ -45,6 +47,11 @@ function docText(name) {
     if (p && existsSync(p)) return readFileSync(p, 'utf8')
   }
   return null
+}
+function docBytes(name) {
+  if (PIN) { if (!/^[0-9a-f]{7,40}$/.test(PIN)) return null; try { return execFileSync('git', ['show', `${PIN}:${name}`], { cwd: ROOT, maxBuffer: 64 << 20, stdio: ['ignore', 'pipe', 'ignore'] }) } catch { return null } }
+  const p = ROOT && join(ROOT, name)
+  return p && existsSync(p) ? readFileSync(p) : null
 }
 function mdSections(text, keep) {
   const out = []
@@ -91,14 +98,12 @@ function viewTree() {
 }
 const parse = s => { if (s == null) return undefined; try { return JSON.parse(s) } catch { return undefined } }
 
-// A patch as the capture script hashes it.
+// A version of the page as the capture script hashes it.
 function patchOf(view, dir) {
-  const css = view.text(`${dir}/style.css`) ?? ''
-  const raw = view.text(`${dir}/text.json`)
-  const text = raw != null && raw.trim() ? parse(raw) : {}
-  return { css, text, hash: sha256(JSON.stringify({ css, text })) }
+  const html = view.text(`${dir}/index.html`) ?? ''
+  return { html, hash: sha256(html) }
 }
-const samePatch = (a, b) => a.css === b.css && JSON.stringify(a.text) === JSON.stringify(b.text)
+const samePatch = (a, b) => a.html === b.html
 
 // The model of the commit that added a file, from the platform's trailer.
 function modelOf(path) {
@@ -118,7 +123,13 @@ const sameModel = (a, b) => !!a && !!b && modelKey(a) === modelKey(b)
 function juryOf(T, n) {
   const steps = Array.isArray(T.jury) && T.jury.length ? T.jury : [{ from_round: 0, judges: T.judges ?? 2, majority: T.judges ?? 2 }]
   const j = steps.filter(x => x.from_round <= n).sort((a, b) => b.from_round - a.from_round)[0] || steps[0]
-  return { judges: j.judges, majority: j.majority ?? j.judges, early: !!j.early }
+  return { judges: j.judges, majority: j.majority ?? j.judges, early: !!j.early, maxFall: Number.isInteger(j.max_fall) ? j.max_fall : 0 }
+}
+// A round's kind: "redesign" (a new design of the whole page) or "polish"
+// (fix what the judges found on the kept one), from target.json "phases".
+function phaseOf(T, n) {
+  const steps = Array.isArray(T.phases) && T.phases.length ? T.phases : [{ from_round: 1, kind: 'polish' }]
+  return (steps.filter(x => x.from_round <= n).sort((a, b) => b.from_round - a.from_round)[0] || steps[0]).kind
 }
 const seatsOf = (T, n) => Array.from({ length: juryOf(T, n).judges }, (_, i) => String(i + 1))
 
@@ -160,11 +171,12 @@ function outcome(T, r, noise) {
   const left = jury.judges - votes.length
   const yes = valid.filter(v => v.pick === 'new').length
   const blocking = jury.judges - jury.majority + 1
-  const falls = Object.fromEntries((votes[0]?.keys || []).map(k => [k, valid.filter(v => v.kept[k] - v.new[k] > noise)]))
+  const limit = Math.max(noise, jury.maxFall)
+  const falls = Object.fromEntries((votes[0]?.keys || []).map(k => [k, valid.filter(v => v.kept[k] - v.new[k] > limit)]))
   const blocked = Object.values(falls).some(f => f.length >= blocking)
   const won = yes >= jury.majority && Object.values(falls).every(f => f.length + left < blocking)
   const lost = blocked || yes + left < jury.majority
-  return { jury, votes, counts, valid, left, yes, blocking, falls, decided: won || lost }
+  return { jury, votes, counts, valid, left, yes, blocking, falls, limit, decided: won || lost }
 }
 
 // One judge's vote, seen as kept/new rather than A/B.
@@ -181,6 +193,7 @@ function vote(T, r, seat) {
 
 // The noise: how far one judge's two scores of the same page drift in round 0.
 function noiseOf(T, all) {
+  if (Number.isInteger(T.noise)) return T.noise
   const r0 = all.get(0)
   if (!r0?.complete) return null
   let max = 0
@@ -199,7 +212,7 @@ function verdict(T, all, n) {
   const r = all.get(n)
   if (!r?.complete) return null
   const noise = noiseOf(T, all) ?? 1
-  const { jury, votes, counts, valid, yes, blocking, falls } = outcome(T, r, noise)
+  const { jury, votes, counts, valid, yes, blocking, falls, limit } = outcome(T, r, noise)
   const reasons = [], notes = []
   for (const v of votes) if (!counts(v)) reasons.push(`judge ${v.seat} declared ${v.declared} but the platform recorded ${v.recorded}: the vote does not count`)
   if (n > 0) {
@@ -207,8 +220,8 @@ function verdict(T, all, n) {
     if (yes < jury.majority) reasons.push(`${yes} of ${votes.length} judges prefer the new version: ${jury.majority} needed`)
     for (const [k, f] of Object.entries(falls)) {
       const say = f.map(v => `judge ${v.seat}: ${k} falls from ${v.kept[k]} to ${v.new[k]}`).join('; ')
-      if (f.length >= blocking) reasons.push(`${say} (noise ${noise})`)
-      else if (f.length) notes.push(`${say} (noise ${noise}; one judge alone does not block)`)
+      if (f.length >= blocking) reasons.push(`${say} (a fall of more than ${limit} blocks)`)
+      else if (f.length) notes.push(`${say} (a fall of more than ${limit}; too few judges to block)`)
     }
     if (reasons.length) reasons.push(...notes.splice(0))
     if (!r.full) notes.push(`decided after ${votes.length} of ${jury.judges} judges: the others could not change the outcome`)
@@ -221,7 +234,7 @@ function state(T, view) {
   const all = rounds(view, T)
   const missingSeat = r => seatsOf(T, r.n).find(s => !isObj(r.judges[s]) || !isObj(r.metas[s]))
   const r0 = all.get(0)
-  if (!r0?.complete) return { all, role: 'judge', round: 0, seat: r0 ? missingSeat(r0) : '1' }
+  if (!Number.isInteger(T.noise) && !r0?.complete) return { all, role: 'judge', round: 0, seat: r0 ? missingSeat(r0) : '1' }
   const last = Math.max(0, ...[...all.keys()].filter(n => n > 0 && all.get(n).shot))
   if (last && !all.get(last).complete) return { all, role: 'judge', round: last, seat: missingSeat(all.get(last)) }
   return { all, role: 'designer', round: last + 1 }
@@ -234,79 +247,39 @@ function expectedKept(T, all, n, view) {
   return v?.kept ? patchOf(view, 'patch') : patchOf(view, 'kept')
 }
 
-/* ── The patch rules ── */
+/* ── The page rules ── */
 
-function cssErrors(T, css) {
+// What a version may hold: one static HTML page that loads nothing but the
+// climb's own files. The capture script checks the rendered page against the
+// contract (headline, navigation, parts); these are the rules a text search
+// can see.
+function htmlErrors(T, html) {
   const errs = []
-  const src = css.replace(/\/\*[\s\S]*?\*\//g, '')
-  const lines = src.split('\n').filter(l => l.trim()).length
-  if (lines > T.css_max_lines) errs.push(`patch/style.css has ${lines} lines: ${T.css_max_lines} at most`)
-  for (const [bad, why] of [['@import', '@import'], ['url(', 'url()'], ['expression(', 'expression()'], ['\\', 'backslash escapes'], ['<', 'the character <'], ['@font-face', '@font-face']])
-    if (src.includes(bad)) errs.push(`patch/style.css: no ${why}`)
-  const hooks = new Set(T.hooks), sections = new Set(T.sections), fonts = T.fonts.map(f => f.toLowerCase())
-  const selectorOk = sel => {
-    const s = sel.trim()
-    if (!s.startsWith('[data-hc="')) return `"${s}" must start with a [data-hc="…"] hook`
-    for (const m of s.matchAll(/\[data-hc="([^"]*)"\]/g)) if (!hooks.has(m[1])) return `"${m[1]}" is not a hook of the page`
-    const rest = s.replace(/\[data-hc="[^"]*"\]/g, '')
-    if (/[.#[\]"'&]/.test(rest)) return `"${s}" may use only hooks, element names, combinators and pseudo-classes (no class, id or other attribute)`
-    return null
-  }
-  const declErrors = (sel, body) => {
-    for (const d of body.split(';')) {
-      const i = d.indexOf(':')
-      if (i < 0) { if (d.trim()) errs.push(`patch/style.css: "${d.trim().slice(0, 40)}" is not a declaration`); continue }
-      const prop = d.slice(0, i).trim().toLowerCase(), value = d.slice(i + 1).trim().toLowerCase().replace(/\s*!important$/, '')
-      if (prop === 'font') errs.push('patch/style.css: use font-size, font-weight… rather than the font shorthand')
-      if (prop === 'font-family') for (const f of value.split(',').map(x => x.trim().replace(/^["']|["']$/g, '')))
-        if (!fonts.includes(f)) errs.push(`patch/style.css: the font "${f}" is not allowed (${T.fonts.join(', ')})`)
-      const hides = (prop === 'display' && value === 'none') || (prop === 'visibility' && value === 'hidden') || (prop === 'opacity' && /^0(\.0*)?$/.test(value)) || (/^(max-)?height$/.test(prop) && /^0(px)?$/.test(value)) || (prop === 'content-visibility' && value === 'hidden')
-      if (hides) for (const m of sel.matchAll(/\[data-hc="([^"]*)"\]/g)) if (sections.has(m[1]) && sel.trim() === `[data-hc="${m[1]}"]`) errs.push(`patch/style.css: the section "${m[1]}" may be restyled but not hidden`)
-    }
-  }
-  // A tiny parser: rules, and @media / @supports / @keyframes around them.
-  const walk = (text, depth) => {
-    let i = 0
-    while (i < text.length) {
-      while (i < text.length && /\s/.test(text[i])) i++
-      if (i >= text.length) break
-      const open = text.indexOf('{', i)
-      if (open < 0) { errs.push('patch/style.css: text after the last rule'); return }
-      const prelude = text.slice(i, open).trim()
-      let d = 1, j = open + 1
-      while (j < text.length && d) { if (text[j] === '{') d++; else if (text[j] === '}') d--; j++ }
-      if (d) { errs.push('patch/style.css: a { is never closed'); return }
-      const body = text.slice(open + 1, j - 1)
-      if (prelude.startsWith('@')) {
-        const at = prelude.match(/^@([a-z-]+)/)?.[1]
-        if (at === 'media' || at === 'supports') { if (depth > 2) errs.push('patch/style.css: too deeply nested'); else walk(body, depth + 1) }
-        else if (at !== 'keyframes') errs.push(`patch/style.css: @${at} is not allowed (only @media, @supports and @keyframes)`)
-      } else {
-        if (body.includes('{')) errs.push(`patch/style.css: no nested rules inside "${prelude.slice(0, 40)}"`)
-        for (const sel of prelude.split(/,(?![^(]*\))/)) { const e = selectorOk(sel); if (e) errs.push(`patch/style.css: ${e}`) }
-        declErrors(prelude, body)
-      }
-      i = j
-    }
-  }
-  if (!errs.length) walk(src, 0)
-  if (src.split('}').length !== src.split('{').length) errs.push('patch/style.css: the braces do not balance')
-  return [...new Set(errs)]
+  const bytes = Buffer.byteLength(html, 'utf8')
+  if (!html.trim()) return ['patch/index.html is missing or empty: write your version of the page there']
+  if (bytes > T.html_max_bytes) errs.push(`patch/index.html weighs ${bytes} bytes: ${T.html_max_bytes} at most`)
+  if (!/^\s*<!doctype html>/i.test(html)) errs.push('patch/index.html must start with <!DOCTYPE html>')
+  const rules = [
+    [/<script\b/i, 'no <script>: the page is rendered with JavaScript off'],
+    [/<(iframe|object|embed|base|frame)\b/i, 'no <iframe>, <object>, <embed>, <frame> or <base>'],
+    [/<meta\b[^>]*http-equiv/i, 'no <meta http-equiv>'],
+    [/<[a-z][^>]*\son[a-z]+\s*=/i, 'no event attributes (onclick, onload…)'],
+    [/javascript:/i, 'no javascript: addresses'],
+    [/@import\b/i, 'no @import: link ../assets/fonts.css, put the rest in <style>'],
+    [/<link\b(?![^>]*href=["']?\.\.\/assets\/fonts\.css["']?[\s>/])[^>]*>/i, 'the only <link> allowed is <link rel="stylesheet" href="../assets/fonts.css">'],
+    [/\b(src|srcset|poster|data|xlink:href)\s*=\s*["']?\s*(https?:)?\/\//i, 'pictures and other files load only from ../assets/ or as data: (nothing from the web)'],
+    [/url\(\s*["']?\s*(https?:)?\/\//i, 'url() loads only from ../assets/ or data: (nothing from the web)'],
+    [/@font-face\b/i, 'no @font-face: the fonts of ../assets/fonts.css are the ones you can use'],
+  ]
+  for (const [re, why] of rules) if (re.test(html)) errs.push(`patch/index.html: ${why}`)
+  return errs
 }
 
-function textErrors(T, raw) {
-  if (raw == null || !raw.trim()) return []
-  const t = parse(raw)
-  if (!isObj(t)) return ['patch/text.json must be a JSON object: { "hook": "new text" }']
-  const errs = []
-  const allowed = new Set(T.text_hooks)
-  for (const [k, v] of Object.entries(t)) {
-    if (!allowed.has(k)) errs.push(`patch/text.json: "${k}" is not a text you may replace (${T.text_hooks.join(', ')})`)
-    if (typeof v !== 'string' || !v.trim()) errs.push(`patch/text.json: "${k}" must be a non-empty string`)
-    else if (v.length > T.text_max_chars) errs.push(`patch/text.json: "${k}" is ${v.length} characters: ${T.text_max_chars} at most`)
-    else if (/[<>\n]/.test(v)) errs.push(`patch/text.json: "${k}" must be plain text on one line`)
-  }
-  return errs
+// A designer's direction: the first line of its notes ("Direction: …").
+function directionOf(view, n) {
+  const notes = view.text(`jury/round-${n}/design-notes.md`)
+  const line = notes?.split('\n').map(l => l.trim()).find(l => /^\**direction\**\s*:/i.test(l))
+  return line ? line.replace(/^\**direction\**\s*:\s*/i, '').replace(/\*+$/, '').trim().slice(0, 160) : null
 }
 
 /* ── The judge's file ── */
@@ -348,12 +321,12 @@ function checkStep(T, base, before, after, S, changes) {
   const errors = [], warnings = []
   const n = S.round, dir = `jury/round-${n}`
   for (const p of changes.keys()) {
-    if (PROTECTED.includes(p) || p.startsWith('fixtures/')) errors.push(`${p}: only the owner changes it`)
+    if (PROTECTED.includes(p) || PROTECTED_DIRS.some(d => p.startsWith(d))) errors.push(`${p}: only the owner changes it`)
     const m = p.match(/^jury\/round-(\d+)\//)
     if (m && Number(m[1]) !== n) errors.push(`${p}: belongs to another round (this step is round ${n})`)
   }
   const allowed = S.role === 'designer'
-    ? p => ['patch/style.css', 'patch/text.json', 'kept/style.css', 'kept/text.json', `${dir}/design-notes.md`].includes(p) || new RegExp(`^${dir}/shots/[a-z0-9-]+\\.(jpg|json)$`).test(p)
+    ? p => ['patch/index.html', 'kept/index.html', `${dir}/design-notes.md`].includes(p) || new RegExp(`^${dir}/shots/[a-z0-9-]+\\.(jpg|json)$`).test(p)
     : p => [`${dir}/judge-${S.seat}.json`, `${dir}/judge-${S.seat}.meta.json`, `${dir}/judge-${S.seat}.looks.json`].includes(p) || (n === 0 && S.seat === '1' && new RegExp(`^${dir}/shots/[a-z0-9-]+\\.(jpg|json)$`).test(p))
   for (const p of changes.keys()) if (!errors.some(e => e.startsWith(`${p}:`)) && !allowed(p))
     errors.push(`${p}: the ${S.role} of round ${n} may not change it`)
@@ -376,8 +349,10 @@ function checkStep(T, base, before, after, S, changes) {
       }
       for (const p of after.files) if (p.startsWith(`${dir}/shots/`) && p.endsWith('.jpg') && !(p.slice(dir.length + 7) in images)) errors.push(`${p} is not one of the captures`)
       if (bytes > T.shots_max_bytes) errors.push(`the pictures weigh ${bytes} bytes: ${T.shots_max_bytes} at most`)
-      if (manifest.patch?.kept !== patchOf(after, 'kept').hash || manifest.patch?.new !== patchOf(after, 'patch').hash)
-        errors.push('the captures were not taken from the patches you are sending: take them again after your last edit')
+      if (manifest.page?.kept !== patchOf(after, 'kept').hash || manifest.page?.new !== patchOf(after, 'patch').hash)
+        errors.push('the captures were not taken from the pages you are sending: take them again after your last edit')
+      else if (!Array.isArray(manifest.contract)) errors.push(`${dir}/shots/manifest.json was not written by the capture script of this season: take the captures with the command --todo gives`)
+      else for (const c of manifest.contract) errors.push(`the page breaks its contract: ${c}`)
     }
   }
 
@@ -385,12 +360,13 @@ function checkStep(T, base, before, after, S, changes) {
     const want = expectedKept(T, S.all, n, before)
     const kept = patchOf(after, 'kept'), cand = patchOf(after, 'patch')
     if (!samePatch(kept, want)) errors.push(n > 1 && verdict(T, S.all, n - 1)?.kept
-      ? `kept/ must be exactly the patch round ${n - 1} kept (copy patch/ into kept/ first)`
-      : 'kept/ must not change: the last round was not kept')
-    if (samePatch(kept, cand)) errors.push('patch/ is the same as kept/: change the design')
-    errors.push(...cssErrors(T, cand.css), ...textErrors(T, after.text('patch/text.json')))
+      ? `kept/index.html must be exactly the page round ${n - 1} kept (copy patch/index.html into kept/index.html first)`
+      : 'kept/index.html must not change: the last round was not kept')
+    if (samePatch(kept, cand)) errors.push('patch/index.html is the same as kept/index.html: make your design')
+    errors.push(...htmlErrors(T, cand.html))
     const notes = after.text(`${dir}/design-notes.md`)
-    if (!notes?.trim()) warnings.push(`${dir}/design-notes.md is empty: say in a few lines what you changed and why`)
+    if (!notes?.trim()) errors.push(`${dir}/design-notes.md is missing: its first line is "Direction: <your idea in a few words>", then what you made and why`)
+    else if (!directionOf(after, n)) errors.push(`${dir}/design-notes.md must start with one line "Direction: <your idea in a few words>"`)
     else if (notes.trim().split(/\s+/).length > 120) errors.push(`${dir}/design-notes.md has ${notes.trim().split(/\s+/).length} words: 120 at most`)
   } else {
     for (const d of ['kept', 'patch']) if (!samePatch(patchOf(before, d), patchOf(after, d))) errors.push(`${d}/: a judge does not change the design`)
@@ -431,42 +407,63 @@ function todo(T, before, S) {
   const noise = noiseOf(T, S.all)
   if (S.role === 'designer') {
     const prev = S.round > 1 ? verdict(T, S.all, S.round - 1) : null
-    if (S.round === 1) p('Start: kept/ is the page as it is (an empty patch). Write your design in patch/.')
-    else if (prev?.kept) p(`Round ${S.round - 1} was KEPT. First copy patch/style.css and patch/text.json into kept/, then change patch/.`)
-    else p(`Round ${S.round - 1} was NOT kept (${prev?.reasons.join('; ')}). First copy kept/style.css and kept/text.json into patch/, then try a different change.`)
-    const lost = [...S.all.keys()].filter(n => n > 0 && n < S.round).sort((a, b) => b - a)
-    let streak = 0
-    for (const n of lost) { if (verdict(T, S.all, n)?.kept) break; streak++ }
-    if (streak >= 2) p(`${streak} rounds in a row were not kept: change your approach, do not retry the same idea.`)
+    const phase = phaseOf(T, S.round)
+    if (S.round === 1) p('Start: kept/index.html is the page in use, frozen from the live site. Write your version of the whole page in patch/index.html.')
+    else if (prev?.kept) p(`Round ${S.round - 1} was KEPT. First copy patch/index.html into kept/index.html: it is now the page in use. Then write your version in patch/index.html.`)
+    else p(`Round ${S.round - 1} was NOT kept (${prev?.reasons.join('; ')}). kept/index.html stays the page in use; patch/index.html still holds the proposal that lost: replace it with yours.`)
     const J = juryOf(T, S.round)
-    p((J.majority === J.judges ? `This round has ${J.judges} judges: your version is kept only if all of them prefer it and no score falls by more than the noise.` : `This round has ${J.judges} judges: your version is kept if at least ${J.majority} of them prefer it, and no criterion falls by more than the noise for ${J.judges - J.majority + 1} of them or more.`) + (J.early ? ' The round stops as soon as the next judges could not change the outcome.' : ''))
+    const limit = Math.max(noise ?? 1, J.maxFall)
+    p((J.majority === J.judges ? `This round has ${J.judges} judges: your version is kept only if all of them prefer it` : `This round has ${J.judges} judges: your version is kept if at least ${J.majority} of them prefer it`) + `, and no criterion falls by more than ${limit} point${limit === 1 ? '' : 's'} for ${J.judges - J.majority + 1} of them or more.` + (J.early ? ' The round stops as soon as the next judges could not change the outcome.' : ''))
     if (S.round > T.rounds_budget) p(`The climb has used its budget of ${T.rounds_budget} rounds: continue only if the owner's instruction says so.`)
+    p('')
+    if (phase === 'redesign') {
+      p(`This is a REDESIGN round. Propose a new design of the whole page, not a correction of the one in use: a strong visual idea of your own, carried through every section, on desktop and on phone. The jury rewards a page that looks made in late 2026 by a strong design team (the Distinction criterion) as long as it stays clear and credible. Writing patch/index.html from scratch is usually best: CONTENT.md has every text, link and number the page needs, and lists the fonts and pictures under ../assets/.`)
+      const tried = [...S.all.keys()].filter(n => n > 0 && n < S.round && S.all.get(n).shot).sort((a, b) => a - b)
+      if (tried.length) {
+        p('', 'Directions already tried (do not repeat one that lost; build on or beat one that was kept):')
+        for (const n of tried) {
+          const v = verdict(T, S.all, n)
+          p(`  Round ${n} · ${modelOf(`jury/round-${n}/shots/manifest.json`) || 'unknown model'} · ${v ? (v.kept ? 'KEPT' : 'not kept') : 'undecided'}: ${directionOf(before, n) || '(no direction line)'}`)
+        }
+      }
+    } else {
+      p('This is a POLISH round. Keep the design in use and fix what the judges found on it, the most serious first. One coherent pass, not a new direction.')
+      const lost = [...S.all.keys()].filter(n => n > 0 && n < S.round).sort((a, b) => b - a)
+      let streak = 0
+      for (const n of lost) { if (verdict(T, S.all, n)?.kept) break; streak++ }
+      if (streak >= 2) p(`${streak} rounds in a row were not kept: change your approach, do not retry the same idea.`)
+    }
     const last = verdict(T, S.all, S.round - 1)
-    if (last) {
-      p('', `What the judges found on the version you start from (round ${S.round - 1}):`)
-      const side = last.kept || S.round - 1 === 0 ? 'new' : 'kept'
+    if (last && S.round > 1) {
+      const side = last.kept ? 'new' : 'kept'
+      p('', phase === 'redesign'
+        ? `What the judges disliked on the page in use (round ${S.round - 1}), for you to avoid, not a to-do list:`
+        : `What the judges found on the page in use (round ${S.round - 1}):`)
       for (const v of last.votes) {
         const letter = side === 'new' ? v.newL : v.keptL
         p(`  Judge ${v.seat}: overall ${v[side].overall}/10 · ${v.verdict}`)
-        for (const f of v.findings.filter(f => f.version === letter).sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity)).slice(0, 8))
-          p(`    - [${f.severity}] ${f.criterion} · ${String(f.where).replace(/^\s*[AB]\//, '')}: ${f.defect} → ${f.fix}`)
+        for (const f of v.findings.filter(f => f.version === letter).sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity)).slice(0, phase === 'redesign' ? 4 : 8))
+          p(`    - [${f.severity}] ${f.criterion} · ${String(f.where).replace(/^\s*[AB]\//, '')}: ${f.defect}${phase === 'redesign' ? '' : ` → ${f.fix}`}`)
       }
-      const done = last.votes.every(v => v[side].overall >= 9 && !v.findings.some(f => f.version === (side === 'new' ? v.newL : v.keptL) && f.severity === 'high'))
+      const done = phase === 'polish' && last.votes.every(v => v[side].overall >= 9 && !v.findings.some(f => f.version === (side === 'new' ? v.newL : v.keptL) && f.severity === 'high'))
       if (done) p('', 'Every judge scores this version 9 or more with no serious defect: the climb is finished. Continue only if the owner\'s instruction says so.')
     }
-    p('', 'Hooks you may style ([data-hc="…"]):', `  ${T.hooks.join(', ')}`,
-      'Texts you may replace in patch/text.json:', `  ${T.text_hooks.join(', ')}`,
-      'The sections hero, community, how, demo, features, trust and cta sit in one <main> inside [data-hc="page"]: to reorder them, make it a column with [data-hc="page"] > main { display: flex; flex-direction: column } and give sections an order. The navigation and the footer stay outside it.',
-      `Fonts allowed: ${T.fonts.join(', ')}. At most ${T.css_max_lines} lines of CSS; no @import, url(), @font-face; sections may be restyled, never hidden.`,
-      '', `When your patch is ready, take the captures (the brief's capture command, followed by): ${shoot}`,
-      `Then open the pictures in jury/round-${S.round}/shots/ (each view's first screen, -fold, then the page in slices, -1, -2…) and look at both versions. Write jury/round-${S.round}/design-notes.md (120 words at most).`)
+    const C = T.contract || {}
+    p('', 'The page\'s contract (the capture script checks it and the check refuses a page that breaks it):',
+      `  - The element with data-hc="hero-title" reads exactly: ${C.headline}`,
+      `  - The element with data-hc="nav" holds a link or button for each of: ${(C.nav || []).join(', ')}.`,
+      `  - The page still says: ${(C.texts || []).map(t => `"${t}"`).join(', ')}.`,
+      `  - These data-hc parts exist (at least that many), so the judges can look closer at them: ${Object.entries(C.hooks || {}).map(([h, n]) => (n > 1 ? `${h} ×${n}` : h)).join(', ')}.`,
+      `  - One static file, patch/index.html, starting with <!DOCTYPE html>, ${Math.round(T.html_max_bytes / 1000)} KB at most. No JavaScript (it is off), no <iframe>, nothing from the web: link ../assets/fonts.css for fonts and use ../assets/img/ or inline SVG for pictures.`,
+      '', `When your page is ready, take the captures (the brief's capture command, followed by): ${shoot}`,
+      `It reports any break of the contract. Then open the pictures in jury/round-${S.round}/shots/ (each view's first screen, -fold, then the page in slices, -1, -2…), look at both versions, and fix and capture again until yours is right. Write jury/round-${S.round}/design-notes.md: first line "Direction: <your idea in a few words>", then what you made and why (120 words at most).`)
   } else {
     p(`Take the captures (the brief's capture command, followed by): ${shoot}`,
-      `It prints the folder to judge from. To look closer at one version, run the same command again followed by --look A or --look B and one of: --width <px> (the whole page at another width), --zoom <hook> (one element up close), --hover <hook> (an element under the mouse), --tab <n> (where keyboard focus is after n Tab presses). Add :2, :3… to a hook for its second, third… occurrence. Twelve looks at most.`,
+      `It prints the folder to judge from. To look closer at one version, run the same command again followed by --look A or --look B and one of: --width <px> (the whole page at another width), --zoom <part> (one element up close), --hover <part> (an element under the mouse), --tab <n> (where keyboard focus is after n Tab presses), where a part is one of ${Object.keys(T.contract?.hooks || {}).join(', ')}. Add :2, :3… to a part for its second, third… occurrence. Twelve looks at most.`,
       `Then write jury/round-${S.round}/judge-${S.seat}.json in the shape its brief.md gives, with "seat": ${S.seat} and "model": the exact id of the model you are running on.`)
     if (S.round > 0) p(`You are one of ${juryOf(T, S.round).judges} judges of this round. You may not judge a round you designed, nor be the same model as another judge.`)
   }
-  if (noise != null) p('', `Noise measured in round 0: ${noise} point${noise === 1 ? '' : 's'}.`)
+  if (noise != null && !Number.isInteger(T.noise)) p('', `Noise measured in round 0: ${noise} point${noise === 1 ? '' : 's'}.`)
   p('', rolesText(S.role === 'designer' ? 'designer' : 'judge'), '', `Before you finish: ${CMD} must print OK. It compares your files with the commit your step started from.`)
   console.log(L.join('\n'))
 }
@@ -490,6 +487,19 @@ function tallyLines(T, S) {
 }
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
+
+// A version of the page made self-contained for the report: the fonts it names
+// and the pictures it uses, inlined as data: addresses.
+const MIME = { woff2: 'font/woff2', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', svg: 'image/svg+xml' }
+function selfContained(html) {
+  const dataUrl = path => { const b = docBytes(path); return b ? `data:${MIME[path.split('.').pop().toLowerCase()] || 'application/octet-stream'};base64,${b.toString('base64')}` : null }
+  const fontsCss = docText('assets/fonts.css') || ''
+  const low = html.toLowerCase()
+  const faces = (fontsCss.match(/@font-face\s*{[^}]*}/g) || []).filter(f => low.includes((f.match(/font-family:\s*'([^']+)'/)?.[1] || '\u0000').toLowerCase()))
+    .map(f => f.replace(/url\(fonts\/([^)]+)\)/, (m, file) => `url(${dataUrl(`assets/fonts/${file}`) || ''})`))
+  return html.replace(/<link\b[^>]*href=["']?\.\.\/assets\/fonts\.css["']?[^>]*>/i, `<style>${faces.join('\n')}</style>`)
+    .replace(/\.\.\/assets\/(img\/[a-z0-9._-]+)/gi, (m, p) => dataUrl(`assets/${p}`) || m)
+}
 function writeReport(T, view, S) {
   const noise = noiseOf(T, S.all)
   const ns = [...S.all.keys()].sort((a, b) => b - a)
@@ -506,14 +516,17 @@ function writeReport(T, view, S) {
     const notes = view.text(`jury/round-${n}/design-notes.md`)
     // Only the first screens: the report is stored for every step. The whole
     // pages are in the repository, in jury/round-<n>/shots/.
+    const page = n === latest && r.shot && n > 0 ? view.text('patch/index.html') : null
+    const live = page ? `<h3>The new version, live (scroll inside the frame)</h3><iframe sandbox="" title="New version" srcdoc="${esc(selfContained(page))}"></iframe>` : ''
     const pics = n === latest && r.shot ? `<div class="pics">${T.viewports.map(vp => `<figure>${img(n, `kept-${vp.name}-fold`)}<figcaption>Kept · ${esc(vp.name)}, first screen</figcaption></figure><figure>${img(n, `new-${vp.name}-fold`)}<figcaption>${n === 0 ? 'Same page' : 'New'} · ${esc(vp.name)}, first screen</figcaption></figure>`).join('')}</div><p class="notes">The whole pages are in the repository, in jury/round-${n}/shots/.</p>` : ''
-    return `<section>${head}${notes ? `<p class="notes">${esc(notes.trim())}</p>` : ''}${table}${reasons}${pics}</section>`
+    return `<section>${head}${notes ? `<p class="notes">${esc(notes.trim())}</p>` : ''}${table}${reasons}${pics}${live}</section>`
   }
   const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Design Hillclimb · ${esc(T.name)}</title><style>
 body{margin:0;font:15px/1.5 system-ui,sans-serif;color:#111827;background:#F2F2F5}main{max-width:1200px;margin:0 auto;padding:24px 16px}
 h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;margin:0 0 10px}section{background:#fff;border-radius:12px;padding:18px;margin:16px 0}
 span{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;vertical-align:middle}.ok{background:#CCFBF1;color:#0F766E}.no{background:#FEE2E2;color:#B91C1C}.zero,.wip{background:#E5E7EB;color:#374151}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #e5e7eb;padding:6px;text-align:left;vertical-align:top}
+iframe{width:100%;height:80vh;border:1px solid #e5e7eb;border-radius:6px;background:#fff}h3{font-size:16px;margin:16px 0 8px}
 .pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px;align-items:start}figure{margin:0}img{width:100%;border:1px solid #e5e7eb;border-radius:6px}figcaption{font-size:13px;color:#616B7A}.notes{color:#374151;white-space:pre-wrap}small{color:#616B7A}
 </style></head><body><main><h1>Design Hillclimb · ${esc(T.name)}</h1><p>Next step: ${S.role === 'designer' ? `the designer of round ${S.round}` : `judge ${S.seat} of round ${S.round}`} · noise ${noise ?? 'not measured yet'} · check ${VERSION}</p>${ns.map(roundHtml).join('')}</main></body></html>\n`
   try { mkdirSync(join(ROOT, '_site'), { recursive: true }); writeFileSync(join(ROOT, '_site', 'index.html'), html) } catch {}

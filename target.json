@@ -1,51 +1,101 @@
 {
   "name": "LLM TimeMachine landing page",
+  "season": 2,
   "url": "https://llmtimemachine.com/",
   "viewports": [
-    { "name": "desktop", "width": 1280, "height": 800 },
-    { "name": "mobile", "width": 390, "height": 844 }
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844
+    }
   ],
   "clock": "2026-12-17T12:00:00Z",
-  "fixtures": {
-    "file": "fixtures/landing.json",
-    "hosts": ["qoyuqtiafuqqyarrnsxr.supabase.co"]
+  "contract": {
+    "headline": "Freeze a prompt. Replay it across every model — and across time.",
+    "nav": [
+      "How it works",
+      "Live demo",
+      "Features",
+      "Blog",
+      "Docs",
+      "Sign in"
+    ],
+    "texts": [
+      "Get started"
+    ],
+    "hooks": {
+      "nav": 1,
+      "hero": 1,
+      "hero-title": 1,
+      "hero-cta": 1,
+      "hero-mock": 1,
+      "logos": 1,
+      "community": 1,
+      "capsule-card": 3,
+      "how": 1,
+      "how-step": 3,
+      "demo": 1,
+      "features": 1,
+      "feature": 4,
+      "trust": 1,
+      "cta": 1,
+      "cta-primary": 1,
+      "footer": 1
+    }
   },
-  "block": ["/_vercel/insights", "/_vercel/speed-insights", "googletagmanager.com", "google-analytics.com"],
-  "build_id": "nuxt",
-  "selectors": "data-hc",
-  "hooks": [
-    "page", "nav",
-    "hero", "hero-badge", "hero-title", "hero-lead", "hero-actions", "hero-cta", "hero-cta-secondary", "hero-mock", "logos", "logos-label",
-    "community", "community-title", "community-lead", "community-more", "community-grid", "capsule-card",
-    "how", "how-title", "how-lead", "how-grid", "how-step",
-    "demo", "demo-title", "demo-lead", "demo-capsule",
-    "features", "features-title", "features-lead", "features-grid", "feature",
-    "trust", "trust-title", "trust-points", "trust-link", "trust-terminal",
-    "cta", "cta-title", "cta-lead", "cta-primary", "cta-secondary",
-    "footer"
-  ],
-  "sections": ["nav", "hero", "community", "how", "demo", "features", "trust", "cta", "footer"],
-  "text_hooks": [
-    "hero-badge", "hero-lead", "hero-cta", "hero-cta-secondary", "logos-label",
-    "community-title", "community-lead", "community-more",
-    "how-title", "how-lead", "demo-title", "demo-lead",
-    "features-title", "features-lead", "trust-title", "trust-link",
-    "cta-title", "cta-lead", "cta-primary", "cta-secondary"
-  ],
-  "fonts": ["Manrope", "Inter", "JetBrains Mono", "system-ui", "-apple-system", "sans-serif", "monospace", "inherit"],
   "criteria": [
-    { "key": "clarte", "name": "Clarity", "meaning": "A first-time visitor understands what the site does and what to click within five seconds." },
-    { "key": "hierarchie", "name": "Hierarchy", "meaning": "The eye goes to the headline, then the main button, then the rest, in that order." },
-    { "key": "mise_en_page", "name": "Layout", "meaning": "Alignment, spacing rhythm, consistent sizes; nothing clipped, overlapping or cramped, on desktop and on mobile." },
-    { "key": "confiance", "name": "Trust", "meaning": "The page looks serious and credible: nothing garish, cheap or unfinished." }
+    {
+      "key": "clarte",
+      "name": "Clarity",
+      "meaning": "A first-time visitor understands what the site does and what to click within five seconds."
+    },
+    {
+      "key": "hierarchie",
+      "name": "Hierarchy",
+      "meaning": "The eye goes to the headline, then the main button, then the rest, in that order."
+    },
+    {
+      "key": "mise_en_page",
+      "name": "Craft",
+      "meaning": "Alignment, spacing rhythm, type and details; nothing clipped, overlapping or cramped, on desktop and on mobile."
+    },
+    {
+      "key": "confiance",
+      "name": "Trust",
+      "meaning": "The page looks serious and credible: nothing cheap, broken or unfinished."
+    },
+    {
+      "key": "distinction",
+      "name": "Distinction",
+      "meaning": "The page has its own visual idea and looks made in late 2026 by a strong design team, not assembled from a 2023-2024 SaaS template."
+    }
   ],
+  "noise": 1,
   "jury": [
-    { "from_round": 0, "judges": 2, "majority": 2 },
-    { "from_round": 2, "judges": 3, "majority": 2 },
-    { "from_round": 3, "judges": 3, "majority": 2, "early": true }
+    {
+      "from_round": 1,
+      "judges": 3,
+      "majority": 2,
+      "early": true,
+      "max_fall": 2
+    }
   ],
-  "rounds_budget": 4,
-  "css_max_lines": 120,
-  "text_max_chars": 160,
+  "phases": [
+    {
+      "from_round": 1,
+      "kind": "redesign"
+    },
+    {
+      "from_round": 5,
+      "kind": "polish"
+    }
+  ],
+  "rounds_budget": 8,
+  "html_max_bytes": 400000,
   "shots_max_bytes": 3000000
 }

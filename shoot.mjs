@@ -1,26 +1,28 @@
 #!/usr/bin/env node
-// Design Hillclimb · the capture script (shoot 1.1.1).
+// Design Hillclimb · the capture script (shoot 2.0.0).
 //
 // A Relay step never runs the copy in its own tree: `bash ../check.sh --todo`
 // prints the exact command, which reads this file from the commit the capsule
-// pins. The script opens only the page named in target.json, as an anonymous
-// visitor, with the data it loads replayed from fixtures/ and the clock fixed,
-// so two captures of the same version are the same picture.
+// pins. A version of the page is one static HTML file (kept/index.html, the
+// version in use, and patch/index.html, the candidate). The script renders it
+// in Chrome with JavaScript off and no network: only the page itself and the
+// climb's own files (assets/, read from the pinned commit) load, so two
+// captures of the same version are the same picture.
 //
 //   node shoot.mjs --repo <repo> --url <url> --pin <sha> --round <n> --role designer
-//       captures the kept version and the candidate, writes jury/round-<n>/shots/
-//   node shoot.mjs ... --role judge --seat <k> [--commit-shots]
+//       captures the kept version and the candidate, checks the candidate keeps
+//       the page's contract, writes jury/round-<n>/shots/
+//   node shoot.mjs ... --role judge --seat <k>
 //       captures both again, checks they match the committed shots, and lays
 //       them out as A and B, in random order, in ./eval-round-<n>-seat-<k>/
 //   node shoot.mjs ... --role judge --seat <k> --look A|B [--width <px>] [--zoom <hook>] [--hover <hook>] [--tab <n>]
 //       a judge looks closer at one version: another width, one element up
 //       close, the hover state of an element, or where keyboard focus lands;
 //       the pictures go to ./eval-round-<n>-seat-<k>/looks/
-//   node shoot.mjs --repo <repo> --url <url> --record      (maintainers only)
-//       records the page's data from the live site into the fixtures file
 //   node shoot.mjs --repo <repo> --url <url> --stable      (maintainers only)
 //       captures the kept version twice and reports whether the pictures match
 //
+// --url is the page the climb is about (target.json); it is never opened.
 // Every view: the first screen (what a visitor sees before scrolling), then the
 // whole page in slices of two screens, each small enough to stay readable once
 // a model's image reader scales it down.
@@ -32,7 +34,7 @@ import { createHash, randomInt } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
-const VERSION = '1.1.1'
+const VERSION = '2.0.0'
 const args = process.argv.slice(2)
 const flag = name => args.includes(`--${name}`)
 const opt = name => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined }
@@ -41,28 +43,26 @@ const die = (msg, code = 1) => { console.log(`SHOOT FAILED · ${msg}`); process.
 const REPO = resolve(opt('repo') || '.')
 const PIN = (opt('pin') || '').trim()
 if (PIN && !/^[0-9a-f]{40}$/.test(PIN)) die('--pin must be a full commit sha')
-const git = (...a) => execFileSync('git', ['-C', REPO, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 << 20 })
+const git = (a, enc = 'utf8') => execFileSync('git', ['-C', REPO, ...a], { encoding: enc, stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 << 20 })
 
-// The rules and the data come from the pinned commit; the patches the step
-// is making come from the working tree.
-function pinned(path) {
-  if (PIN) { try { return git('show', `${PIN}:${path}`) } catch { return null } }
+// The rules and the climb's files come from the pinned commit; the versions
+// of the page come from the working tree.
+function pinnedBytes(path) {
+  if (PIN) { try { return git(['show', `${PIN}:${path}`], 'buffer') } catch { return null } }
   const p = join(REPO, path)
-  return existsSync(p) ? readFileSync(p, 'utf8') : null
+  return existsSync(p) ? readFileSync(p) : null
 }
+const pinned = path => pinnedBytes(path)?.toString('utf8') ?? null
 const tree = path => { const p = join(REPO, path); return existsSync(p) ? readFileSync(p, 'utf8') : null }
 const sha256 = b => createHash('sha256').update(b).digest('hex')
 
 const target = JSON.parse(pinned('target.json') || 'null') || die('target.json could not be read')
-const url = opt('url')
-if (url !== target.url) die(`--url must be the page of target.json (${target.url})`)
+if (opt('url') !== target.url) die(`--url must be the page of target.json (${target.url})`)
 
-function readPatch(dir) {
-  const css = tree(`${dir}/style.css`) ?? ''
-  let text = {}
-  const raw = tree(`${dir}/text.json`)
-  if (raw != null && raw.trim()) { try { text = JSON.parse(raw) } catch { die(`${dir}/text.json is not valid JSON`) } }
-  return { css, text, hash: sha256(JSON.stringify({ css, text })) }
+function readVersion(dir) {
+  const html = tree(`${dir}/index.html`)
+  if (html == null) die(`${dir}/index.html is missing`)
+  return { html, hash: sha256(html) }
 }
 
 /* ── The browser ── */
@@ -72,73 +72,75 @@ try { pw = await import('playwright-core') } catch { die('playwright-core is not
 let browser
 try { browser = await pw.chromium.launch({ channel: 'chrome', headless: true }) } catch (e) { die(`Chrome could not start: ${String(e?.message || e).split('\n')[0]}`, 2) }
 
-const fixtureFile = target.fixtures?.file
-const hosts = target.fixtures?.hosts || []
-const onHost = u => { try { return hosts.includes(new URL(u).host) } catch { return false } }
-const keyOf = req => `${req.method()} ${new URL(req.url()).pathname}${new URL(req.url()).search}`
+// The page is served from a private origin: /<side>/index.html is the version,
+// /assets/… the climb's files. Nothing else loads.
+const ORIGIN = 'https://page.climb.invalid'
+const TYPES = { css: 'text/css', woff2: 'font/woff2', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', svg: 'image/svg+xml', html: 'text/html' }
 
-async function newContext(vp, { record, scale = 1 } = {}) {
+async function newContext(vp, version, blocked, scale = 1) {
   const context = await browser.newContext({
     viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: scale, reducedMotion: 'reduce', colorScheme: 'light',
-    locale: 'en-US', timezoneId: 'UTC', bypassCSP: true, serviceWorkers: 'block',
+    locale: 'en-US', timezoneId: 'UTC', javaScriptEnabled: false, serviceWorkers: 'block',
   })
   await context.clock.setFixedTime(new Date(target.clock))
   await context.route('**/*', route => {
-    const u = route.request().url()
-    if ((target.block || []).some(b => u.includes(b))) return route.abort()
-    if (record || !onHost(u)) return route.continue()
-    const hit = fixtures[keyOf(route.request())]
-    if (!hit) { missing.add(keyOf(route.request())); return route.abort() }
-    return route.fulfill({ status: hit.status, contentType: hit.type, body: Buffer.from(hit.body, 'base64') })
+    const u = new URL(route.request().url())
+    if (u.origin === ORIGIN) {
+      if (u.pathname === '/page/index.html') return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: version.html })
+      const m = u.pathname.match(/^\/assets\/([a-z0-9][a-z0-9._/-]*)$/i)
+      const body = m && !m[1].includes('..') ? pinnedBytes(`assets/${m[1]}`) : null
+      if (body) return route.fulfill({ status: 200, contentType: TYPES[m[1].split('.').pop().toLowerCase()] || 'application/octet-stream', body })
+    }
+    if (!u.protocol.startsWith('data')) blocked.add(u.href.slice(0, 120))
+    return route.abort()
   })
   return context
 }
 
-const fixtures = (() => {
-  if (flag('record')) return {}
-  const raw = fixtureFile && pinned(fixtureFile)
-  if (!raw) die(`${fixtureFile} could not be read`)
-  return JSON.parse(raw)
-})()
-const missing = new Set()
-
-// The page as a visitor sees it: its data from the fixtures, the patch on top.
-async function openPage(vp, patch, opts = {}) {
-  const context = await newContext(vp, opts)
+// The page as a visitor sees it. kept/ and patch/ both sit one folder down,
+// so ../assets/ resolves the same way for both.
+async function openPage(vp, version, { scale = 1 } = {}) {
+  const blocked = new Set()
+  const context = await newContext(vp, version, blocked, scale)
   const page = await context.newPage()
-  await page.goto(target.url, { waitUntil: 'networkidle', timeout: 60_000 })
+  await page.goto(`${ORIGIN}/page/index.html`, { waitUntil: 'load', timeout: 60_000 })
   await page.evaluate(() => document.fonts.ready)
-  // The build: the hashed name of the page's entry script changes with every deploy.
-  const build = await page.evaluate(() => (document.querySelector('script[type="module"][src*="/_nuxt/"]')?.getAttribute('src') ?? document.querySelector('link[rel="modulepreload"][href*="/_nuxt/"]')?.getAttribute('href') ?? null))
-  if (patch.css) await page.addStyleTag({ content: patch.css })
-  const applied = await page.evaluate(text => {
+  await page.waitForTimeout(300)
+  return { context, page, blocked }
+}
+
+// The contract every version keeps (target.json "contract"), checked in the
+// rendered page: the words of the headline, the navigation links, the parts
+// the judges can zoom on, and no request outside the climb's files.
+async function contractProblems(page, blocked) {
+  const C = target.contract || {}
+  const problems = await page.evaluate(C => {
+    const norm = s => String(s || '').replace(/[\u2013\u2014]/g, '—').replace(/\s+/g, ' ').trim().toLowerCase()
     const out = []
-    for (const [hook, value] of Object.entries(text)) {
-      const el = document.querySelector(`[data-hc="${CSS.escape(hook)}"]`)
-      if (!el) { out.push(`${hook}: not on the page`); continue }
-      const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: n => n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP })
-      const node = walk.nextNode()
-      if (node) node.nodeValue = String(value)
-      else out.push(`${hook}: has no text`)
+    const title = document.querySelector('[data-hc="hero-title"]')
+    if (C.headline && (!title || norm(title.textContent) !== norm(C.headline))) out.push(`the element [data-hc="hero-title"] must read exactly "${C.headline}"${title ? ` (it reads "${title.textContent.replace(/\s+/g, ' ').trim().slice(0, 100)}")` : ' (there is none)'}`)
+    const nav = document.querySelector('[data-hc="nav"]')
+    if (!nav) out.push('the page has no [data-hc="nav"]')
+    else for (const label of C.nav || []) {
+      const hit = [...nav.querySelectorAll('a, button')].some(el => norm(el.textContent) === norm(label))
+      if (!hit) out.push(`the navigation has no link or button reading "${label}"`)
     }
+    for (const [hook, min] of Object.entries(C.hooks || {})) {
+      const n = document.querySelectorAll(`[data-hc="${hook}"]`).length
+      if (n < min) out.push(`the page has ${n} [data-hc="${hook}"]: at least ${min}`)
+    }
+    const text = norm(document.body.innerText)
+    for (const t of C.texts || []) if (!text.includes(norm(t))) out.push(`the page must still say "${t}"`)
+    if (document.querySelector('script, iframe, object, embed, base')) out.push('no <script>, <iframe>, <object>, <embed> or <base>')
     return out
-  }, patch.text)
-  // Pictures the page loads lazily must be there before any capture.
-  await page.evaluate(async () => {
-    for (const img of document.images) img.loading = 'eager'
-    await Promise.all([...document.images].map(img => (img.complete ? null : new Promise(ok => { img.onload = img.onerror = ok; setTimeout(ok, 8000) }))))
-  })
-  await page.waitForLoadState('networkidle').catch(() => {})
-  await page.waitForTimeout(400)
-  return { context, page, build, applied }
+  }, C)
+  for (const b of blocked) problems.push(`the page asked for ${b}: only the climb's files under ../assets/ load, nothing from the web`)
+  return problems
 }
 
 // The first screen, then the page in slices of about two screens.
 const MAX_SLICES = 10
-// A picture with animations run to their end (a fade-in or a transition caught
-// halfway would make two captures of one page differ).
 const snap = (page, o) => page.screenshot({ type: 'jpeg', animations: 'disabled', ...o })
-// The same picture twice in a row, or the page is still settling: try again.
 async function settled(page, o) {
   let a = await snap(page, o)
   for (let i = 0; i < 4; i++) {
@@ -161,9 +163,9 @@ async function views(page, vp, quality) {
   return out
 }
 
-async function capture(vp, patch, quality) {
-  const { context, page, build, applied } = await openPage(vp, patch)
-  try { return { images: await views(page, vp, quality), build, applied } } finally { await context.close() }
+async function capture(vp, version, quality) {
+  const { context, page, blocked } = await openPage(vp, version)
+  try { return { images: await views(page, vp, quality), problems: await contractProblems(page, blocked) } } finally { await context.close() }
 }
 
 // How far two pictures are: the share of pixels that differ by more than a
@@ -191,14 +193,13 @@ const MATCH = 0.003 // at most 0.3% of the pixels may differ (JPEG noise, a care
 
 // Every view of both versions: shots['kept-desktop-fold'], shots['new-mobile-3']…
 async function shootBoth(quality) {
-  const kept = readPatch('kept'), cand = readPatch('patch')
-  const out = { kept, cand, shots: {}, builds: new Set(), notes: [] }
+  const kept = readVersion('kept'), cand = readVersion('patch')
+  const out = { kept, cand, shots: {}, problems: new Set() }
   for (const vp of target.viewports) {
-    for (const [side, patch] of [['kept', kept], ['new', cand]]) {
-      const r = await capture(vp, patch, quality)
+    for (const [side, version] of [['kept', kept], ['new', cand]]) {
+      const r = await capture(vp, version, quality)
       for (const [name, jpg] of Object.entries(r.images)) out.shots[`${side}-${vp.name}-${name}`] = jpg
-      out.builds.add(r.build)
-      for (const a of r.applied) out.notes.push(`${side} ${vp.name}: ${a}`)
+      if (side === 'new') for (const p of r.problems) out.problems.add(`${vp.name}: ${p}`)
     }
   }
   return out
@@ -217,11 +218,12 @@ async function look(round, seat) {
   if (log.length >= MAX_LOOKS) die(`you have used your ${MAX_LOOKS} looks for this round`)
   const width = opt('width') ? Number(opt('width')) : null
   if (width != null && !(Number.isInteger(width) && width >= 320 && width <= 1920)) die('--width must be a whole number from 320 to 1920')
+  const hooks = Object.keys(target.contract?.hooks || {})
   const hookArg = name => {
     const v = opt(name)
     if (v == null) return null
     const m = String(v).match(/^([a-z-]+)(?::(\d+))?$/)
-    if (!m || !target.hooks.includes(m[1])) die(`--${name} must be a hook of the page (${target.hooks.join(', ')}), optionally followed by :2, :3… for the second, third…`)
+    if (!m || !hooks.includes(m[1])) die(`--${name} must be one of ${hooks.join(', ')}, optionally followed by :2, :3… for the second, third…`)
     return { hook: m[1], index: Math.max(1, Number(m[2] || 1)) }
   }
   const zoom = hookArg('zoom'), hover = hookArg('hover')
@@ -232,11 +234,11 @@ async function look(round, seat) {
   const base = width ? (target.viewports.find(v => v.width === width) || { name: `w${width}`, width, height: width < 768 ? 844 : 800 }) : target.viewports[0]
   const vp = { ...base, name: width ? `w${width}` : base.name }
   const side = meta.mapping[letter]
-  const patch = readPatch(side === 'new' ? 'patch' : 'kept')
+  const version = readVersion(side === 'new' ? 'patch' : 'kept')
   const evalDir = resolve(`eval-round-${round}-seat-${seat}`)
   mkdirSync(join(evalDir, 'looks'), { recursive: true })
   const n = log.length + 1
-  const { context, page } = await openPage(vp, patch, { scale: zoom || hover ? 2 : 1 })
+  const { context, page } = await openPage(vp, version, { scale: zoom || hover ? 2 : 1 })
   const files = []
   let found = ''
   const save = (name, jpg) => { const f = `looks/${n}-${letter}-${name}.jpg`; writeFileSync(join(evalDir, f), jpg); files.push(f) }
@@ -270,7 +272,6 @@ async function look(round, seat) {
       for (const [name, jpg] of Object.entries(await views(page, vp, 75))) save(`${vp.name}-${name}`, jpg)
     }
   } finally { await context.close() }
-  if (missing.size) die(`the page asked for data that is not in the fixtures (${[...missing].slice(0, 3).join(', ')}): the site changed, tell the owner`)
   const entry = { version: letter, ...(width ? { width } : {}), ...(zoom ? { zoom: `${zoom.hook}:${zoom.index}` } : {}), ...(hover ? { hover: `${hover.hook}:${hover.index}` } : {}), ...(tab ? { tab, found } : {}), files }
   log.push(entry)
   writeFileSync(join(REPO, logPath), JSON.stringify(log, null, 2) + '\n')
@@ -281,32 +282,15 @@ async function look(round, seat) {
 /* ── Modes ── */
 
 try {
-  if (flag('record')) {
-    const recorded = {}
-    for (const vp of target.viewports) {
-      const context = await newContext(vp, { record: true })
-      const page = await context.newPage()
-      page.on('response', async res => {
-        const req = res.request()
-        if (!onHost(req.url()) || req.method() === 'OPTIONS') return
-        try { recorded[keyOf(req)] = { status: res.status(), type: res.headers()['content-type'] || 'application/octet-stream', body: (await res.body()).toString('base64') } } catch {}
-      })
-      await page.goto(target.url, { waitUntil: 'networkidle', timeout: 60_000 })
-      await page.waitForTimeout(1500)
-      await context.close()
-    }
-    writeFileSync(join(REPO, fixtureFile), JSON.stringify(recorded, null, 1) + '\n')
-    console.log(`Recorded ${Object.keys(recorded).length} responses into ${fixtureFile}:`)
-    for (const k of Object.keys(recorded)) console.log(`  ${k.slice(0, 160)}`)
-  } else if (flag('stable')) {
-    const kept = readPatch('kept')
+  if (flag('stable')) {
+    const kept = readVersion('kept')
     for (const vp of target.viewports) {
       const a = await capture(vp, kept, 75), b = await capture(vp, kept, 75)
       for (const name of Object.keys(a.images)) {
         const d = await difference(a.images[name], b.images[name])
         console.log(`${vp.name}-${name}: ${(d * 100).toFixed(3)}% of pixels differ · ${a.images[name].length} bytes${d <= MATCH ? ' · STABLE' : ' · NOT STABLE'}`)
       }
-      console.log(`  build ${a.build}`)
+      for (const p of a.problems) console.log(`  contract · ${p}`)
     }
   } else {
     const round = Number(opt('round'))
@@ -329,27 +313,29 @@ try {
           if (bytes <= target.shots_max_bytes || quality <= 35) break
           quality -= 15
         }
-        if (missing.size) die(`the page asked for data that is not in the fixtures (${[...missing].slice(0, 3).join(', ')}): the site changed, tell the owner`)
-        if (got.builds.size > 1) die('the site was redeployed during the capture: run the command again')
         rmSync(join(REPO, dir, 'shots'), { recursive: true, force: true })
         mkdirSync(join(REPO, dir, 'shots'), { recursive: true })
         const images = {}
         for (const [name, jpg] of Object.entries(got.shots)) { writeFileSync(join(REPO, dir, 'shots', `${name}.jpg`), jpg); images[`${name}.jpg`] = sha256(jpg) }
-        const manifest = { shoot: VERSION, round, url: target.url, build: [...got.builds][0], clock: target.clock, quality, viewports: target.viewports, patch: { kept: got.kept.hash, new: got.cand.hash }, images }
+        const problems = [...got.problems]
+        const manifest = { shoot: VERSION, round, url: target.url, clock: target.clock, quality, viewports: target.viewports, page: { kept: got.kept.hash, new: got.cand.hash }, contract: problems, images }
         writeFileSync(join(REPO, dir, 'shots', 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n')
-        for (const n of got.notes) console.log(`note · ${n}`)
         const count = side => target.viewports.map(v => `${v.name} ${Object.keys(images).filter(k => k.startsWith(`${side}-${v.name}-`)).length}`).join(', ')
         console.log(`Captured round ${round} in ${dir}/shots/ (JPEG quality ${quality}): kept version ${count('kept')} pictures, new version ${count('new')}. Each view has its first screen (-fold) and the page in slices (-1, -2…).`)
+        if (problems.length) {
+          console.log(`Your page breaks the contract (${problems.length}); fix it and capture again:`)
+          for (const p of problems.slice(0, 20)) console.log(`- ${p}`)
+        }
         if (role === 'designer') { console.log('Open the first screens and the slices of both versions and look at them before you go on.'); process.exit(0) }
       }
 
       // A judge: capture again, compare with the committed shots, lay out A and B.
       const manifest = JSON.parse(tree(`${dir}/shots/manifest.json`) || 'null') || die(`${dir}/shots/manifest.json is missing: the round was not captured`)
       const got = commit ? null : await shootBoth(manifest.quality)
-      if (missing.size) die(`the page asked for data that is not in the fixtures (${[...missing].slice(0, 3).join(', ')}): the site changed, tell the owner`)
       const match = {}
       if (got) {
-        if (manifest.patch.kept !== got.kept.hash || manifest.patch.new !== got.cand.hash) die('the committed shots were not taken from the patches in the repository')
+        if (manifest.page?.kept !== got.kept.hash || manifest.page?.new !== got.cand.hash) die('the committed shots were not taken from the pages in the repository')
+        if (got.problems.size) die(`the new version breaks the page's contract (${[...got.problems][0]}): tell the owner`)
         for (const name of Object.keys(manifest.images)) {
           const committed = readFileSync(join(REPO, dir, 'shots', name))
           if (sha256(committed) !== manifest.images[name]) die(`${dir}/shots/${name} was changed after it was captured`)
@@ -371,12 +357,12 @@ try {
       }
       writeFileSync(join(evalDir, 'manifest.json'), JSON.stringify({ page: target.name, versions: listing, views: target.viewports.map(v => ({ name: v.name, width: v.width, screen_height: v.height })), files: '<view>-fold.jpg is the first screen, before any scrolling; <view>-1.jpg, -2.jpg… are the whole page from top to bottom, in slices' }, null, 2) + '\n')
       writeFileSync(join(evalDir, 'brief.md'), pinned('BRIEF.md') || die('BRIEF.md could not be read'))
-      const meta = { shoot: VERSION, round, seat, mapping, match, build: got ? [...got.builds][0] : manifest.build }
+      const meta = { shoot: VERSION, round, seat, mapping, match }
       writeFileSync(join(REPO, dir, `judge-${seat}.meta.json`), JSON.stringify(meta, null, 2) + '\n')
       rmSync(join(REPO, dir, `judge-${seat}.looks.json`), { force: true })
       const off = Object.entries(match).filter(([, d]) => d > MATCH)
       if (off.length) console.log(`warning · your captures differ from the committed ones (${off.map(([n, d]) => `${n} ${(d * 100).toFixed(2)}%`).join(', ')}): say so in your verdict`)
-      console.log(`Ready: judge from ${evalDir} only. Read brief.md there, then open every picture in A/ and B/ (${listing.A.length} and ${listing.B.length}). To look closer at one version, run the same command followed by --look A or --look B and one of --width <px>, --zoom <hook>, --hover <hook>, --tab <n> (${MAX_LOOKS} looks at most). Then write ${dir}/judge-${seat}.json as brief.md says. Do not open ${dir}/judge-${seat}.meta.json, the other judges' files, patch/, kept/ or git log.`)
+      console.log(`Ready: judge from ${evalDir} only. Read brief.md there, then open every picture in A/ and B/ (${listing.A.length} and ${listing.B.length}). To look closer at one version, run the same command followed by --look A or --look B and one of --width <px>, --zoom <part>, --hover <part>, --tab <n> (${MAX_LOOKS} looks at most; parts: ${Object.keys(target.contract?.hooks || {}).join(', ')}). Then write ${dir}/judge-${seat}.json as brief.md says. Do not open ${dir}/judge-${seat}.meta.json, the other judges' files, patch/, kept/ or git log.`)
     }
   }
 } finally { await browser.close() }

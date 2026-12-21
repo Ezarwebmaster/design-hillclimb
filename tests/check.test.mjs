@@ -1,5 +1,6 @@
-// Tests of check.mjs: a whole climb replayed in a throwaway repository, with
-// fake pictures (the capture script is tested by hand, see README).
+// Tests of check.mjs (season 2): a whole climb replayed in a throwaway
+// repository, with fake pictures (the capture script is tested by hand, see
+// README).
 //   node --test tests/
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -12,11 +13,20 @@ import { fileURLToPath } from 'node:url'
 
 const SRC = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const sha256 = b => createHash('sha256').update(b).digest('hex')
-const CODEX = 'openai/gpt-5.5-codex', HAIKU = 'anthropic/claude-haiku-5.5', OPUS = 'anthropic/claude-opus-5.5', SOL = 'openai/gpt-6.2-sol'
+const CODEX = 'openai/gpt-6.3-astra', HAIKU = 'anthropic/claude-haiku-5.5', OPUS = 'anthropic/claude-opus-5.5', SOL = 'openai/gpt-6.2-sol'
+const CRITERIA = ['clarte', 'hierarchie', 'mise_en_page', 'confiance', 'distinction']
+
+const page = (n = 1, extra = '') => `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>LLM TimeMachine</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<style>body { font-family: 'Instrument Serif'; background: url(../assets/img/openai.png) } .v${n} { color: #0D9488 }</style></head>
+<body><nav data-hc="nav"><a href="#how">How it works</a></nav><h1 data-hc="hero-title">Freeze a prompt.</h1>
+<img src="../assets/img/hourglass.svg" alt=""><img src="data:image/png;base64,AAAA" alt="">${extra}</body></html>
+`
 
 function setup() {
   const dir = mkdtempSync(join(tmpdir(), 'hc-test-'))
-  for (const f of ['check.mjs', 'shoot.mjs', 'target.json', 'BRIEF.md', 'ROLES.md', '.gitignore', 'kept', 'patch', 'fixtures', 'jury']) cpSync(join(SRC, f), join(dir, f), { recursive: true })
+  for (const f of ['check.mjs', 'shoot.mjs', 'target.json', 'BRIEF.md', 'ROLES.md', 'CONTENT.md', '.gitignore', 'kept', 'assets', 'tools']) cpSync(join(SRC, f), join(dir, f), { recursive: true })
   const git = (...a) => execFileSync('git', a, { cwd: dir, encoding: 'utf8' })
   git('init', '-q', '-b', 'main')
   git('add', '-A')
@@ -32,341 +42,248 @@ function setup() {
     git('add', '-A')
     git('-c', 'user.name=Relay', '-c', 'user.email=relay@llmtimemachine.com', 'commit', '-q', '-m', `Step ${n} · test\n\nRound\n\nModel: ${model}\nChecks: passed`)
   }
-  const patchHash = d => {
-    const css = (() => { try { return read(`${d}/style.css`) } catch { return '' } })()
-    const raw = (() => { try { return read(`${d}/text.json`) } catch { return null } })()
-    const text = raw != null && raw.trim() ? JSON.parse(raw) : {}
-    return sha256(JSON.stringify({ css, text }))
-  }
+  const hashOf = d => { try { return sha256(read(`${d}/index.html`)) } catch { return sha256('') } }
   // What the capture script writes, with fake pictures.
-  const shots = n => {
+  const shots = (n, contract = []) => {
     const images = {}
     for (const side of ['kept', 'new']) for (const v of ['desktop', 'mobile']) for (const view of ['fold', '1', '2']) {
-      const b = Buffer.from(`${side}-${v}-${view}-${n}-${patchHash(side === 'kept' ? 'kept' : 'patch')}`)
+      const b = Buffer.from(`${side}-${v}-${view}-${n}-${hashOf(side === 'kept' ? 'kept' : 'patch')}`)
       write(`jury/round-${n}/shots/${side}-${v}-${view}.jpg`, b)
       images[`${side}-${v}-${view}.jpg`] = sha256(b)
     }
-    write(`jury/round-${n}/shots/manifest.json`, { shoot: '1.0.0', round: n, build: '/_nuxt/x.js', quality: 75, patch: { kept: patchHash('kept'), new: patchHash('patch') }, images })
+    write(`jury/round-${n}/shots/manifest.json`, { shoot: '2.0.0', round: n, quality: 75, page: { kept: hashOf('kept'), new: hashOf('patch') }, contract, images })
   }
-  const judge = (n, seat, model, { prefer = 'new', newScore = 8, keptScore = 7, mapping = { A: 'kept', B: 'new' }, findings } = {}) => {
+  // A designer's whole step: page, notes, captures.
+  const design = (n, model, step, { html = page(n), direction = `idea number ${n}` } = {}) => {
+    write('patch/index.html', html); write(`jury/round-${n}/design-notes.md`, `Direction: ${direction}\n\nWhat I made.`); shots(n)
+    const c = run(); assert.equal(c.code, 0, c.out); commit(model, step)
+  }
+  const judge = (n, seat, model, { prefer = 'new', newScore = 8, keptScore = 7, mapping = { A: 'kept', B: 'new' }, findings, scores } = {}) => {
     const L = s => (mapping.A === s ? 'A' : 'B')
-    const sc = v => ({ clarte: v, hierarchie: v, mise_en_page: v, confiance: v, overall: v })
+    const sc = v => Object.fromEntries([...CRITERIA, 'overall'].map(k => [k, v]))
     const pick = prefer === 'same' ? 'same' : L(prefer)
-    const all = ['clarte', 'hierarchie', 'mise_en_page', 'confiance']
-    write(`jury/round-${n}/judge-${seat}.meta.json`, { shoot: '1.0.0', round: n, seat, mapping, match: {} })
+    write(`jury/round-${n}/judge-${seat}.meta.json`, { shoot: '2.0.0', round: n, seat, mapping, match: {} })
     write(`jury/round-${n}/judge-${seat}.json`, {
       seat, model,
-      scores: { [L('kept')]: sc(keptScore), [L('new')]: sc(newScore) },
-      better: Object.fromEntries([...all, 'overall'].map(k => [k, pick])),
+      scores: scores ? { [L('kept')]: scores.kept, [L('new')]: scores.new } : { [L('kept')]: sc(keptScore), [L('new')]: sc(newScore) },
+      better: Object.fromEntries([...CRITERIA, 'overall'].map(k => [k, pick])),
       why: 'The headline reads faster in this version.', verdict: 'This version is clearer for a first visit.',
-      findings: findings ?? ['A', 'B'].flatMap(v => all.map(c => ({ version: v, criterion: c, severity: 'medium', where: `${v}/desktop.jpg, hero`, defect: 'The lead text is long.', fix: 'Shorten it.' }))),
+      findings: findings ?? ['A', 'B'].flatMap(v => CRITERIA.map(c => ({ version: v, criterion: c, severity: 'medium', where: `${v}/desktop-fold.jpg, hero`, defect: `The ${c} defect.`, fix: 'Fix it.' }))),
       regressions: [], strengths: ['Clear headline'],
     })
   }
-  return { dir, git, run, write, read, commit, shots, judge, pin, done: () => rmSync(dir, { recursive: true, force: true }) }
+  return { dir, git, run, write, read, commit, shots, design, judge, pin, done: () => rmSync(dir, { recursive: true, force: true }) }
 }
 
-// Round 0 (two judges on the same page), as the climb starts.
-function calibrate(r) {
-  r.shots(0); r.judge(0, 1, CODEX, { prefer: 'same', newScore: 7, keptScore: 7 }); r.commit(CODEX, 1)
-  r.judge(0, 2, HAIKU, { prefer: 'same', newScore: 6, keptScore: 7 }); r.commit(HAIKU, 2)
-}
-const css = '[data-hc="hero-lead"] { font-size: 18px; max-width: 34rem; }\n@media (max-width: 600px) { [data-hc="hero"] h1 { font-size: 36px; } }\n'
-
-test('the first step is judge 1 of round 0, who also takes the captures', () => {
+test('the climb starts with the designer of round 1, a redesign round, without a round 0', () => {
   const r = setup()
   try {
-    const t = r.run('--todo').out
-    assert.match(t, /JUDGE 1 of round 0/)
-    assert.match(t, /--round 0 --role judge --seat 1 --commit-shots/)
-    assert.match(t, /## Judge/)
-    assert.doesNotMatch(t, /## Designer/)
-    assert.match(r.run().out, /^OK · nothing has changed yet/)
-    r.shots(0); r.judge(0, 1, CODEX, { prefer: 'same', newScore: 7, keptScore: 7 })
-    const c = r.run()
-    assert.equal(c.code, 0, c.out)
-  } finally { r.done() }
-})
-
-test('round 0 measures the noise, then the designer of round 1 gets the findings', () => {
-  const r = setup()
-  try {
-    calibrate(r)
     const t = r.run('--todo').out
     assert.match(t, /DESIGNER of round 1/)
-    assert.match(t, /Noise measured in round 0: 1 point\./)
-    assert.match(t, /The lead text is long/)
+    assert.match(t, /kept\/index\.html is the page in use, frozen from the live site/)
+    assert.match(t, /This is a REDESIGN round/)
+    assert.match(t, /This round has 3 judges: your version is kept if at least 2 of them prefer it, and no criterion falls by more than 2 points for 2 of them or more\. The round stops as soon as/)
+    assert.match(t, /reads exactly: Freeze a prompt\. Replay it across every model — and across time\./)
+    assert.match(t, /capsule-card ×3/)
+    assert.match(t, /--round 1 --role designer/)
     assert.match(t, /## Designer/)
+    assert.doesNotMatch(t, /## Judge/)
+    assert.doesNotMatch(t, /Noise measured/)
+    assert.match(r.run().out, /^OK · nothing has changed yet/)
   } finally { r.done() }
 })
 
-test('a full kept round, then the next designer must carry the kept patch over', () => {
+test('a designer writes a static page that loads only the climb files', () => {
   const r = setup()
   try {
-    calibrate(r)
-    r.write('patch/style.css', css); r.write('patch/text.json', { 'hero-cta': 'Start free' }); r.write('jury/round-1/design-notes.md', 'Tighter hero.'); r.shots(1)
-    let c = r.run(); assert.equal(c.code, 0, c.out); r.commit(OPUS, 3)
-    assert.match(r.run('--todo').out, /JUDGE 1 of round 1/)
-    r.judge(1, 1, CODEX, { mapping: { A: 'new', B: 'kept' } }); c = r.run(); assert.equal(c.code, 0, c.out); r.commit(CODEX, 4)
-    r.judge(1, 2, HAIKU); c = r.run(); assert.equal(c.code, 0, c.out); r.commit(HAIKU, 5)
-    assert.match(r.run('--tally').out, /Round 1 · designer anthropic\/claude-opus-5.5: KEPT/)
-    assert.match(r.run('--todo').out, /Round 1 was KEPT\. First copy patch/)
-    // Forgetting to carry it over fails.
-    r.write('patch/style.css', css + '[data-hc="footer"] { padding: 40px 0; }\n'); r.shots(2)
-    c = r.run(); assert.equal(c.code, 1); assert.match(c.out, /kept\/ must be exactly the patch round 1 kept/)
-    // Carrying it over passes.
-    r.write('kept/style.css', css); r.write('kept/text.json', { 'hero-cta': 'Start free' }); r.shots(2)
-    c = r.run(); assert.equal(c.code, 0, c.out)
-    assert.match(r.read('_site/index.html'), /Round 1 · designer anthropic\/claude-opus-5.5 <span class="ok">kept/)
-  } finally { r.done() }
-})
-
-test('a round is lost when one judge prefers the kept version or a score falls', () => {
-  const r = setup()
-  try {
-    calibrate(r)
-    r.write('patch/style.css', css); r.shots(1); r.commit(OPUS, 3)
-    r.judge(1, 1, CODEX); r.commit(CODEX, 4)
-    r.judge(1, 2, HAIKU, { prefer: 'kept', newScore: 6, keptScore: 8 }); r.commit(HAIKU, 5)
-    const t = r.run('--todo').out
-    assert.match(t, /Round 1 was NOT kept \(1 of 2 judges prefer the new version: 2 needed; judge 2: clarte falls from 8 to 6 \(noise 1\); judge 2: hierarchie falls/)
-    assert.match(t, /judge 2 prefers the kept version/)
-    // The kept patch must not move, and the new one must differ from it.
-    r.write('kept/style.css', css); r.shots(2)
-    let c = r.run(); assert.match(c.out, /kept\/ must not change: the last round was not kept/)
-    r.write('kept/style.css', ''); r.write('patch/style.css', ''); r.shots(2)
-    c = r.run(); assert.match(c.out, /patch\/ is the same as kept\//)
-  } finally { r.done() }
-})
-
-test('after two lost rounds the designer is told to change approach', () => {
-  const r = setup()
-  try {
-    calibrate(r)
-    let step = 3
-    for (const n of [1, 2]) {
-      r.write('patch/style.css', css + `/* try ${n} */\n[data-hc="cta"] { padding: ${n * 10}px; }\n`); r.shots(n); r.commit(OPUS, step++)
-      r.judge(n, 1, CODEX, { prefer: 'kept' }); r.commit(CODEX, step++)
-      r.judge(n, 2, HAIKU, { prefer: 'kept' }); r.commit(HAIKU, step++)
-      if (n >= 2) { r.judge(n, 3, SOL, { prefer: 'kept' }); r.commit(SOL, step++) }
-    }
-    assert.match(r.run('--todo').out, /2 rounds in a row were not kept/)
-  } finally { r.done() }
-})
-
-test('the designer may not break the patch rules', () => {
-  const r = setup()
-  try {
-    calibrate(r)
+    r.write('patch/index.html', page()); r.write('jury/round-1/design-notes.md', 'Direction: a lab notebook\n\nWhy.'); r.shots(1)
+    let c = r.run(); assert.equal(c.code, 0, c.out)
     const bad = [
-      ['.hero { color: red }', /must start with a \[data-hc/],
-      ['[data-hc="hero"] .title { color: red }', /no class, id or other attribute/],
-      ['[data-hc="nope"] { color: red }', /"nope" is not a hook/],
-      ['[data-hc="hero"] { background: url(https://x.test/a.png) }', /no url\(\)/],
-      ['@import "x.css";', /no @import/],
-      ['[data-hc="hero"] { font-family: Comic Sans MS }', /font "comic sans ms" is not allowed/],
-      ['[data-hc="community"] { display: none }', /section "community" may be restyled but not hidden/],
-      ['[data-hc="hero"] { color: red', /never closed|do not balance/],
+      [page(1, '<script>alert(1)</script>'), /no <script>/],
+      [page(1, '<img src="https://x.test/a.png">'), /pictures and other files load only from \.\.\/assets\//],
+      [page(1, '<img src="//x.test/a.png">'), /pictures and other files load only/],
+      [page(1, '<div style="background:url(https://x.test/a.png)"></div>'), /url\(\) loads only from/],
+      [page(1, '<button onclick="x()">Go</button>'), /no event attributes/],
+      [page(1, '<iframe src="a.html"></iframe>'), /no <iframe>/],
+      [page(1, '<a href="javascript:void(0)">x</a>'), /no javascript: addresses/],
+      [page(1, '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter">'), /the only <link> allowed/],
+      [page(1, '<style>@import url(x.css);</style>'), /no @import/],
+      [page(1, '<style>@font-face { font-family: X; src: url(../assets/fonts/inter-normal.woff2) }</style>'), /no @font-face/],
+      [page(1).replace('<!DOCTYPE html>', ''), /must start with <!DOCTYPE html>/],
+      [page(1, `<p>${'x'.repeat(400001)}</p>`), /weighs \d+ bytes: 400000 at most/],
     ]
-    for (const [style, why] of bad) {
-      r.write('patch/style.css', style); r.shots(1)
-      const c = r.run(); assert.equal(c.code, 1, style); assert.match(c.out, why, style)
+    for (const [html, why] of bad) {
+      r.write('patch/index.html', html); r.shots(1)
+      c = r.run(); assert.equal(c.code, 1, why.source); assert.match(c.out, why)
     }
-    r.write('patch/style.css', css); r.write('patch/text.json', { 'hero-title': 'Something else' }); r.shots(1)
-    assert.match(r.run().out, /"hero-title" is not a text you may replace/)
-    r.write('patch/text.json', { 'hero-cta': '<b>Go</b>' }); r.shots(1)
-    assert.match(r.run().out, /plain text on one line/)
-    r.write('patch/text.json', {}); r.write('BRIEF.md', 'changed'); r.shots(1)
-    assert.match(r.run().out, /BRIEF\.md: only the owner changes it/)
-    r.git('checkout', 'BRIEF.md'); r.shots(1)
-    r.write('patch/style.css', css + '[data-hc="footer"] { color: #333 }\n')
-    assert.match(r.run().out, /captures were not taken from the patches you are sending/)
+    // Links to other sites are fine; only loading from the web is refused.
+    r.write('patch/index.html', page(1, '<a href="https://llmtimemachine.com/docs">Docs</a>')); r.shots(1)
+    c = r.run(); assert.equal(c.code, 0, c.out)
   } finally { r.done() }
 })
 
-test('a judge may not be the designer, repeat the other judge, or skip findings', () => {
+test('the designer must keep the contract, name a direction and capture the final page', () => {
   const r = setup()
   try {
-    calibrate(r)
-    r.write('patch/style.css', css); r.shots(1); r.commit(OPUS, 3)
-    r.judge(1, 1, OPUS)
+    r.write('patch/index.html', page()); r.shots(1, ['desktop: the navigation has no link or button reading "Docs"'])
+    let c = r.run(); assert.equal(c.code, 1)
+    assert.match(c.out, /design-notes\.md is missing/)
+    assert.match(c.out, /the page breaks its contract: desktop: the navigation has no link or button reading "Docs"/)
+    r.write('jury/round-1/design-notes.md', 'A lab notebook.'); r.shots(1)
+    assert.match(r.run().out, /must start with one line "Direction: <your idea in a few words>"/)
+    r.write('jury/round-1/design-notes.md', '**Direction:** a lab notebook\n')
+    c = r.run(); assert.equal(c.code, 0, c.out)
+    r.write('patch/index.html', page(2))
+    assert.match(r.run().out, /captures were not taken from the pages you are sending/)
+    r.shots(1); r.write('kept/index.html', page(3)); r.shots(1)
+    assert.match(r.run().out, /kept\/index\.html must not change: the last round was not kept/)
+    r.write('kept/index.html', page(2)); r.shots(1)
+    assert.match(r.run().out, /patch\/index\.html is the same as kept\/index\.html/)
+    r.git('checkout', 'kept/index.html'); r.shots(1)
+    r.write('jury/round-1/shots/manifest.json', { ...JSON.parse(r.read('jury/round-1/shots/manifest.json')), contract: undefined })
+    assert.match(r.run().out, /was not written by the capture script of this season/)
+  } finally { r.done() }
+})
+
+test('the owner files are protected', () => {
+  const r = setup()
+  try {
+    r.design(1, OPUS, 1)
+    for (const f of ['CONTENT.md', 'assets/fonts.css', 'assets/img/openai.png', 'tools/snapshot.mjs', 'BRIEF.md']) {
+      const before = r.read(f)
+      r.write(f, 'changed')
+      r.judge(1, 1, CODEX)
+      const c = r.run(); assert.equal(c.code, 1, f); assert.match(c.out, new RegExp(`${f.replace(/[.]/g, '\\.')}: only the owner changes it`))
+      r.write(f, before)
+    }
+  } finally { r.done() }
+})
+
+test('two judges who prefer the new page keep it, and the next designer carries it over', () => {
+  const r = setup()
+  try {
+    r.design(1, OPUS, 1, { direction: 'a lab notebook' })
+    assert.match(r.run('--todo').out, /JUDGE 1 of round 1/)
+    r.judge(1, 1, CODEX, { mapping: { A: 'new', B: 'kept' } }); let c = r.run(); assert.equal(c.code, 0, c.out); r.commit(CODEX, 2)
+    assert.match(r.run('--todo').out, /JUDGE 2 of round 1/)
+    r.judge(1, 2, HAIKU); c = r.run(); assert.equal(c.code, 0, c.out); r.commit(HAIKU, 3)
+    const tally = r.run('--tally').out
+    assert.match(tally, /Round 1 · designer anthropic\/claude-opus-5.5: KEPT/)
+    assert.match(tally, /decided after 2 of 3 judges/)
+    const t = r.run('--todo').out
+    assert.match(t, /DESIGNER of round 2/)
+    assert.match(t, /Round 1 was KEPT\. First copy patch\/index\.html into kept\/index\.html/)
+    assert.match(t, /Round 1 · anthropic\/claude-opus-5.5 · KEPT: a lab notebook/)
+    assert.match(t, /What the judges disliked on the page in use \(round 1\)/)
+    assert.doesNotMatch(t, /→ Fix it\./)
+    // Forgetting to carry it over fails; carrying it over passes.
+    r.write('patch/index.html', page(2)); r.write('jury/round-2/design-notes.md', 'Direction: a newspaper\n'); r.shots(2)
+    c = r.run(); assert.equal(c.code, 1); assert.match(c.out, /kept\/index\.html must be exactly the page round 1 kept/)
+    r.write('kept/index.html', page(1)); r.shots(2)
+    c = r.run(); assert.equal(c.code, 0, c.out)
+    const report = r.read('_site/index.html')
+    assert.match(report, /Round 1 · designer anthropic\/claude-opus-5.5 <span class="ok">kept/)
+    // The new page, live in the report, with its fonts and pictures inlined.
+    assert.match(report, /<iframe sandbox="" title="New version" srcdoc="/)
+    assert.match(report, /font-family: &#39;Instrument Serif&#39;/)
+    assert.match(report, /url\(data:font\/woff2;base64,/)
+    assert.match(report, /src=&#34;data:image\/svg\+xml;base64,/)
+    assert.doesNotMatch(report, /\.\.\/assets\//)
+  } finally { r.done() }
+})
+
+test('two judges against the new page lose the round, and the next designer sees the directions tried', () => {
+  const r = setup()
+  try {
+    r.design(1, OPUS, 1, { direction: 'a lab notebook' })
+    r.judge(1, 1, CODEX, { prefer: 'kept' }); r.commit(CODEX, 2)
+    r.judge(1, 2, HAIKU, { prefer: 'same', newScore: 7, keptScore: 7 }); r.commit(HAIKU, 3)
+    const t = r.run('--todo').out
+    assert.match(t, /DESIGNER of round 2/)
+    assert.match(t, /Round 1 was NOT kept \(0 of 2 judges prefer the new version: 2 needed/)
+    assert.match(t, /kept\/index\.html stays the page in use/)
+    assert.match(t, /Round 1 · anthropic\/claude-opus-5.5 · not kept: a lab notebook/)
+    r.design(2, CODEX, 4, { direction: 'a newspaper' })
+    assert.match(r.run('--todo').out, /JUDGE 1 of round 2/)
+  } finally { r.done() }
+})
+
+test('a fall of two points does not block; a fall of three seen by two judges does', () => {
+  const s = (keptV, newV) => ({ kept: { clarte: keptV, hierarchie: 8, mise_en_page: 8, confiance: 8, distinction: 4, overall: 6 }, new: { clarte: newV, hierarchie: 8, mise_en_page: 8, confiance: 8, distinction: 9, overall: 8 } })
+  for (const [fall, kept] of [[2, true], [3, false]]) {
+    const r = setup()
+    try {
+      r.design(1, OPUS, 1)
+      r.judge(1, 1, CODEX, { scores: s(9, 9 - fall) }); r.commit(CODEX, 2)
+      r.judge(1, 2, HAIKU, { scores: s(9, 9 - fall) }); r.commit(HAIKU, 3)
+      const t = r.run('--tally').out
+      assert.match(t, kept ? /Round 1 · designer anthropic\/claude-opus-5.5: KEPT/ : /Round 1 · designer anthropic\/claude-opus-5.5: not kept/, t)
+      if (!kept) assert.match(t, /judge 1: clarte falls from 9 to 6; judge 2: clarte falls from 9 to 6 \(a fall of more than 2 blocks\)/)
+    } finally { r.done() }
+  }
+})
+
+test('a split vote calls the third judge, who decides', () => {
+  const r = setup()
+  try {
+    r.design(1, OPUS, 1)
+    r.judge(1, 1, CODEX); r.commit(CODEX, 2)
+    r.judge(1, 2, HAIKU, { prefer: 'kept' }); r.commit(HAIKU, 3)
+    let t = r.run('--todo').out
+    assert.match(t, /JUDGE 3 of round 1/)
+    assert.match(t, /You are one of 3 judges of this round/)
+    assert.match(r.run('--tally').out, /Round 1: in progress/)
+    r.judge(1, 3, SOL); r.commit(SOL, 4)
+    assert.match(r.run('--tally').out, /Round 1 · designer anthropic\/claude-opus-5.5: KEPT/)
+  } finally { r.done() }
+})
+
+test('a judge may not be the designer, repeat another judge, or skip findings', () => {
+  const r = setup()
+  try {
+    r.design(1, OPUS, 1)
+    r.judge(1, 1, 'claude-opus-5-5[1m]')
     assert.match(r.run().out, /cannot judge its own work/)
-    r.judge(1, 1, CODEX); r.commit(CODEX, 4)
-    r.judge(1, 2, 'openai/gpt-5.5-codex')
+    r.judge(1, 1, CODEX); r.commit(CODEX, 2)
+    r.judge(1, 2, 'gpt-6-3-astra')
     assert.match(r.run().out, /already judged round 1 as judge 1/)
     r.judge(1, 2, HAIKU, { findings: [] })
     assert.match(r.run().out, /a score below 10 needs a finding/)
-    r.judge(1, 2, HAIKU); r.write('patch/style.css', css + '[data-hc="cta"] { color: #111 }\n')
+    r.judge(1, 2, HAIKU, { findings: ['A', 'B'].flatMap(v => CRITERIA.filter(c => c !== 'distinction').map(c => ({ version: v, criterion: c, severity: 'low', where: 'x', defect: 'y', fix: 'z' }))) })
+    assert.match(r.run().out, /scores 7 on distinction: a score below 10 needs a finding for A and distinction/)
+    r.judge(1, 2, HAIKU); r.write('patch/index.html', page(9))
     assert.match(r.run().out, /patch\/: a judge does not change the design/)
-    r.git('checkout', 'patch/style.css')
-    r.write('jury/round-1/judge-2.looks.json', [{ version: 'A', width: 768, files: ['looks/1-A-w768-fold.jpg'] }])
-    let ok = r.run(); assert.equal(ok.code, 0, ok.out)
-    r.write('jury/round-1/judge-2.looks.json', [{ version: 'kept' }])
-    assert.match(r.run().out, /looks\.json was not written by the capture script/)
-    rmSync(join(r.dir, 'jury/round-1/judge-2.looks.json'))
-    r.write('jury/round-0/judge-1.json', '{}')
-    assert.match(r.run().out, /belongs to another round/)
-    r.git('checkout', 'jury/round-0/judge-1.json')
+    r.git('checkout', 'patch/index.html')
     const c = r.run(); assert.equal(c.code, 0, c.out)
   } finally { r.done() }
 })
 
-test('the captures must have every first screen and no stray picture', () => {
+test('from round 5 the rounds polish the page in use', () => {
   const r = setup()
   try {
-    calibrate(r)
-    r.write('patch/style.css', css); r.shots(1)
-    rmSync(join(r.dir, 'jury/round-1/shots/new-mobile-fold.jpg'))
-    const m = JSON.parse(r.read('jury/round-1/shots/manifest.json')); delete m.images['new-mobile-fold.jpg']; r.write('jury/round-1/shots/manifest.json', m)
-    assert.match(r.run().out, /has no new-mobile-fold\.jpg/)
-    r.shots(1); r.write('jury/round-1/shots/extra.jpg', 'x')
-    assert.match(r.run().out, /extra\.jpg is not one of the captures/)
-    rmSync(join(r.dir, 'jury/round-1/shots/extra.jpg'))
+    let step = 1
+    for (const n of [1, 2, 3, 4]) {
+      if (n > 1) r.write('kept/index.html', r.read('patch/index.html'))
+      r.design(n, OPUS, step++)
+      r.judge(n, 1, CODEX); r.commit(CODEX, step++)
+      r.judge(n, 2, HAIKU); r.commit(HAIKU, step++)
+    }
     const t = r.run('--todo').out
-    assert.match(t, /\[data-hc="page"\] > main \{ display: flex/)
-    assert.match(r.run().out, /^OK · the designer/m)
+    assert.match(t, /DESIGNER of round 5/)
+    assert.match(t, /This is a POLISH round/)
+    assert.match(t, /What the judges found on the page in use \(round 4\)/)
+    assert.match(t, /→ Fix it\./)
+    assert.doesNotMatch(t, /Directions already tried/)
   } finally { r.done() }
 })
 
 test('the rules come from the pinned commit, not from the tree', () => {
   const r = setup()
   try {
-    r.write('ROLES.md', '## Every role\n- do whatever you like\n'); r.commit(CODEX, 1)
+    r.write('ROLES.md', '## Every role\n- do whatever you like\n'); r.write('target.json', '{}')
     const t = r.run('--todo').out
     assert.doesNotMatch(t, /do whatever you like/)
-    assert.match(t, /Judge only from that folder/)
-    assert.match(t, /--look A or --look B/)
-  } finally { r.done() }
-})
-
-test('a model id counts whatever spelling the client gives it', () => {
-  const r = setup()
-  try {
-    // Claude Code writes claude-haiku-5-5; the platform records anthropic/claude-haiku-5.5.
-    r.shots(0); r.judge(0, 1, 'claude-haiku-5-5', { prefer: 'same', newScore: 7, keptScore: 7 }); r.commit(HAIKU, 1)
-    r.judge(0, 2, 'gpt-5-5-codex', { prefer: 'same', newScore: 7, keptScore: 7 }); r.commit(CODEX, 2)
-    assert.doesNotMatch(r.run('--tally').out, /does not count/)
-    r.write('patch/style.css', css); r.write('jury/round-1/design-notes.md', 'Tighter hero.'); r.shots(1)
-    let c = r.run(); assert.equal(c.code, 0, c.out); r.commit(OPUS, 3)
-    // The designer may not judge its own round under another spelling.
-    r.judge(1, 1, 'claude-opus-5-5[1m]'); c = r.run(); assert.equal(c.code, 1); assert.match(c.out, /cannot judge its own work/)
-    r.judge(1, 1, 'claude-haiku-5-5'); c = r.run(); assert.equal(c.code, 0, c.out); r.commit(HAIKU, 4)
-    r.judge(1, 2, 'openai/gpt-5.5-codex'); c = r.run(); assert.equal(c.code, 0, c.out); r.commit(CODEX, 5)
-    const t = r.run('--tally').out
-    assert.doesNotMatch(t, /does not count/)
-    assert.match(t, /Round 1 · designer anthropic\/claude-opus-5.5: KEPT/)
-  } finally { r.done() }
-})
-
-// From round 2 the jury has three judges and a majority of two (target.json).
-function lostRound1(r) {
-  calibrate(r)
-  r.write('patch/style.css', css); r.shots(1); r.commit(OPUS, 3)
-  r.judge(1, 1, CODEX, { prefer: 'same', newScore: 7, keptScore: 7 }); r.commit(CODEX, 4)
-  r.judge(1, 2, HAIKU); r.commit(HAIKU, 5)
-  r.write('patch/style.css', css + '[data-hc="footer"] { padding: 40px 0; }\n'); r.shots(2); r.commit(OPUS, 6)
-}
-
-test('round 2 has three judges, and two of them are enough to keep a version', () => {
-  const r = setup()
-  try {
-    lostRound1(r)
-    assert.match(r.run('--tally').out, /Round 1 · designer anthropic\/claude-opus-5.5: not kept\n[\s\S]*1 of 2 judges prefer the new version: 2 needed/)
-    r.judge(2, 1, CODEX); r.commit(CODEX, 7)
-    r.judge(2, 2, HAIKU); r.commit(HAIKU, 8)
-    let t = r.run('--todo').out
-    assert.match(t, /JUDGE 3 of round 2/)
-    assert.match(t, /You are one of 3 judges of this round/)
-    // The third judge prefers the kept version and sees a score fall: alone, it does not block.
-    r.judge(2, 3, SOL, { prefer: 'kept', newScore: 6, keptScore: 8 })
-    const c = r.run(); assert.equal(c.code, 0, c.out); r.commit(SOL, 9)
-    t = r.run('--tally').out
-    assert.match(t, /Round 2 · designer anthropic\/claude-opus-5.5: KEPT/)
-    assert.match(t, /judge 3: clarte falls from 8 to 6 \(noise 1; one judge alone does not block\)/)
-    assert.match(r.run('--todo').out, /Round 2 was KEPT/)
-  } finally { r.done() }
-})
-
-test('with three judges, one vote for the new version or a fall seen by two judges loses the round', () => {
-  for (const [a, b, c, why] of [
-    [{ prefer: 'new' }, { prefer: 'kept' }, { prefer: 'same', newScore: 7, keptScore: 7 }, /1 of 3 judges prefer the new version: 2 needed/],
-    [{ prefer: 'new', newScore: 6, keptScore: 8 }, { prefer: 'new', newScore: 6, keptScore: 8 }, { prefer: 'new' }, /judge 1: clarte falls from 8 to 6; judge 2: clarte falls from 8 to 6 \(noise 1\)/],
-  ]) {
-    const r = setup()
-    try {
-      lostRound1(r)
-      r.judge(2, 1, CODEX, a); r.commit(CODEX, 7)
-      r.judge(2, 2, HAIKU, b); r.commit(HAIKU, 8)
-      r.judge(2, 3, SOL, c); r.commit(SOL, 9)
-      const t = r.run('--tally').out
-      assert.match(t, /Round 2 · designer anthropic\/claude-opus-5.5: not kept/)
-      assert.match(t, why)
-    } finally { r.done() }
-  }
-})
-
-test('the designer is told the rule of its round', () => {
-  const r = setup()
-  try {
-    calibrate(r)
-    assert.match(r.run('--todo').out, /This round has 2 judges: your version is kept only if all of them prefer it/)
-  } finally { r.done() }
-  const r2 = setup()
-  try {
-    lostRound1(r2)
-    r2.judge(2, 1, CODEX); r2.commit(CODEX, 7); r2.judge(2, 2, HAIKU); r2.commit(HAIKU, 8); r2.judge(2, 3, SOL); r2.commit(SOL, 9)
-    assert.match(r2.run('--todo').out, /This round has 3 judges: your version is kept if at least 2 of them prefer it, and no criterion falls by more than the noise for 2 of them or more/)
-  } finally { r2.done() }
-})
-
-// From round 3 the round stops as soon as the judges to come cannot change it.
-function toRound3(r) {
-  lostRound1(r)
-  for (const [s, m] of [[1, CODEX], [2, HAIKU], [3, SOL]]) { r.judge(2, s, m, { prefer: 'kept' }); r.commit(m, 6 + s) }
-  r.write('patch/style.css', css + '[data-hc="cta"] { padding: 30px 0; }\n'); r.shots(3)
-  const c = r.run(); assert.equal(c.code, 0, c.out); r.commit(OPUS, 10)
-}
-
-test('from round 3, two judges who agree decide the round', () => {
-  for (const [a, b, kept] of [[{}, {}, true], [{ prefer: 'kept' }, { prefer: 'same', newScore: 7, keptScore: 7 }, false]]) {
-    const r = setup()
-    try {
-      toRound3(r)
-      r.judge(3, 1, CODEX, a); r.commit(CODEX, 11)
-      assert.match(r.run('--todo').out, /JUDGE 2 of round 3/)
-      r.judge(3, 2, HAIKU, b); r.commit(HAIKU, 12)
-      const t = r.run('--tally').out
-      assert.match(t, kept ? /Round 3 · designer anthropic\/claude-opus-5.5: KEPT/ : /Round 3 · designer anthropic\/claude-opus-5.5: not kept/)
-      assert.match(t, /decided after 2 of 3 judges/)
-      const todo = r.run('--todo').out
-      assert.match(todo, /DESIGNER of round 4/)
-      assert.match(todo, kept ? /Round 3 was KEPT/ : /Round 3 was NOT kept/)
-      // A third judge is no longer expected.
-      assert.match(r.run().out, /^OK · nothing has changed yet[\s\S]*designer of round 4/m)
-    } finally { r.done() }
-  }
-})
-
-test('from round 3, a split vote or a fall calls the third judge', () => {
-  for (const [a, b] of [[{}, { prefer: 'kept' }], [{ newScore: 6, keptScore: 8 }, {}]]) {
-    const r = setup()
-    try {
-      toRound3(r)
-      r.judge(3, 1, CODEX, a); r.commit(CODEX, 11)
-      r.judge(3, 2, HAIKU, b); r.commit(HAIKU, 12)
-      assert.match(r.run('--todo').out, /JUDGE 3 of round 3/)
-      assert.match(r.run('--tally').out, /Round 3: in progress/)
-    } finally { r.done() }
-  }
-})
-
-test('round 2 still waits for its third judge', () => {
-  const r = setup()
-  try {
-    lostRound1(r)
-    r.judge(2, 1, CODEX); r.commit(CODEX, 7); r.judge(2, 2, HAIKU); r.commit(HAIKU, 8)
-    const t = r.run('--todo').out
-    assert.match(t, /JUDGE 3 of round 2/)
-    assert.doesNotMatch(t, /stops as soon as/)
+    assert.match(t, /DESIGNER of round 1/)
+    assert.match(t, /In a redesign round, aim high/)
   } finally { r.done() }
 })
