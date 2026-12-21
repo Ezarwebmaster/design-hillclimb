@@ -1,0 +1,157 @@
+{
+  "seat": 3,
+  "model": "openai/gpt-6.2-sol",
+  "scores": {
+    "A": {
+      "clarte": 7,
+      "hierarchie": 8,
+      "mise_en_page": 7,
+      "confiance": 7,
+      "distinction": 9,
+      "overall": 7
+    },
+    "B": {
+      "clarte": 8,
+      "hierarchie": 9,
+      "mise_en_page": 9,
+      "confiance": 8,
+      "distinction": 8,
+      "overall": 8
+    }
+  },
+  "better": {
+    "clarte": "B",
+    "hierarchie": "B",
+    "mise_en_page": "B",
+    "confiance": "B",
+    "distinction": "A",
+    "overall": "B"
+  },
+  "why": "B gets the full example and the primary action into the first screen on both desktop and mobile, then explains the workflow before asking visitors to browse the archive. A gives the archive a more distinctive identity and makes elapsed time more concrete, but its narrow-screen overflow and harder-to-scan comparisons get in the way.",
+  "verdict": "I would ship B because a first-time visitor can see what a capsule records and how to try one with less scrolling and less guesswork.",
+  "findings": [
+    {
+      "version": "A",
+      "criterion": "clarte",
+      "severity": "medium",
+      "where": "A/mobile-1.jpg, metric rows inside Capsule #0142",
+      "defect": "The cost, speed and token column labels disappear on mobile. The numeric values each have a unit, but the identical-looking teal bars have no explanation of what is being compared or what their full width means.",
+      "fix": "Add short Cost, Time and Tokens labels above the figures on mobile and drop the bars unless the scale can be explained."
+    },
+    {
+      "version": "A",
+      "criterion": "clarte",
+      "severity": "low",
+      "where": "A/mobile-5.jpg, right edge of the Features rows",
+      "defect": "The F-01 through F-06 tags look like reference numbers, but the page gives visitors no use for them.",
+      "fix": "Remove the reference numbers from the feature rows."
+    },
+    {
+      "version": "A",
+      "criterion": "hierarchie",
+      "severity": "medium",
+      "where": "A/mobile-fold.jpg and looks/3-A-w768-fold.jpg, hero and capsule",
+      "defect": "The opening label, tall headline block and gaps between the hero groups push the capsule's comparison below the first screen. At 768 px the fold ends at the table headings.",
+      "fix": "Tighten the spacing around the headline and place a compact capsule preview next to the hero copy at tablet widths."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "medium",
+      "where": "looks/1-A-w320-fold.jpg, CTA row and capsule right edge",
+      "defect": "The secondary CTA and the capsule touch the right edge of the viewport, losing the 16 px inset the rest of the page has.",
+      "fix": "Stack the two actions when their minimum widths exceed the content area, and allow the card and its timeline to shrink within that same inset."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "medium",
+      "where": "looks/3-A-w768-3.jpg and looks/3-A-w768-4.jpg, live demo run grid",
+      "defect": "The run badges cover words in the smaller slide previews, and the longer DeepSeek name pushes its metric strip below the other two.",
+      "fix": "At tablet widths use one result per row with the thumbnail beside the metadata, and put each run number outside the preview image."
+    },
+    {
+      "version": "A",
+      "criterion": "confiance",
+      "severity": "medium",
+      "where": "A/mobile-6.jpg, request receipt in the OpenRouter section",
+      "defect": "The main illustration ends in a successful API response. It resembles a record of the visitor's request even though the section is explaining how requests and keys are handled.",
+      "fix": "Use two labeled flow diagrams for chat runs and agentic runs so the illustration shows the browser, server and OpenRouter roles directly."
+    },
+    {
+      "version": "A",
+      "criterion": "distinction",
+      "severity": "low",
+      "where": "A/desktop-3.jpg and A/desktop-4.jpg, Features grid",
+      "defect": "The numbered icon-and-copy tiles revert to a conventional SaaS feature grid. The reference numbers carry a hint of the archive styling without showing an archive artifact.",
+      "fix": "Use a dated run record or an excerpt from an actual side-by-side comparison to organize the features around what gets recorded."
+    },
+    {
+      "version": "B",
+      "criterion": "clarte",
+      "severity": "medium",
+      "where": "B/mobile-2.jpg and B/mobile-3.jpg, from the frozen prompt to the end of the live demo",
+      "defect": "The explicit link to the full capsule sits below three tall run previews. Near the top, the small diagonal arrows give no text cue about what they open.",
+      "fix": "Place a labeled Open the full capsule link directly under the prompt title and label the individual run links separately."
+    },
+    {
+      "version": "B",
+      "criterion": "hierarchie",
+      "severity": "low",
+      "where": "B/mobile-1.jpg and B/mobile-2.jpg, How it works steps",
+      "defect": "The large illustrations precede the step titles. When scanning the mobile page, visitors see each picture before they know which action it illustrates.",
+      "fix": "Put the numbered step title first, then the explanation and a smaller illustration."
+    },
+    {
+      "version": "B",
+      "criterion": "mise_en_page",
+      "severity": "low",
+      "where": "looks/2-B-w320-1.jpg, capsule metric header",
+      "defect": "At 320 px the TIME and TOKENS headings sit nearly against each other, weakening the alignment cue for the two numeric columns.",
+      "fix": "Reserve a visible gutter between the metric columns or show the metrics as separately labeled groups under each model at this width."
+    },
+    {
+      "version": "B",
+      "criterion": "confiance",
+      "severity": "low",
+      "where": "B/mobile-5.jpg, paragraph under the OpenRouter key heading",
+      "defect": "The phrase ‘scrambled copy’ leaves the protection of the synced key unclear at the point where a visitor is asked to bring a credential.",
+      "fix": "Name the actual protection in plain language and link that explanation to the key-handling documentation."
+    },
+    {
+      "version": "B",
+      "criterion": "distinction",
+      "severity": "low",
+      "where": "B/desktop-4.jpg and B/mobile-5.jpg, final call to action",
+      "defect": "The product-specific capsule stack becomes glossy teal stripes around a familiar centered signup banner. At this scale the stripes lose their connection to saved runs.",
+      "fix": "Carry the capsule idea into the footer with a compact, dated example that shows what the visitor will archive."
+    }
+  ],
+  "regressions": [
+    {
+      "worse_in": "A",
+      "where": "A/desktop-fold.jpg, A/mobile-fold.jpg and looks/3-A-w768-fold.jpg, hero capsule",
+      "what": "B shows the freeze and replay labels and the model table in the first screen at all three widths. In A the visitor must scroll to see the complete example."
+    },
+    {
+      "worse_in": "A",
+      "where": "looks/1-A-w320-fold.jpg and looks/2-B-w320-fold.jpg, hero actions",
+      "what": "B preserves both side margins around the actions at 320 px. A's secondary action reaches the viewport edge."
+    },
+    {
+      "worse_in": "B",
+      "where": "B/desktop-2.jpg versus A/desktop-3.jpg, live demo connectors",
+      "what": "B shows the run dates individually. A plots the August freeze and the December runs on one ruler, so the gap between freeze and replay is immediately visible."
+    },
+    {
+      "worse_in": "B",
+      "where": "B/desktop-3.jpg versus A/desktop-2.jpg, public capsule list",
+      "what": "B surfaces three examples. A also puts the self-profile, superhero infographic and news image within direct reach on the landing page."
+    }
+  ],
+  "strengths": [
+    "B keeps the primary CTA and a complete, labeled example visible on the phone, including the freeze and replay dates.",
+    "A carries its archive identity from the editorial type and indexed public records into a dated ruler that explains replay.",
+    "B shows distinct browser and agentic request paths in a diagram that remains readable on a narrow phone."
+  ]
+}

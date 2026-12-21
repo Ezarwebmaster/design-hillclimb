@@ -1,0 +1,51 @@
+[
+  {
+    "version": "A",
+    "width": 320,
+    "files": [
+      "looks/1-A-w320-1.jpg",
+      "looks/1-A-w320-2.jpg",
+      "looks/1-A-w320-3.jpg",
+      "looks/1-A-w320-4.jpg",
+      "looks/1-A-w320-5.jpg",
+      "looks/1-A-w320-6.jpg",
+      "looks/1-A-w320-fold.jpg"
+    ]
+  },
+  {
+    "version": "B",
+    "width": 320,
+    "files": [
+      "looks/2-B-w320-1.jpg",
+      "looks/2-B-w320-2.jpg",
+      "looks/2-B-w320-3.jpg",
+      "looks/2-B-w320-4.jpg",
+      "looks/2-B-w320-5.jpg",
+      "looks/2-B-w320-fold.jpg"
+    ]
+  },
+  {
+    "version": "A",
+    "width": 768,
+    "files": [
+      "looks/3-A-w768-1.jpg",
+      "looks/3-A-w768-2.jpg",
+      "looks/3-A-w768-3.jpg",
+      "looks/3-A-w768-4.jpg",
+      "looks/3-A-w768-5.jpg",
+      "looks/3-A-w768-fold.jpg"
+    ]
+  },
+  {
+    "version": "B",
+    "width": 768,
+    "files": [
+      "looks/4-B-w768-1.jpg",
+      "looks/4-B-w768-2.jpg",
+      "looks/4-B-w768-3.jpg",
+      "looks/4-B-w768-4.jpg",
+      "looks/4-B-w768-5.jpg",
+      "looks/4-B-w768-fold.jpg"
+    ]
+  }
+]
