@@ -1,0 +1,147 @@
+{
+  "seat": 2,
+  "model": "openai/gpt-6.2-sol",
+  "scores": {
+    "A": {
+      "clarte": 7,
+      "hierarchie": 7,
+      "mise_en_page": 9,
+      "confiance": 8,
+      "distinction": 7,
+      "overall": 7
+    },
+    "B": {
+      "clarte": 8,
+      "hierarchie": 8,
+      "mise_en_page": 8,
+      "confiance": 9,
+      "distinction": 8,
+      "overall": 8
+    }
+  },
+  "better": {
+    "clarte": "B",
+    "hierarchie": "B",
+    "mise_en_page": "A",
+    "confiance": "B",
+    "distinction": "B",
+    "overall": "B"
+  },
+  "why": "Both versions make the same strong first impression. B shows how the archive works through dated runs and a word-level comparison, makes the demo’s next action easy to find, and explains what costs money beside the final button.",
+  "verdict": "Ship B and give long capsule titles more room on phones.",
+  "findings": [
+    {
+      "version": "A",
+      "criterion": "clarte",
+      "severity": "medium",
+      "where": "A/desktop-2.jpg and A/mobile-2.jpg, at the upper right of each demo preview",
+      "defect": "A small diagonal arrow is the only visible cue for opening an individual run, so visitors have to infer what it opens.",
+      "fix": "Put a short Open run label next to each arrow."
+    },
+    {
+      "version": "A",
+      "criterion": "clarte",
+      "severity": "low",
+      "where": "A/desktop-3.jpg and A/mobile-4.jpg, under the public capsule list",
+      "defect": "The down arrow beside Explore all capsules suggests that the list continues farther down the page, where the next heading is Features.",
+      "fix": "Use a right-facing navigation arrow."
+    },
+    {
+      "version": "A",
+      "criterion": "hierarchie",
+      "severity": "medium",
+      "where": "A/desktop-2.jpg and A/mobile-3.jpg, below the demo results",
+      "defect": "Open the full capsule and Browse all public capsules share the same teal text-link treatment, giving the demo’s direct continuation weak emphasis.",
+      "fix": "Give Open the full capsule a filled button and keep the browse link in text."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "low",
+      "where": "looks/1-A-w320-fold.jpg, hero card metric headers",
+      "defect": "TIME and TOKENS almost touch at 320 px, making two columns look like a single heading.",
+      "fix": "Reserve a visible gutter between the numeric columns at narrow widths and align each header to its values."
+    },
+    {
+      "version": "A",
+      "criterion": "confiance",
+      "severity": "medium",
+      "where": "A/desktop-4.jpg and A/mobile-5.jpg, final call to action",
+      "defect": "The Start archiving — free button sits beside copy about free browsing and leaves the cost of actually running a capsule unclear at the signup decision.",
+      "fix": "State next to the button that creating capsules is free and that OpenRouter charges for runs."
+    },
+    {
+      "version": "A",
+      "criterion": "distinction",
+      "severity": "medium",
+      "where": "A/desktop-3.jpg and A/mobile-4.jpg, Features list",
+      "defect": "The repeated line-icon, heading, and paragraph rows make the features feel like a standard SaaS checklist and leave Compare Studio’s defining comparison in prose.",
+      "fix": "Bring the dated word-level comparison into the section as a visual companion to the time chart."
+    },
+    {
+      "version": "B",
+      "criterion": "clarte",
+      "severity": "low",
+      "where": "B/mobile-3.jpg, delay chips preceding the second and third demo runs",
+      "defect": "The 111 and 114 days later labels sit between successive results and can read as elapsed time since the preceding run.",
+      "fix": "Label them 111 days after freeze and 114 days after freeze."
+    },
+    {
+      "version": "B",
+      "criterion": "clarte",
+      "severity": "low",
+      "where": "B/desktop-4.jpg and B/mobile-4.jpg, time chart header",
+      "defect": "Shorter is faster restates the meaning of Time to complete and adds a tiny label to scan.",
+      "fix": "Remove the extra label and let the heading and values explain the chart."
+    },
+    {
+      "version": "B",
+      "criterion": "hierarchie",
+      "severity": "medium",
+      "where": "B/mobile-5.jpg, the four features below the comparison",
+      "defect": "Four equally prominent mockups interrupt the sequence of feature names. The repeated provider logos take a full row even though they have already appeared near the top of the page.",
+      "fix": "Keep the analytics and comparison as the large examples, then use compact inline illustrations for the four supporting features."
+    },
+    {
+      "version": "B",
+      "criterion": "mise_en_page",
+      "severity": "medium",
+      "where": "B/mobile-4.jpg and looks/2-B-w320-5.jpg, last community capsule",
+      "defect": "The reserved thumbnail column squeezes the headline into a two-line clamp that hides the outcome of the Nvidia story, while the prompt preview wraps a raw URL over several lines.",
+      "fix": "Let long-title rows use the full width below the thumbnail and metadata, and show a concise linked source label for the URL."
+    },
+    {
+      "version": "B",
+      "criterion": "confiance",
+      "severity": "low",
+      "where": "B/mobile-5.jpg and B/mobile-6.jpg, key example and Keys & Spending explanation",
+      "defect": "The mock key prominently says scrambled, and the explanation repeats that word without clarifying what protection visitors can expect from syncing a credential.",
+      "fix": "Use the documented protection terminology and explain who can read the synced copy next to the documentation link."
+    },
+    {
+      "version": "B",
+      "criterion": "distinction",
+      "severity": "low",
+      "where": "B/desktop-4.jpg, four supporting features below the two large examples",
+      "defect": "The matching four-tile feature grid repeats the same image-over-copy composition even for actions with different relationships in the archive.",
+      "fix": "Connect Frozen prompt, Same prompt, and Replay as one sequence and place the key-sync detail alongside the key-routing diagram."
+    }
+  ],
+  "regressions": [
+    {
+      "worse_in": "B",
+      "where": "A/mobile-4.jpg and B/mobile-4.jpg, Features",
+      "what": "A’s supporting features are quick to scan as separated rows. In B, full-width mockups for the four supporting features make visitors scroll farther between their headings."
+    },
+    {
+      "worse_in": "B",
+      "where": "A/mobile-3.jpg and B/mobile-3.jpg, LLM History row",
+      "what": "A gives the prompt preview the full row width below its thumbnail and metadata. B keeps the preview in the narrower text column, reducing room for longer titles and excerpts."
+    }
+  ],
+  "strengths": [
+    "Both hero layouts keep the headline and Get started action visible before scrolling. The capsule preview makes the frozen prompt, model metrics, and future replay concrete.",
+    "B’s dated demo branches and Open run links turn one frozen prompt into three examples a visitor can explore.",
+    "B’s word-level comparison gives Compare Studio a legible product example and carries the archive idea into Features."
+  ]
+}
