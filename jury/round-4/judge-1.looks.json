@@ -1,0 +1,25 @@
+[
+  {
+    "version": "B",
+    "zoom": "community:1",
+    "files": [
+      "looks/1-B-desktop-zoom-community.jpg"
+    ]
+  },
+  {
+    "version": "B",
+    "tab": 7,
+    "found": "focus on <button> \"Sign in\" inside \"nav\"",
+    "files": [
+      "looks/2-B-desktop-tab7.jpg"
+    ]
+  },
+  {
+    "version": "A",
+    "tab": 7,
+    "found": "focus on <a> \"Docs\" inside \"nav\"",
+    "files": [
+      "looks/3-A-desktop-tab7.jpg"
+    ]
+  }
+]

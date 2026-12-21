@@ -1,0 +1,38 @@
+{
+  "seat": 1,
+  "model": "anthropic/claude-opus-5.5",
+  "scores": {
+    "A": { "clarte": 7, "hierarchie": 7, "mise_en_page": 8, "confiance": 8, "distinction": 5, "overall": 6 },
+    "B": { "clarte": 8, "hierarchie": 9, "mise_en_page": 8, "confiance": 8, "distinction": 8, "overall": 8 }
+  },
+  "better": { "clarte": "B", "hierarchie": "B", "mise_en_page": "same", "confiance": "same", "distinction": "B", "overall": "B" },
+  "why": "B carries one idea, the stacked capsule card, from the hero through the capsule list, the features chart and the final call, with calmer type and a clearer path from headline to Get started; A is well built but dense and reads as a familiar dev-tool template. B loses a few pieces of information (footer links, pricing line, one community capsule) that should be restored before it ships.",
+  "verdict": "I would ship B: it is calmer, easier to scan and has a visual identity of its own, once its missing footer links and pricing line are put back.",
+  "findings": [
+    { "version": "A", "criterion": "distinction", "severity": "medium", "where": "A/desktop-fold.jpg, hero background and eyebrow", "defect": "Faint square grid background, mono pill eyebrow 'IMMUTABLE PROMPT ARCHIVE' and logo tiles in grey boxes are the stock 2024 dev-tool hero kit.", "fix": "Drop the grid and pill; let the capsule object and the headline carry the hero, with logos shown bare or as a model list." },
+    { "version": "A", "criterion": "distinction", "severity": "medium", "where": "A/desktop-2.jpg to A/desktop-4.jpg, section rhythm", "defect": "Alternating white, near-black and grey bands with numbered mono labels '01 / HOW IT WORKS'... and a bento of six feature cells repeat a common SaaS template rather than a single idea.", "fix": "Pick one recurring motif (the capsule card or the timeline) and build each section around it instead of band changes and a bento grid." },
+    { "version": "A", "criterion": "clarte", "severity": "medium", "where": "A/desktop-1.jpg bottom and A/desktop-2.jpg top, how-it-works cards", "defect": "Each step card stacks a mini UI (sha256 hash, 'OpenRouter BYOK', '-34% latency' log) above its text; three dense panels plus a timeline above them make a 3-step explanation take a long read.", "fix": "Reduce each step to one simple visual and two lines of text; remove the hash and log details." },
+    { "version": "A", "criterion": "clarte", "severity": "low", "where": "A/desktop-3.jpg, community cards bottom right", "defect": "Small segmented bars next to models/runs have no label, so the visitor cannot tell what they measure.", "fix": "Remove the bars or label them (e.g. 'activity')." },
+    { "version": "A", "criterion": "hierarchie", "severity": "medium", "where": "A/desktop-fold.jpg, hero right", "defect": "The near-black header of the capsule card is the highest-contrast block on the screen and pulls the eye away from the headline and Get started.", "fix": "Lighten the card header or reduce its contrast so the headline stays first." },
+    { "version": "A", "criterion": "hierarchie", "severity": "low", "where": "A/desktop-2.jpg, demo actions", "defect": "Two equal buttons plus a 'Sign in' link in the demo section compete with the hero's main action.", "fix": "Keep one primary button in the demo and make the other a text link." },
+    { "version": "A", "criterion": "mise_en_page", "severity": "low", "where": "A/mobile-fold.jpg, headline", "defect": "On mobile the headline breaks as 'Freeze a prompt. Replay / it across every model —', splitting the two sentences mid-line and running to the screen edge.", "fix": "Force a break after 'prompt.' and reduce the size slightly so each sentence starts on its own line." },
+    { "version": "A", "criterion": "confiance", "severity": "low", "where": "A/desktop-4.jpg, BYOK panel", "defect": "'200 OK · archived to capsule' badge and the fake POST request read as decorative developer cosplay rather than information.", "fix": "Replace with a plain two-route diagram and one line of explanation." },
+    { "version": "B", "criterion": "clarte", "severity": "medium", "where": "B/desktop-4.jpg, final call to action", "defect": "The final call drops the line that creating capsules is free and only OpenRouter runs are paid; the visitor no longer learns the cost model here.", "fix": "Restore one line: 'Free to browse and create capsules; you only pay OpenRouter for the runs you trigger.'" },
+    { "version": "B", "criterion": "clarte", "severity": "low", "where": "B/desktop-3.jpg and looks/1-B-desktop-zoom-community.jpg, community list", "defect": "Only three capsules are listed; AI Self-Profile appears only in the demo, and the demo card lost its '101 models · 105 runs' line, so its stats appear nowhere.", "fix": "Put the models/runs count back on the demo card or add the capsule to the list." },
+    { "version": "B", "criterion": "confiance", "severity": "medium", "where": "B/desktop-4.jpg and B/mobile-5.jpg, footer", "defect": "Footer shows only 'API' and 'Sign in'; Blog and Docs are gone, which makes the page end feel unfinished.", "fix": "Add Blog and Docs back to the footer links." },
+    { "version": "B", "criterion": "mise_en_page", "severity": "low", "where": "B/mobile-5.jpg, bottom of the final call", "defect": "On mobile the side 'curtain' stacks collapse into two cut wedges at the bottom of the CTA band, which look like a clipped leftover.", "fix": "Hide the curtains below tablet width or turn them into a thin stacked edge along the top." },
+    { "version": "B", "criterion": "mise_en_page", "severity": "low", "where": "B/desktop-2.jpg, demo footer", "defect": "'Sign in or continue as a guest researcher.' sits centred between two links with no link styling on 'Sign in', so it reads as dead text.", "fix": "Style 'Sign in' as a link or drop the sentence." },
+    { "version": "B", "criterion": "hierarchie", "severity": "low", "where": "B/desktop-2.jpg, demo actions", "defect": "'Open the full capsule' is a small text link, so the section that proves the product has no visible next step.", "fix": "Make 'Open the full capsule' a secondary button on the dark band." },
+    { "version": "B", "criterion": "distinction", "severity": "low", "where": "B/desktop-3.jpg right column, features list", "defect": "The feature list with line icons and dividers falls back to a generic pattern next to the more characterful stacked chart card.", "fix": "Give each feature a small stacked-card glyph or tie it to the chart so the motif carries into the list." }
+  ],
+  "regressions": [
+    { "worse_in": "B", "where": "B/desktop-4.jpg footer", "what": "Footer links Blog and Docs are present in A and missing in B." },
+    { "worse_in": "B", "where": "B/desktop-4.jpg final call", "what": "A states the cost model (free to create, pay OpenRouter for runs); B only says browsing is free." },
+    { "worse_in": "A", "where": "A/desktop-1.jpg how-it-works", "what": "B explains the three steps in a glance with one illustration each; A needs three dense mock panels to say the same." }
+  ],
+  "strengths": [
+    "B: the stacked capsule card motif, from the hero fan to the capsule thumbnails, the chart card and the final band, gives the page its own identity.",
+    "B: headline with the serif italic 'across time.' and a single strong Get started button make the first screen read in the right order.",
+    "Both: the live demo with real slide thumbnails and cost/time/tokens shows the product itself, not a stock illustration."
+  ]
+}
