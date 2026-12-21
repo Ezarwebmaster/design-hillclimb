@@ -1,0 +1,3 @@
+Direction: Specimen vitrine: a dark display case of sealed capsule labels
+
+Made: a near-black page where every capsule is a bone specimen label. The hero is a vitrine holding a capsule label (Nº 0142, three model runs, one still running, an Immutable stamp), with the headline in Instrument Serif and its time clause in teal italic. The six public capsules are labels with catalogue numbers; How it works is a numbered accession line; the live demo freezes the prompt as a label above the three real run cards. Teal stays the accent: dots, seals, buttons, focus rings. On phone, sign-in sits on the brand row. No JavaScript, no web assets.
