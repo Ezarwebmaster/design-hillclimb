@@ -1,0 +1,173 @@
+{
+  "seat": 1,
+  "model": "openai/gpt-6.3-astra",
+  "scores": {
+    "A": {
+      "clarte": 9,
+      "hierarchie": 9,
+      "mise_en_page": 8,
+      "confiance": 8,
+      "distinction": 9,
+      "overall": 9
+    },
+    "B": {
+      "clarte": 7,
+      "hierarchie": 9,
+      "mise_en_page": 7,
+      "confiance": 7,
+      "distinction": 4,
+      "overall": 7
+    }
+  },
+  "better": {
+    "clarte": "A",
+    "hierarchie": "same",
+    "mise_en_page": "A",
+    "confiance": "A",
+    "distinction": "A",
+    "overall": "A"
+  },
+  "why": "A makes the passage of time easy to see, from the replay date on the sample capsule to the August freeze and three December results on one scale. B fits more of the example on the first screen, but its phone demo cuts off the task and its header gives no shortcut to the results.",
+  "verdict": "I would ship A because visitors can see when the prompt was frozen, compare the later runs and open that exact example.",
+  "findings": [
+    {
+      "version": "A",
+      "criterion": "clarte",
+      "severity": "low",
+      "where": "desktop-fold.jpg, Speed column of capsule #0142",
+      "defect": "Under “Speed” the longer teal bar makes the slower 1.6s result look faster than 1.4s.",
+      "fix": "Use “Time” as in the demo and keep the bars proportional to elapsed seconds."
+    },
+    {
+      "version": "A",
+      "criterion": "hierarchie",
+      "severity": "low",
+      "where": "desktop-fold.jpg, lower half of hero",
+      "defect": "The large serif entropy question starts above Get started and spans most of the right column. It draws the eye into a second headline before the action.",
+      "fix": "Bring the buttons closer to the headline and set the sample question a step smaller."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "low",
+      "where": "mobile-fold.jpg and looks/1-A-w360-fold.jpg, headline",
+      "defect": "The word “time.” sits alone on a fourth line, splitting the emphasized phrase.",
+      "fix": "Keep “across time.” together at phone widths."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "low",
+      "where": "mobile-2.jpg, public capsule rows",
+      "defect": "Bars and arrows shift horizontally with the digit counts. The last arrow sits well left of the first.",
+      "fix": "Give both counts fixed column widths and anchor the arrow at the right edge."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "low",
+      "where": "looks/1-A-w360-6.jpg, chat request receipt",
+      "defect": "The endpoint breaks inside “completions” and three masking dots spill onto a separate line.",
+      "fix": "Place the method and authorization label above their values on narrow screens."
+    },
+    {
+      "version": "A",
+      "criterion": "confiance",
+      "severity": "medium",
+      "where": "mobile-2.jpg, public capsules compared with desktop-2.jpg",
+      "defect": "The phone list drops the author from every entry. Visitors lose the attribution that helps them assess a public benchmark.",
+      "fix": "Show the author beside each date, allowing a wrap for long names."
+    },
+    {
+      "version": "A",
+      "criterion": "distinction",
+      "severity": "low",
+      "where": "desktop-3.jpg to desktop-4.jpg and mobile-5.jpg, features",
+      "defect": "The six icon, title and paragraph units fall back to a generic benefits grid. The F–01 through F–06 codes add little because nothing refers to them.",
+      "fix": "Replace the codes with examples from the demo, such as two run dates for the archive and a pair of measured times for analytics."
+    },
+    {
+      "version": "B",
+      "criterion": "clarte",
+      "severity": "medium",
+      "where": "mobile-fold.jpg, header",
+      "defect": "Only Sign in appears beside the brand. There is no visible shortcut to Live demo, How it works, Features, Blog or Docs.",
+      "fix": "Keep the links in a compact second row or expose them through a labelled menu."
+    },
+    {
+      "version": "B",
+      "criterion": "clarte",
+      "severity": "medium",
+      "where": "mobile-4.jpg, demo prompt",
+      "defect": "The excerpt ends at “what counts as…” before the request to create a presentation. The slides appear without the instruction that explains them.",
+      "fix": "Include the task sentence in the excerpt and link to the complete capsule beside the title."
+    },
+    {
+      "version": "B",
+      "criterion": "hierarchie",
+      "severity": "low",
+      "where": "desktop-fold.jpg, OpenRouter line and model marks",
+      "defect": "The key requirement looks like a faint footnote above equally pale marks, far from the action it qualifies.",
+      "fix": "Move the key requirement near Get started in readable sentence case and keep the marks secondary."
+    },
+    {
+      "version": "B",
+      "criterion": "mise_en_page",
+      "severity": "medium",
+      "where": "looks/2-B-w360-4.jpg, first demo card",
+      "defect": "The date takes enough of the title row to cut the model name off at “DeepSeek V4.1 Flash 1…”. The suffix identifies the version being compared.",
+      "fix": "Let the name wrap or move the date below it on narrow screens."
+    },
+    {
+      "version": "B",
+      "criterion": "confiance",
+      "severity": "medium",
+      "where": "desktop-2.jpg and mobile-4.jpg, GPT-6.3 Astra metrics",
+      "defect": "A lone dash in a green chip occupies the price position. A reader cannot tell whether the run was free or the cost is missing.",
+      "fix": "Use a neutral chip labelled “Cost not recorded”."
+    },
+    {
+      "version": "B",
+      "criterion": "distinction",
+      "severity": "medium",
+      "where": "desktop-1.jpg, hero and desktop-2.jpg, three steps",
+      "defect": "The blurred pastel wash behind a floating white panel followed by three mint icon tiles looks like a stock software landing page. The single May date gives little sense of replay.",
+      "fix": "Carry one frozen prompt from a dated first run to a later comparison through the hero and steps, using the dates and output changes as the illustration."
+    },
+    {
+      "version": "B",
+      "criterion": "distinction",
+      "severity": "medium",
+      "where": "desktop-3.jpg, OpenRouter example",
+      "defect": "The three coloured window dots frame a generic terminal panel and do nothing to explain who handles the key.",
+      "fix": "Draw the browser and server routes side by side and attach the sample request to the chat route."
+    }
+  ],
+  "regressions": [
+    {
+      "worse_in": "A",
+      "where": "mobile-fold.jpg, sample capsule",
+      "what": "B fits both completed runs and the running model on the first screen. A shows only one result before the fold."
+    },
+    {
+      "worse_in": "A",
+      "where": "mobile-2.jpg, public capsules",
+      "what": "B keeps the author alongside the date on every phone card. A loses that attribution."
+    },
+    {
+      "worse_in": "B",
+      "where": "mobile-fold.jpg, navigation",
+      "what": "A keeps the five section and resource links accessible at the top. B shows only Sign in."
+    },
+    {
+      "worse_in": "B",
+      "where": "A desktop-3.jpg and B desktop-2.jpg, demo prompt",
+      "what": "A gives the displayed example an Open this capsule link. B offers only the general archive link below the results."
+    }
+  ],
+  "strengths": [
+    "Both versions pair a prominent teal Get started button with a clear way to see a real capsule.",
+    "A carries the timeline from the three steps into a dated record of actual runs.",
+    "A labels each demo metric and explicitly marks the missing price, even on narrow phones."
+  ]
+}
