@@ -25,7 +25,7 @@ button {font:inherit;background:none;color:inherit;border:0;padding:0;cursor:poi
 h1,h2,h3,strong {font-weight:600}
 a {color:inherit;text-decoration:none}
 a,button {transition:color .18s,background-color .18s,box-shadow .18s,transform .18s}
-a:focus-visible,button:focus-visible {outline:3px solid #1775dd;outline-offset:5px;border-radius:5px}
+:where(a,button):focus-visible {outline:2.5px solid var(--accent);outline-offset:4px;border-radius:5px}
 img,svg {display:block;max-width:100%}
 table {border-collapse:collapse}
 ul,ol {list-style:none;padding:0}
@@ -101,7 +101,7 @@ h1 em {font-size:1.16em;margin-left:.025em}
 .providers {display:flex;align-items:center;justify-content:space-between;gap:8%;border-block:1px solid var(--line);padding:28px 0}
 .providers p {color:var(--sub);font-size:16px;line-height:1.43;letter-spacing:-.018em}
 .providers strong {display:block;color:var(--ink);font-weight:585}
-.marks {display:flex;flex:1;align-items:center;justify-content:space-between;max-width:73%;opacity:.79}
+.marks {display:flex;flex:1;align-items:center;justify-content:space-between;max-width:73%}
 .marks img {width:clamp(24px,2.55vw,36px)}
 @media(max-width:1050px){
  .sheet {--pad:16px}
@@ -129,8 +129,8 @@ h1 em {font-size:1.16em;margin-left:.025em}
  .model {font-size:12.5px}
  .prompt {margin-block:16px}
  .prompt blockquote {font-size:16px}
- .sample th {font-size:10.5px}
- .sample th:nth-child(4) {width:17%}
+ .sample th {font-size:10.5px;letter-spacing:.02em}
+ .sample th:nth-child(4) {width:20%}
  .sample td {padding-block:10px}
  .sheet-head,.sheet-foot {padding-block:12px}
  .sheet-foot {font-size:11px}
@@ -146,7 +146,7 @@ h1 em {font-size:1.16em;margin-left:.025em}
  h1 {font-size:min(11.22vw,64px);line-height:1.01;letter-spacing:-.055em}
  .lead {max-width:100%;margin-block:18px 21px;font-size:clamp(15px,4.1vw,18px);line-height:1.42}
  .actions {gap:23px;flex-wrap:nowrap}
- .stack {margin:68px 2% 0 0;--radius:15px}
+ .stack {margin:68px 3.6% 0 0;--radius:15px}
  .plane {transform:translate(calc(var(--i) * .64%),calc(var(--i) * -1.56%)) rotate(calc(var(--i) * -.93deg)) scale(calc(1 - var(--i) * .014))}
  .sheet {--pad:clamp(14px,4.4vw,24px)}
  .sheet-head {font-size:14px;padding-block:11px}
@@ -157,7 +157,10 @@ h1 em {font-size:1.16em;margin-left:.025em}
  .model {font-size:clamp(12.5px,3.36vw,15px)}
  .sample {font-size:clamp(11.5px,3.08vw,14px);margin-bottom:4px}
  .sample td {padding-block:9px}
- .sample th {padding-bottom:6px}
+ .sample th {padding-bottom:6px;letter-spacing:.02em}
+ .sample th:nth-child(2) {width:20%}
+ .sample th:nth-child(3) {width:16.5%}
+ .sample th:nth-child(4) {width:20%}
  .providers {display:block;text-align:center;padding-block:24px}
  .providers strong {display:inline}
  .providers p {font-size:15px;text-wrap:balance}
@@ -171,9 +174,10 @@ h1 em {font-size:1.16em;margin-left:.025em}
  .primary {padding-inline:16px}
  .sheet {--pad:11px}
  .sample {font-size:11px}
- .sample th:nth-child(2) {width:21%}
+ .sample th {font-size:9.5px;letter-spacing:0}
+ .sample th:nth-child(2) {width:20%}
  .sample th:nth-child(3) {width:15%}
- .sample th:nth-child(4) {width:17%}
+ .sample th:nth-child(4) {width:20%}
  .model {gap:4px;font-size:12px}
  .model img {width:15px}
  .sheet-foot {gap:7px;font-size:10.5px}
@@ -193,7 +197,7 @@ h3 {font-size:clamp(21px,1.85vw,27px);letter-spacing:-.035em;line-height:1.21;fo
 .steps li {counter-increment:step}
 .steps h3 {display:flex;gap:13px;align-items:center;margin-bottom:13px}
 .steps h3::before {content:counter(step,decimal-leading-zero);color:var(--accent);font:540 15px/1 var(--mono);letter-spacing:-.035em;border-right:1px solid #c1d9d3;padding-right:13px}
-.steps p,.entry p,.routing p,.route p {font-size:clamp(15.5px,1.3vw,18px);line-height:1.55;color:var(--body);letter-spacing:-.012em;text-wrap:pretty}
+.steps p,.route p {font-size:clamp(15.5px,1.3vw,18px);line-height:1.55;color:var(--body);letter-spacing:-.012em;text-wrap:pretty}
 .diagram {position:relative;isolation:isolate}
 .diagram::after {content:"";position:absolute;z-index:-1;inset:0 -4%;background:radial-gradient(#93bcb6 .85px,transparent 1px) center / 12px 12px;mask-image:radial-gradient(ellipse,#000 7%,#0006 50%,transparent 74%)}
 .diagram svg {width:100%;height:clamp(154px,14vw,200px);margin:0 auto 29px}
@@ -226,27 +230,35 @@ h3 {font-size:clamp(21px,1.85vw,27px);letter-spacing:-.035em;line-height:1.21;fo
 .origin {display:grid;grid-template-columns:32% 1fr;align-items:center;gap:4%;padding:29px 32px;background:linear-gradient(105deg,#163639,#102b30);border:1px solid #385857;border-radius:17px;box-shadow:0 6px #143b3d,0 7px #386761,0 12px #0e3033,0 13px #28544f;margin-top:45px}
 .origin .label {display:flex;align-items:center;gap:7px;color:var(--accent)}
 .origin h3 {margin-top:11px;font-size:clamp(19px,1.7vw,23px);text-wrap:balance}
+.tally {display:flex;gap:18px;margin-top:13px;font-size:15px;color:var(--body)}
+.tally b {font-weight:560;color:var(--ink);font-variant-numeric:tabular-nums}
 .origin blockquote {border-left:1px solid #416062;padding-left:6%;font-size:16px;letter-spacing:-.008em;color:#d3e4e4;line-height:1.65;text-wrap:pretty}
 code {font:450 .87em/1.5 var(--mono);color:var(--accent);background:#14bc9a18;border-radius:4px;padding:0 2px}
-.fork {display:block;width:100%;height:58px;margin-top:13px}
+.fork {display:block;width:100%;height:44px;margin-top:13px}
 .runs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3.125%}
 .run {display:flex;flex-direction:column;position:relative;border-radius:10px}
-.run time,.run h3,.outlet {display:flex;align-items:center;justify-content:space-between}
-.run time {font:475 13px/1.4 var(--mono);color:var(--body);margin-bottom:14px}
-.run time .icon {width:18px;height:18px;color:var(--accent);transition:transform .2s}
+.when,.outlet {display:flex;align-items:center;justify-content:space-between}
+.elapsed {align-self:center;padding:5px 13px;border:1px solid #467d79;border-radius:99px;background:#123336;color:var(--accent);font:500 12px/1.35 var(--mono);margin-bottom:20px;white-space:nowrap}
+.when {gap:10px;font:475 13px/1.4 var(--mono);color:var(--body);margin-bottom:13px}
+.go {display:flex;align-items:center;gap:5px;color:var(--accent);font:570 14.5px/1.35 Geist,sans-serif;letter-spacing:-.012em;white-space:nowrap}
+.go .icon {width:15px;height:15px;stroke-width:2;transition:transform .2s}
 .run img {border-radius:10px;width:100%;box-shadow:0 0 0 1px #abcac645,0 10px 20px #00121330;transition:box-shadow .2s}
-.run:hover time .icon {transform:translate(2px,-2px)}
+.run:hover .go .icon {transform:translate(2px,-2px)}
 .run:hover img {box-shadow:0 0 0 1.5px var(--accent)}
 .run:hover h3 {color:var(--accent)}
 .run h3 {font-size:clamp(17px,1.47vw,22px);margin:20px 0 16px;line-height:1.3;font-weight:560;letter-spacing:-.022em}
 .metrics {border-top:1px solid var(--line);padding-top:12px;display:grid;grid-template-columns:1.1fr 1fr auto;gap:4px;margin-top:auto;font:475 clamp(13px,1.18vw,16px)/1.5 var(--mono)}
 .metrics dt {font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--body);margin-bottom:4px}
-.metrics dd.missing {font-size:12px;padding-top:2px;color:var(--body)}
+.metrics dd.missing {color:var(--body);letter-spacing:-.045em}
 .outlet {margin-top:46px;padding-top:25px;border-top:1px solid var(--line);gap:20px}
-.outlet p {font-size:15px;color:var(--body)}
-@media (max-width:1040px) {
+.outlet p {font-size:15px;color:var(--body);margin-right:auto}
+.outlet p button {color:var(--ink);font-weight:570;text-decoration:underline;text-decoration-color:#69ead3;text-decoration-thickness:1.5px;text-underline-offset:4px}
+.outlet p button:hover {color:var(--accent)}
+.mint {background:#6eecd6;color:#062a2b;min-height:50px;gap:14px;box-shadow:inset 0 1px #d3fff6}
+.mint:hover {background:#9df6e6;box-shadow:0 5px 22px -4px #69ead35c}
+@media (max-width:980px) {
  .outlet {flex-wrap:wrap}
- .outlet p {width:100%;order:3}
+ .outlet p {order:3;width:100%}
 }
 @media (max-width:980px) {
  .demo .heading {display:flex}
@@ -258,63 +270,62 @@ code {font:450 .87em/1.5 var(--mono);color:var(--accent);background:#14bc9a18;bo
  .demo .heading {display:block}
  .demo .heading .description {width:auto}
  .origin {display:block;margin:28px 0 48px;padding:22px}
- .origin h3 {margin:10px 0 16px}
+ .origin h3 {margin:10px 0 0}
+ .tally {margin:10px 0 17px}
  .origin blockquote {border:0;border-top:1px solid #416062;padding:14px 0 0}
  .fork {display:none}
  .runs {display:flex;flex-direction:column;gap:0}
- .run {display:grid;grid-template-columns:46% 1fr;gap:0 5%;padding-block:24px;align-items:center}
+ .run {display:grid;grid-template-columns:46% 1fr;gap:0 5%;padding-block:24px;align-items:center;border-radius:0}
  .run+.run {border-top:1px solid var(--line)}
- .run img {grid-area:1/1/4/2}
- .run h3,.run time {margin:0}
- .run h3 {font-size:19px}
+ .run img {grid-area:1/1/5/2}
+ .run h3,.when,.elapsed {margin:0}
+ .elapsed {justify-self:start}
+ .when {margin-top:12px}
+ .run h3 {font-size:19px;margin-top:8px}
  .metrics {margin-top:12px;align-self:start}
- .outlet {flex-direction:column;align-items:start;margin-top:18px;gap:10px}
+ .outlet {margin-top:18px}
 }
 @media(max-width:640px) {
- .origin {padding:19px;margin-bottom:52px}
+ .origin {padding:19px;margin-bottom:13px}
  .origin .label {font-size:11px}
  .origin h3 {text-wrap:pretty}
  .origin blockquote {line-height:1.58}
- .runs {gap:42px}
+ .runs {gap:0}
  .run {display:flex;align-items:stretch;padding:0}
- .run+.run {border-top:0}
- .run time {margin-bottom:12px}
+ .run+.run {border-top:0;margin-top:14px}
+ .elapsed {align-self:start;position:relative;margin:34px 0 17px 16px}
+ .elapsed::before {content:"";position:absolute;left:21px;bottom:calc(100% + 1px);height:33px;border-left:1.5px dotted #67c9b9}
+ .when {margin:0 0 11px}
  .run h3 {margin-top:17px}
  .metrics {font-size:14px;align-self:stretch}
- .outlet {margin-top:33px}
+ .outlet {margin-top:34px;flex-direction:column;align-items:start;gap:16px}
+ .outlet p {order:0;margin-bottom:4px}
 }
 
 /* Each capsule gets its own printed cover and retains its author at every size. */
 .community {border-bottom:1px solid var(--line)}
 .collection {margin-top:46px;border-top:1px solid var(--line)}
-.volume {display:grid;grid-template-columns:112px minmax(0,1fr) 8% 7% 26px;gap:3.4%;align-items:center;padding:26px 0;border-bottom:1px solid var(--line)}
+.volume {display:grid;grid-template-columns:88px minmax(0,1fr) 7% 7% 26px;gap:3.4%;align-items:center;padding:20px 0 19px;border-bottom:1px solid var(--line)}
 .volume:hover h3,.volume:hover .icon {color:var(--accent)}
 .volume>.icon {justify-self:end;color:var(--sub);font-size:21px;transition:transform .22s}
 .volume:hover>.icon {transform:translate(2px,-3px)}
-.cover {position:relative;isolation:isolate;width:85%;margin-left:2%;aspect-ratio:1;color:#006f62;transition:transform .25s}
-.cover::before,.cover::after,.cover svg {border:1px solid #1138372e;border-radius:10%;position:absolute;inset:0;background:#b9e5db;box-shadow:0 3px 6px -3px #0b473832}
-.cover svg {width:100%;height:100%;background:linear-gradient(145deg,var(--tint),#fff9),var(--tint);color:var(--dye)}
-.cover::before,.cover::after {content:"";z-index:-1;transition:transform .25s;background:var(--tint);transform:translate(5%,-3%) rotate(-5deg)}
-.cover::before {transform:translate(10%,-6%) rotate(-11deg)}
-.volume:hover .cover::before {transform:translate(13%,-8%) rotate(-17deg)}
+.cover {position:relative;isolation:isolate;width:80%;margin:7px 0 0 2%;aspect-ratio:1;transition:transform .25s}
+.cover i,.cover svg {border:1px solid #1138372e;border-radius:11%;position:absolute;inset:0}
+.cover svg {width:100%;height:100%;background:linear-gradient(145deg,var(--tint),#fff9),var(--tint);color:var(--dye);box-shadow:0 3px 7px -3px #0b473840}
+.cover i {z-index:-1;background:var(--tint);transition:transform .25s;transform:translate(calc(var(--i) * 1.9%),calc(var(--i) * -1.5%)) rotate(calc(var(--i) * -2.9deg))}
+.volume:hover .cover i {transform:translate(calc(var(--i) * 2.3%),calc(var(--i) * -1.7%)) rotate(calc(var(--i) * -3.7deg))}
 .volume:hover .cover {transform:translateY(-2px)}
 .credit {display:flex;align-items:center;flex-wrap:wrap;gap:5px 13px;color:var(--sub);font-size:14px;letter-spacing:-.01em}
 .credit .label {color:var(--accent);font-weight:550;letter-spacing:.04em}
 .credit .label::after {content:"";display:inline-block;vertical-align:-1px;height:11px;width:1px;background:#c4d9d4;margin-left:13px}
-.volume h3 {margin-block:6px 9px;font-size:clamp(20px,1.8vw,26px)}
+.volume h3 {margin-block:4px 5px;font-size:clamp(20px,1.65vw,24px)}
 .snippet {overflow-wrap:anywhere;font-size:15.5px;letter-spacing:-.005em;color:var(--body);line-height:1.5;text-wrap:pretty}
 .snippet code {font-size:.88em}
 .kpi {font-size:14px;color:var(--sub);line-height:1.35}
 .kpi strong {display:block;font-size:24px;font-weight:545;font-variant-numeric:tabular-nums;letter-spacing:-.04em;color:var(--ink);margin-bottom:2px}
-details summary {list-style:none;cursor:pointer;margin:32px auto 0;display:flex;align-items:center;gap:9px;width:max-content;font-weight:575;color:var(--accent);padding:8px 16px}
-details summary::-webkit-details-marker {display:none}
-details summary:hover {color:var(--ink)}
-details[open] summary .icon {transform:rotate(180deg)}
-details[open] summary {margin-bottom:20px}
-details[open] .more,details:not([open]) .less {display:none}
-summary:focus-visible {outline:3px solid #1775dd;border-radius:10px}
+.all {margin:32px auto 0;padding:8px 16px;font-weight:580}
 @media(max-width:1000px) {
- .volume {grid-template-columns:90px 1fr 74px 57px 24px;gap:2.4%}
+ .volume {grid-template-columns:80px 1fr 74px 57px 24px;gap:2.4%}
  .credit {font-size:13px}
  .credit .label {font-size:10.5px}
  .kpi strong {font-size:22px}
@@ -331,66 +342,111 @@ summary:focus-visible {outline:3px solid #1775dd;border-radius:10px}
 }
 @media(max-width:600px) {
  .collection {margin-top:25px}
- .volume {grid-template-columns:65px 1fr 27px;gap:12px 14px;padding:26px 0 20px}
- .volume .summary {display:contents}
- .credit {grid-column:2/-1;align-self:center;gap:4px}
- .credit .label {width:100%;font-size:11px}
+ .volume {grid-template-columns:52px auto 1fr 22px;gap:0 14px;padding:20px 0 18px}
+ .volume .summary {grid-column:2/-1}
+ .cover {grid-area:1/1/3/2;align-self:start;width:46px;margin:10px 0 0}
+ .cover svg {stroke-width:2}
+ .credit {gap:2px 8px;font-size:12.5px}
+ .credit .label {font-size:10.5px;letter-spacing:0}
+ .credit .label::after {margin-left:8px}
+ .volume h3 {margin:4px 0 5px;font-size:19.5px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+ .snippet {font-size:14.5px;line-height:1.46}
+ .kpi,.kpi+.kpi {margin:8px 0 0;font-size:13.5px}
+ .kpi {grid-area:2/2}
+ .kpi+.kpi {grid-area:2/3;margin-left:8px}
+ .kpi strong {font-size:16px;margin:0}
+ .volume>.icon {grid-area:2/4;margin-top:8px}
+ .all {margin-top:20px}
+}
+@media(max-width:379px) {
+ .credit .label {width:100%}
  .credit .label::after {display:none}
- .cover {grid-area:1/1}
- .volume h3 {grid-column:1/-1;margin:0}
- .volume .snippet {grid-column:1/-1;margin-top:-5px}
- .kpi {grid-area:4/1/5/3}
- .volume>.icon {grid-area:4/3}
- details summary {margin-top:22px}
 }
 
-/* A second reading of the same capsule */
-.features {display:grid;grid-template-columns:42% 46%;justify-content:space-between;align-items:center}
-.features .description {max-width:27em;margin-top:22px}
-.features h2 {max-width:9em}
-.chart {margin:55px 14px 0 0;position:relative;isolation:isolate}
-.chart::before,.chart::after {content:"";z-index:-1;position:absolute;inset:0;transform:rotate(-4deg) translate(3%,-3%);border-radius:18px;background:linear-gradient(75deg,#9feedd,#74dccc,#39baab);border:1px solid #5bc1ad;box-shadow:inset 0 1px 2px white}
-.chart::after {transform:rotate(-2deg) translate(1.5%,-1.5%);background:linear-gradient(75deg,#e8fff8,#aaf3e7)}
-.chart .sheet {border-radius:18px;padding:clamp(18px,2vw,30px)}
-.chart .chart-title {display:flex;align-items:center;gap:9px;font-size:17px;letter-spacing:-.024em;font-weight:610}
-.chart .chart-title .icon,.entry .icon {color:var(--accent);stroke-width:1.6}
-.chart .source {margin:5px 0 26px;font-size:14px;color:var(--sub)}
-.measure+.measure {margin-top:19px}
-.measure div {display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:15px;letter-spacing:-.012em;font-weight:515}
-.measure b {font:510 14px/1.4 var(--mono)}
-.track {display:block;margin-top:7px;height:9px;border-radius:3px;background:#e9f2f1}
-.track::before {content:"";display:block;width:var(--rate);height:100%;border-radius:inherit;background:linear-gradient(90deg,#008579,#1abcd7 150%)}
-.entry {display:grid;grid-template-columns:26px 1fr;gap:5px 18px;padding:20px 0}
-.entry+.entry {border-top:1px solid var(--line)}
-.entry .icon {grid-row:1/3;width:23px;height:23px;margin-top:1px}
-.entry h3 {font-size:clamp(19px,1.54vw,23px)}
-.entry p {font-size:16px;line-height:1.5}
-@media(max-width:960px) {
- .features {grid-template-columns:43% 50%}
- .entry {padding:17px 0;column-gap:12px}
- .entry p {font-size:15px}
- .measure div {font-size:14px}
- .measure b {font-size:13px}
+/* Each feature is shown by the record it produces. */
+.exhibits {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5.2%;margin-top:62px}
+.exhibits>li {display:flex;flex-direction:column}
+.features h3 {margin:30px 0 8px}
+.features li>p {font-size:clamp(15.5px,1.3vw,17px);line-height:1.52;color:var(--body);letter-spacing:-.012em;text-wrap:pretty}
+.chart {flex:1;margin:0 21px 0 0;position:relative;isolation:isolate}
+.chart::before,.chart::after,.slip::before,.slip::after {content:"";z-index:-1;position:absolute;inset:0;border-radius:18px;background:linear-gradient(75deg,#9feedd,#74dccc,#39baab);border:1px solid #5bc1ad;box-shadow:inset 0 1px 2px white}
+.chart::before {transform:rotate(-3.2deg) translate(2.4%,-2.4%)}
+.chart::after {transform:rotate(-1.6deg) translate(1.2%,-1.2%);background:linear-gradient(75deg,#e8fff8,#aaf3e7)}
+.chart .sheet {height:100%;display:flex;flex-direction:column;border-radius:18px;padding:clamp(18px,2vw,28px)}
+.chart-title {display:flex;align-items:center;gap:9px;font-size:17px;letter-spacing:-.024em;font-weight:610;white-space:nowrap}
+.chart-title .icon {color:var(--accent);stroke-width:1.6}
+.chart-title span {margin-left:auto;font:450 12px/1.4 var(--mono);letter-spacing:0;color:var(--sub)}
+.source {margin:5px 0 24px;font-size:14px;color:var(--sub)}
+.measures {flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.measure div {display:flex;align-items:center;gap:9px;font-size:15px;letter-spacing:-.012em;font-weight:515}
+.measure img {width:20px}
+.measure b {margin-left:auto;font:510 14px/1.4 var(--mono)}
+.track {display:block;margin-top:9px;height:9px;border-radius:3px;background:#e9f2f1}
+.track::before {content:"";display:block;width:var(--rate);height:100%;border-radius:inherit;background:linear-gradient(90deg,#008579,#17aa9b)}
+.pair {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.reply {border:1px solid #d5e4e1;border-radius:11px;padding:13px 15px 15px;font-size:14.5px;line-height:1.56;letter-spacing:-.008em;background:#f8fbfa}
+.reply+.reply {background:#fff;border-color:#8fd3c7;box-shadow:0 8px 18px -10px #09352e40}
+.reply time {display:flex;align-items:center;gap:8px;margin-bottom:8px;font:500 12px/1.4 var(--mono);color:var(--sub)}
+.reply time::before {content:"";width:8px;height:8px;border-radius:50%;border:1.5px solid #078a7e;background:#078a7e}
+.reply+.reply time::before {background:white}
+del,ins {text-decoration:none;border-radius:3px;padding:1px 2px;margin-inline:-1px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+del {background:#ffe4d8;color:#8b3a1a;text-decoration:line-through;text-decoration-thickness:1px}
+ins {background:#c9f5ea;color:#005b51}
+.slips {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px;margin-top:66px}
+.slips h3 {margin:24px 0 7px;font-size:19px}
+.slip {position:relative;isolation:isolate;margin-right:11px}
+.slip::before,.slip::after {border-radius:12px}
+.slip::before {transform:rotate(-3.2deg) translate(2.4%,-3.4%)}
+.slip::after {transform:rotate(-1.6deg) translate(1.2%,-1.7%);background:linear-gradient(75deg,#e8fff8,#aaf3e7)}
+.slip>div {height:88px;display:flex;flex-direction:column;justify-content:space-between;padding:13px 15px 14px;border:1px solid #c4d9d4;border-radius:12px;background:#fff;box-shadow:0 10px 22px -14px #09352e4d}
+.slip .label {display:flex;align-items:center;justify-content:space-between;font-size:11px;letter-spacing:.04em}
+.slip .label .icon {width:15px;height:15px;color:var(--accent);stroke-width:1.9}
+.slip b {font-weight:520;font-size:15px;line-height:26px;letter-spacing:-.018em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slip .row {display:flex;align-items:center;justify-content:space-between;height:26px}
+.slip .row img {width:25px;height:25px}
+.slip .row.dates {gap:9px;font:510 13px/1 var(--mono);color:#06695e}
+.dates i {flex:1;height:1px;position:relative;background:linear-gradient(to right,#11a192 48%,transparent 48%) left / 6px 100%}
+.dates i::before,.dates i::after {content:"";position:absolute;top:50%;width:8px;height:8px;border-radius:50%;border:1.5px solid #078a7e;background:#078a7e;transform:translateY(-50%)}
+.dates i::before {left:0}
+.dates i::after {right:0;background:white}
+.slip .row.secret {font:500 14px/1 var(--mono);letter-spacing:-.02em}
+.secret small {font-size:12px;letter-spacing:0;color:var(--accent)}
+@media(max-width:1040px) {
+ .slips {grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 5.2%}
+ .exhibits {grid-template-columns:minmax(0,1fr);gap:52px;margin-top:50px}
 }
-@media(max-width:800px) {
- .features {display:block}
- .features .description {margin-top:14px}
- .features h2 {max-width:100%}
- .chart {max-width:480px;margin:44px 14px 32px 0}
- .entry p {font-size:15.5px}
- .entry:last-child {padding-bottom:0}
+@media(max-width:740px) {
+ .exhibits {gap:46px;margin-top:46px}
+ .chart {margin-right:12px}
+ .chart::before {transform:rotate(-1.9deg) translate(2%,-2.6%)}
+ .chart::after {transform:rotate(-.95deg) translate(1%,-1.3%)}
+ .features h3 {margin:24px 0 6px}
+ .source {margin-bottom:20px}
+ .measures {gap:17px}
+ .slips {margin-top:50px}
+}
+@media(max-width:600px) {
+ .pair {grid-template-columns:1fr}
+ .slips {grid-template-columns:minmax(0,1fr);gap:38px}
+ .slip {margin-right:12px}
+ .slip::before {transform:rotate(-2deg) translate(1.9%,-4%)}
+ .slip::after {transform:rotate(-1deg) translate(.95%,-2%)}
+ .slip>div {height:78px;padding:11px 15px 12px}
+ .slips h3 {margin:18px 0 5px}
+ .slip .row {justify-content:start;gap:22px}
+ .slip .row.secret {justify-content:space-between}
 }
 @media(max-width:360px) {
- .measure div {font-size:13px;gap:5px}
+ .measure div {font-size:13px;gap:6px}
  .measure b {font-size:12px}
- .snippet {overflow-wrap:anywhere}
+ .hint {display:none}
 }
 
 /* Request paths */
 .trust {display:grid;grid-template-columns:42% 48%;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-bottom:calc(var(--space) * 1.15)}
 .trust .description {margin:23px 0}
 .trust .link {justify-content:start}
-.routes {border-radius:20px;border:1px solid #c7e6df;padding:clamp(23px,2.55vw,38px);background:linear-gradient(155deg,#f3fcf9,#e7f7f4)}
+.routes {margin-bottom:13px;box-shadow:0 6px #e3f4f0,0 7px #b5dbd3,0 12px #d8efe9,0 13px #a9d3ca;border-radius:20px;border:1px solid #c2e2db;padding:clamp(23px,2.55vw,38px);background:linear-gradient(155deg,#f3fcf9,#e7f7f4)}
 .route+.route {border-top:1px solid #c6deda;margin-top:25px;padding-top:24px}
 .route h3 {font-size:20px}
 .route p {font-size:16px;line-height:1.45;margin-top:7px}
@@ -416,41 +472,41 @@ summary:focus-visible {outline:3px solid #1775dd;border-radius:10px}
  .path {font-size:10.5px;gap:7px}
  .routes {padding:18px}
 }
-/* Fan back out into the archive. */
-.cta {position:relative;isolation:isolate;overflow:hidden;text-align:center;border-block:1px solid #cde6e0;background:linear-gradient(178deg,#f2fcf9,#dff8f1)}
-.cta .wrap {padding-block:clamp(90px,10vw,155px)}
-.cta h2 {font-size:clamp(49px,5.7vw,84px);line-height:1.06}
-.cta .description {margin:22px auto 30px;text-wrap:balance}
+/* The last capsule on the page is the visitor's own. */
+.cta {overflow:hidden;border-block:1px solid #cde6e0;background:linear-gradient(178deg,#f0fbf8,#d9f5ee)}
+.cta .wrap {padding-block:clamp(104px,10.4vw,150px) clamp(76px,7.6vw,112px)}
+.finale {margin:0 2.4% 0 0;--radius:24px}
+.finale .plane {transform:translate(calc(var(--i) * .42%),calc(var(--i) * -1.5%)) rotate(calc(var(--i) * -.5deg)) scale(calc(1 - var(--i) * .003))}
+.finale .sheet {--pad:clamp(18px,2.5vw,34px)}
+.offer {padding:clamp(48px,5vw,72px) var(--pad) clamp(50px,5.2vw,76px);text-align:center}
+.cta h2 {font-size:clamp(44px,5.5vw,80px);line-height:1.06;margin:0}
+.cta .description {max-width:35em;margin:20px auto 30px;text-wrap:balance}
 .cta .actions {justify-content:center}
-.wing {position:absolute;top:0;bottom:0;left:-21%;width:50%;z-index:-1}
-.wing:last-child {left:auto;right:-21%;transform:scaleX(-1)}
-.wing i {position:absolute;height:130%;width:98%;right:77%;top:0;transform-origin:100% 100%;border-radius:40px;
- transform:translate(calc(var(--i) * 3.3%),calc(var(--i) * -1%)) rotate(calc(var(--i) * 4deg - 17deg));
- background:linear-gradient(130deg,#93ead5 50%,#70dbc870 70%,#b4fbee42 85%,#00a9996e);
- border:1px solid #0a918485;box-shadow:inset -2px 0 3px #ffffffbe,3px 4px 20px #00816d25}
+.cta .up {transform:rotate(-90deg)}
+.cta .secondary:hover .up {transform:translateY(-3px) rotate(-90deg)}
+.sheet-foot .next::before {display:none}
+.finale .sheet-foot {gap:14px;padding-block:18px;font-size:13px}
+@media(max-width:739px) {
+ .cta .wrap {padding-block:92px 60px}
+ .finale {margin:0 4.2% 0 0;--radius:18px}
+ .finale .plane {transform:translate(calc(var(--i) * .6%),calc(var(--i) * -1.3%)) rotate(calc(var(--i) * -.72deg)) scale(calc(1 - var(--i) * .007))}
+ .offer {padding-block:36px 30px}
+ .cta h2 {font-size:clamp(40px,12vw,60px)}
+ .cta .description {margin:15px auto 23px}
+ .cta .actions {flex-direction:column;gap:6px}
+ .finale .sheet-foot {padding-block:14px;gap:10px;font-size:11.5px}
+ .sheet-foot .next {display:none}
+}
 .foot {display:flex;gap:4%;align-items:center;padding-block:45px;color:var(--sub);font-size:14px;letter-spacing:-.01em}
 .foot .brand {font-size:18px;color:var(--ink);margin-bottom:7px}
 .foot .brand img {width:32px}
 .foot small {font-size:13px}
 .foot nav {display:flex;gap:25px;margin-left:auto;color:var(--ink);font-size:15px;font-weight:510}
-@media (max-width:1150px){
- .wing {left:-24%}
- .wing:last-child {right:-24%}
-}
 @media(max-width:930px) {
  .foot {flex-wrap:wrap;gap:28px}
  .foot small {width:100%}
- .cta .wrap {padding:90px 0 160px}
- .wing {top:auto;height:116px;width:55%;left:0}
- .wing:last-child {right:0}
- .wing i {transform-origin:0 0;left:-10%;width:100%;height:300px;top:calc(103px - var(--i) * 11px);border-radius:18px;transform:rotate(calc(atan2(108px,55vw) + (var(--i) - 9) * .8deg))}
 }
 @media(max-width:600px) {
- .cta h2 {max-width:7em;margin:auto}
- .cta .actions {flex-direction:column;gap:8px}
- .cta .wrap {padding:65px 0 126px}
- .cta .description {margin:19px auto 24px}
- .wing {height:107px}
  .foot {align-items:start;gap:17px;flex-direction:column;padding-block:35px}
  .foot nav {margin:0}
 }
@@ -464,6 +520,7 @@ summary:focus-visible {outline:3px solid #1775dd;border-radius:10px}
   <symbol id="open" viewBox="0 0 24 24"><path d="M5 19 19 5H6m13 0v13"/></symbol>
   <symbol id="layers" viewBox="0 0 24 24"><path d="M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
   <symbol id="lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11.5" rx="2.5"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 15v2"/></symbol>
+  <symbol id="unlock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11.5" rx="2.5"/><path d="M7.5 10V7a4.5 4.5 0 0 1 8.6-1.8M12 15v2"/></symbol>
   <symbol id="fan" viewBox="0 0 28 22">
    <g stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round">
     <rect x="1" y="6" width="16" height="14" rx="2"/>
@@ -491,9 +548,10 @@ summary:focus-visible {outline:3px solid #1775dd;border-radius:10px}
     <rect width="132" height="101" rx="10" fill="url(#glass)" stroke="#159e8b"/>
     <rect x="2" y="2" width="128" height="97" rx="8" stroke="#ffffff" stroke-opacity=".84" fill="none"/>
    </g>
-   <g id="tile" stroke-width="1.2">
-    <rect x="6" y="7" width="56" height="56" rx="12" fill="url(#edge)" stroke="#0c9788"/>
-    <rect width="56" height="56" rx="12" fill="url(#milk)" stroke="#3da997"/>
+   <g id="plate" stroke-width="1.2">
+    <rect x="6" y="5" width="56" height="56" rx="13" fill="url(#edge)" stroke="#0c9788"/>
+    <rect x="3" y="2.5" width="56" height="56" rx="13" fill="url(#edge)" stroke="#0c9788"/>
+    <rect width="56" height="56" rx="13" fill="white" stroke="#3da997"/>
    </g>
    <g id="dot"><circle r="5" stroke="#007d6f" fill="white" stroke-width="2"/></g>
    <g id="grid" stroke="#69afaa" fill="none" stroke-width="1" opacity=".55"><path d="M18 21h96M18 40h96M18 59h96M18 78h96M18 21v57m24-57v57m24-57v57m24-57v57m24-57v57"/></g>
@@ -509,7 +567,7 @@ summary:focus-visible {outline:3px solid #1775dd;border-radius:10px}
   <symbol id="time" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8.5"/><path d="M10 2h4m-2 0v3m5 2 2-2m-7 9 3-4"/></symbol>
   <symbol id="browser" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M6 6.5h.1M9 6.5h.1"/></symbol>
   <symbol id="server" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><path d="M6 6.5h2M6 17.5h2"/></symbol>
-  <symbol id="router" viewBox="0 0 24 24"><path d="M2 12h3C11 12 11 5 16 5h5m-4-4 4 4-4 4M4 12c7 0 7 7 12 7h5m-4-4 4 4-4 4" stroke-width="2.1"/></symbol>
+  <symbol id="cloud" viewBox="0 0 24 24"><path d="M7 19a5 5 0 0 1-.6-9.96 6.2 6.2 0 0 1 11.9 1.5A4.3 4.3 0 0 1 17.7 19Z"/></symbol>
 </svg>
 <header>
  <nav class="wrap nav" data-hc="nav" aria-label="Main">
@@ -610,18 +668,12 @@ summary:focus-visible {outline:3px solid #1775dd;border-radius:10px}
      <svg viewBox="0 0 320 190">
       <use href="#projection"/>
       <g stroke="#008e7f" stroke-width="1.7" fill="none" stroke-linecap="round">
-       <path d="M160 125 63 80V66m97 59V55m0 70 97-45V66"/>
-       <use href="#dot" x="63" y="80"/><use href="#dot" x="257" y="80"/><use href="#dot" x="160" y="80"/>
+       <path d="M160 128 57 102V84m103 44V60m0 68 103-26V84"/>
+       <use href="#dot" x="57" y="102"/><use href="#dot" x="263" y="102"/><use href="#dot" x="160" y="79"/>
       </g>
-      <g transform="matrix(.99 .49 -.85 .58 59 37)">
-       <use href="#tile"/><image href="../assets/img/openai.png" x="12" y="12" width="32" height="32"/>
-      </g>
-      <g transform="matrix(.99 .49 -.85 .58 156 10)">
-       <use href="#tile"/><image href="../assets/img/anthropic.png" x="12" y="12" width="32" height="32"/>
-      </g>
-      <g transform="matrix(.99 .49 -.85 .58 253 37)">
-       <use href="#tile"/><image href="../assets/img/google-deepmind.png" x="12" y="12" width="32" height="32"/>
-      </g>
+      <use href="#plate" x="29" y="26"/><image href="../assets/img/openai.png" x="41" y="38" width="32" height="32"/>
+      <use href="#plate" x="132" y="3"/><image href="../assets/img/anthropic.png" x="144" y="15" width="32" height="32"/>
+      <use href="#plate" x="235" y="26"/><image href="../assets/img/google-deepmind.png" x="247" y="38" width="32" height="32"/>
       <g transform="matrix(.72 .33 -.65 .4 145 89)">
        <use href="#slab"/>
        <rect width="132" height="101" rx="10" fill="url(#solid)" stroke="#006f66"/>
@@ -665,17 +717,18 @@ summary:focus-visible {outline:3px solid #1775dd;border-radius:10px}
     <div>
      <p class="label"><svg class="icon" aria-hidden="true"><use href="#lock"/></svg>Frozen Aug 23, 2026</p>
      <h3>AI Self-Profile — Full Model Introduction</h3>
+     <p class="tally"><span><b>101</b> models</span><span><b>105</b> archived runs</span></p>
     </div>
     <blockquote>You are the AI model identified as <span style="white-space:nowrap">"<code>{{VAR:MODEL_ID}}</code>"</span> on OpenRouter. Today's date is <code>{{VAR:RUN_DATE}}</code> […] Create a single, self-contained HTML file styled as a slide presentation that gives a complete, narrative introduction of yourself to someone who has never heard of you.</blockquote>
    </div>
-   <svg class="fork" aria-hidden="true" viewBox="0 0 960 58" preserveAspectRatio="none">
-    <path d="M480 0v47M150 47V36q0-12 12-12h636q12 0 12 12v11" fill="none" stroke="#477c79"/>
-    <path d="M480 0v48M150 48V36q0-12 12-12h636q12 0 12 12v12" fill="none" stroke="#67c9b9" stroke-dasharray="2 5"/>
-    <g fill="#81e1d1"><circle cx="150" cy="47" r="3"/><circle cx="480" cy="47" r="3"/><circle cx="810" cy="47" r="3"/></g>
+   <svg class="fork" aria-hidden="true" viewBox="0 0 960 44" preserveAspectRatio="none">
+    <path d="M480 0v44M150 44V34q0-12 12-12h636q12 0 12 12v10" fill="none" stroke="#477c79"/>
+    <path d="M480 0v44M150 44V34q0-12 12-12h636q12 0 12 12v10" fill="none" stroke="#67c9b9" stroke-dasharray="2 5"/>
    </svg>
    <div class="runs">
     <a class="run" href="https://llmtimemachine.com/capsule/d9307485-59a8-4ac3-b11f-30a1ba989908">
-     <time datetime="2026-12-09">Dec 9, 2026 <svg class="icon" aria-hidden="true"><use href="#open"/></svg></time>
+     <span class="elapsed">108 days later</span>
+     <div class="when"><time datetime="2026-12-09">Dec 9, 2026</time><span class="go">Open run <svg class="icon" aria-hidden="true"><use href="#open"/></svg></span></div>
      <img src="../assets/img/run-qwen4-35b-a3b.jpg" alt="Title slide from the model’s introduction">
      <h3>Qwen4 35B A3B</h3>
      <dl class="metrics">
@@ -685,7 +738,8 @@ summary:focus-visible {outline:3px solid #1775dd;border-radius:10px}
      </dl>
     </a>
     <a class="run" href="https://llmtimemachine.com/capsule/d9307485-59a8-4ac3-b11f-30a1ba989908">
-     <time datetime="2026-12-12">Dec 12, 2026 <svg class="icon" aria-hidden="true"><use href="#open"/></svg></time>
+     <span class="elapsed">111 days later</span>
+     <div class="when"><time datetime="2026-12-12">Dec 12, 2026</time><span class="go">Open run <svg class="icon" aria-hidden="true"><use href="#open"/></svg></span></div>
      <img src="../assets/img/run-gpt-6-3-astra.jpg" alt="Title slide from the model’s introduction">
      <h3>GPT-6.3 Astra</h3>
      <dl class="metrics">
@@ -695,7 +749,8 @@ summary:focus-visible {outline:3px solid #1775dd;border-radius:10px}
      </dl>
     </a>
     <a class="run" href="https://llmtimemachine.com/capsule/d9307485-59a8-4ac3-b11f-30a1ba989908">
-     <time datetime="2026-12-15">Dec 15, 2026 <svg class="icon" aria-hidden="true"><use href="#open"/></svg></time>
+     <span class="elapsed">114 days later</span>
+     <div class="when"><time datetime="2026-12-15">Dec 15, 2026</time><span class="go">Open run <svg class="icon" aria-hidden="true"><use href="#open"/></svg></span></div>
      <img src="../assets/img/run-deepseek-v4-1-flash.jpg" alt="Title slide from the model’s introduction">
      <h3>DeepSeek V4.1 Flash 1214</h3>
      <dl class="metrics">
@@ -706,8 +761,8 @@ summary:focus-visible {outline:3px solid #1775dd;border-radius:10px}
     </a>
    </div>
    <div class="outlet">
-    <a class="link" href="https://llmtimemachine.com/capsule/d9307485-59a8-4ac3-b11f-30a1ba989908">Open the full capsule <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
-    <p>Sign in or continue as a guest researcher.</p>
+    <a class="primary mint" href="https://llmtimemachine.com/capsule/d9307485-59a8-4ac3-b11f-30a1ba989908">Open the full capsule <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+    <p><button type="button">Sign in</button> or continue as a guest researcher.</p>
     <a class="link" href="#capsules">Browse all public capsules <svg class="icon" aria-hidden="true"><use href="#down"/></svg></a>
    </div>
   </div>
@@ -718,11 +773,12 @@ summary:focus-visible {outline:3px solid #1775dd;border-radius:10px}
    <div><div class="eyebrow"><svg aria-hidden="true"><use href="#fan"/></svg>Community</div>
     <h2 id="community-title">Explore public capsules.</h2>
    </div>
-   <p class="description">Read prompts and results without signing in. Each run fills in the model name and date shown in braces.</p>
+   <p class="description">Read prompts and results without signing in. Each run fills in the model name and date shown in braces. Thicker stacks hold more runs.</p>
   </div>
   <div class="collection">
    <a class="volume" href="https://llmtimemachine.com/capsule/0cd78562-7f0f-4ad2-b62b-2f3983df92d8" data-hc="capsule-card">
     <div class="cover" style="--tint:#9beddb;--dye:#00715f" aria-hidden="true">
+     <i style="--i:7"></i><i style="--i:6"></i><i style="--i:5"></i><i style="--i:4"></i><i style="--i:3"></i><i style="--i:2"></i><i style="--i:1"></i>
      <svg viewBox="-50 -50 100 100" fill="none" stroke="currentColor" stroke-width="1.4"><ellipse ry="35" rx="14" transform="rotate(0)"/><ellipse ry="35" rx="14" transform="rotate(11.25)"/><ellipse ry="35" rx="14" transform="rotate(22.5)"/><ellipse ry="35" rx="14" transform="rotate(33.75)"/><ellipse ry="35" rx="14" transform="rotate(45)"/><ellipse ry="35" rx="14" transform="rotate(56.25)"/><ellipse ry="35" rx="14" transform="rotate(67.5)"/><ellipse ry="35" rx="14" transform="rotate(78.75)"/><ellipse ry="35" rx="14" transform="rotate(90)"/><ellipse ry="35" rx="14" transform="rotate(101.25)"/><ellipse ry="35" rx="14" transform="rotate(112.5)"/><ellipse ry="35" rx="14" transform="rotate(123.75)"/><ellipse ry="35" rx="14" transform="rotate(135)"/><ellipse ry="35" rx="14" transform="rotate(146.25)"/><ellipse ry="35" rx="14" transform="rotate(157.5)"/><ellipse ry="35" rx="14" transform="rotate(168.75)"/></svg>
     </div>
     <div class="summary">
@@ -736,6 +792,7 @@ summary:focus-visible {outline:3px solid #1775dd;border-radius:10px}
    </a>
    <a class="volume" href="https://llmtimemachine.com/capsule/977c0589-bb05-42d2-9263-3d9a56cd45d5" data-hc="capsule-card">
     <div class="cover" style="--tint:#b1cdfb;--dye:#345cac" aria-hidden="true">
+     <i style="--i:7"></i><i style="--i:6"></i><i style="--i:5"></i><i style="--i:4"></i><i style="--i:3"></i><i style="--i:2"></i><i style="--i:1"></i>
      <svg viewBox="-50 -50 100 100" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M-38 -16C-3 -68 3 29 38 -23"/><path d="M-38 -13C-3 -65 3 32 38 -20"/><path d="M-38 -10C-3 -62 3 35 38 -17"/><path d="M-38 -7C-3 -59 3 38 38 -14"/><path d="M-38 -4C-3 -56 3 41 38 -11"/><path d="M-38 -1C-3 -53 3 44 38 -8"/><path d="M-38 2C-3 -50 3 47 38 -5"/><path d="M-38 5C-3 -47 3 50 38 -2"/><path d="M-38 8C-3 -44 3 53 38 1"/><path d="M-38 11C-3 -41 3 56 38 4"/><path d="M-38 14C-3 -38 3 59 38 7"/><path d="M-38 17C-3 -35 3 62 38 10"/><path d="M-38 20C-3 -32 3 65 38 13"/><path d="M-38 23C-3 -29 3 68 38 16"/></svg>
     </div>
     <div class="summary">
@@ -747,24 +804,10 @@ summary:focus-visible {outline:3px solid #1775dd;border-radius:10px}
     <span class="kpi"><strong>306</strong> runs</span>
     <svg class="icon" aria-hidden="true"><use href="#open"/></svg>
    </a>
-   <a class="volume" href="https://llmtimemachine.com/capsule/ab2985e4-da19-44fb-a372-49a6dfa3f484" data-hc="capsule-card">
-    <div class="cover" style="--tint:#ffd4b3;--dye:#a14a22" aria-hidden="true">
-     <svg viewBox="-50 -50 100 100" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M0 -35v15" transform="rotate(0)"/><path d="M0 -35v7" transform="rotate(6)"/><path d="M0 -35v7" transform="rotate(12)"/><path d="M0 -35v7" transform="rotate(18)"/><path d="M0 -35v7" transform="rotate(24)"/><path d="M0 -35v15" transform="rotate(30)"/><path d="M0 -35v7" transform="rotate(36)"/><path d="M0 -35v7" transform="rotate(42)"/><path d="M0 -35v7" transform="rotate(48)"/><path d="M0 -35v7" transform="rotate(54)"/><path d="M0 -35v15" transform="rotate(60)"/><path d="M0 -35v7" transform="rotate(66)"/><path d="M0 -35v7" transform="rotate(72)"/><path d="M0 -35v7" transform="rotate(78)"/><path d="M0 -35v7" transform="rotate(84)"/><path d="M0 -35v15" transform="rotate(90)"/><path d="M0 -35v7" transform="rotate(96)"/><path d="M0 -35v7" transform="rotate(102)"/><path d="M0 -35v7" transform="rotate(108)"/><path d="M0 -35v7" transform="rotate(114)"/><path d="M0 -35v15" transform="rotate(120)"/><path d="M0 -35v7" transform="rotate(126)"/><path d="M0 -35v7" transform="rotate(132)"/><path d="M0 -35v7" transform="rotate(138)"/><path d="M0 -35v7" transform="rotate(144)"/><path d="M0 -35v15" transform="rotate(150)"/><path d="M0 -35v7" transform="rotate(156)"/><path d="M0 -35v7" transform="rotate(162)"/><path d="M0 -35v7" transform="rotate(168)"/><path d="M0 -35v7" transform="rotate(174)"/><path d="M0 -35v15" transform="rotate(180)"/><path d="M0 -35v7" transform="rotate(186)"/><path d="M0 -35v7" transform="rotate(192)"/><path d="M0 -35v7" transform="rotate(198)"/><path d="M0 -35v7" transform="rotate(204)"/><path d="M0 -35v15" transform="rotate(210)"/><path d="M0 -35v7" transform="rotate(216)"/><path d="M0 -35v7" transform="rotate(222)"/><path d="M0 -35v7" transform="rotate(228)"/><path d="M0 -35v7" transform="rotate(234)"/><path d="M0 -35v15" transform="rotate(240)"/><path d="M0 -35v7" transform="rotate(246)"/><path d="M0 -35v7" transform="rotate(252)"/><path d="M0 -35v7" transform="rotate(258)"/><path d="M0 -35v7" transform="rotate(264)"/><path d="M0 -35v15" transform="rotate(270)"/><path d="M0 -35v7" transform="rotate(276)"/><path d="M0 -35v7" transform="rotate(282)"/><path d="M0 -35v7" transform="rotate(288)"/><path d="M0 -35v7" transform="rotate(294)"/><path d="M0 -35v15" transform="rotate(300)"/><path d="M0 -35v7" transform="rotate(306)"/><path d="M0 -35v7" transform="rotate(312)"/><path d="M0 -35v7" transform="rotate(318)"/><path d="M0 -35v7" transform="rotate(324)"/><path d="M0 -35v15" transform="rotate(330)"/><path d="M0 -35v7" transform="rotate(336)"/><path d="M0 -35v7" transform="rotate(342)"/><path d="M0 -35v7" transform="rotate(348)"/><path d="M0 -35v7" transform="rotate(354)"/><path d="M-14-9 0 0 17-15" stroke-width="3" stroke-linecap="round"/><circle r="3" fill="currentColor"/></svg>
-    </div>
-    <div class="summary">
-     <div class="credit"><span class="label">Content creation</span> <span>Ezarwebmaster · Jul 3</span></div>
-     <h3>Mirror Torture Test</h3>
-     <p class="snippet">A wooden analog clock on a brick wall showing exactly 10:08, hanging directly above a round mirror…</p>
-    </div>
-    <span class="kpi"><strong>13</strong> models</span>
-    <span class="kpi"><strong>13</strong> runs</span>
-    <svg class="icon" aria-hidden="true"><use href="#open"/></svg>
-   </a>
-   <details>
-    <summary><span class="more">Explore all capsules</span><span class="less">Show fewer capsules</span><svg class="icon" aria-hidden="true"><use href="#down"/></svg></summary>
    <a class="volume" href="https://llmtimemachine.com/capsule/d9307485-59a8-4ac3-b11f-30a1ba989908" data-hc="capsule-card">
     <div class="cover" style="--tint:#d4c2ff;--dye:#52468e" aria-hidden="true">
-     <svg viewBox="-50 -50 100 100" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="-24" y="-24" width="48" height="48" transform="rotate(0)" rx="6"/><rect x="-24" y="-24" width="48" height="48" transform="rotate(6.43)" rx="6"/><rect x="-24" y="-24" width="48" height="48" transform="rotate(12.86)" rx="6"/><rect x="-24" y="-24" width="48" height="48" transform="rotate(19.29)" rx="6"/><rect x="-24" y="-24" width="48" height="48" transform="rotate(25.72)" rx="6"/><rect x="-24" y="-24" width="48" height="48" transform="rotate(32.15)" rx="6"/><rect x="-24" y="-24" width="48" height="48" transform="rotate(38.58)" rx="6"/><rect x="-24" y="-24" width="48" height="48" transform="rotate(45.01)" rx="6"/><rect x="-24" y="-24" width="48" height="48" transform="rotate(51.44)" rx="6"/><rect x="-24" y="-24" width="48" height="48" transform="rotate(57.87)" rx="6"/><rect x="-24" y="-24" width="48" height="48" transform="rotate(64.3)" rx="6"/><rect x="-24" y="-24" width="48" height="48" transform="rotate(70.72999999999999)" rx="6"/><rect x="-24" y="-24" width="48" height="48" transform="rotate(77.16)" rx="6"/><rect x="-24" y="-24" width="48" height="48" transform="rotate(83.59)" rx="6"/></svg>
+     <i style="--i:3"></i><i style="--i:2"></i><i style="--i:1"></i>
+     <svg viewBox="-50 -50 100 100" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="-31" y="-31" width="62" height="62" rx="7.4" transform="rotate(0)"/><rect x="-27.4" y="-27.4" width="54.8" height="54.8" rx="6.6" transform="rotate(7)"/><rect x="-24.2" y="-24.2" width="48.4" height="48.4" rx="5.8" transform="rotate(14)"/><rect x="-21.4" y="-21.4" width="42.8" height="42.8" rx="5.1" transform="rotate(21)"/><rect x="-18.9" y="-18.9" width="37.8" height="37.8" rx="4.5" transform="rotate(28)"/><rect x="-16.7" y="-16.7" width="33.4" height="33.4" rx="4.0" transform="rotate(35)"/><rect x="-14.8" y="-14.8" width="29.6" height="29.6" rx="3.6" transform="rotate(42)"/><rect x="-13" y="-13" width="26" height="26" rx="3.1" transform="rotate(49)"/><rect x="-11.5" y="-11.5" width="23.0" height="23.0" rx="2.8" transform="rotate(56)"/><rect x="-10.2" y="-10.2" width="20.4" height="20.4" rx="2.4" transform="rotate(63)"/></svg>
     </div>
     <div class="summary">
      <div class="credit"><span class="label">Research &amp; analysis</span> <span>Ezarwebmaster · Aug 23</span></div>
@@ -777,7 +820,8 @@ summary:focus-visible {outline:3px solid #1775dd;border-radius:10px}
    </a>
    <a class="volume" href="https://llmtimemachine.com/capsule/d796a1b4-d02f-4f8e-ab2f-7fab7fb8f586" data-hc="capsule-card">
     <div class="cover" style="--tint:#ffe5a4;--dye:#905721" aria-hidden="true">
-     <svg viewBox="-50 -50 100 100" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M0 -35 30 20H-30Z" transform="rotate(0)"/><path d="M0 -35 30 20H-30Z" transform="rotate(10)"/><path d="M0 -35 30 20H-30Z" transform="rotate(20)"/><path d="M0 -35 30 20H-30Z" transform="rotate(30)"/><path d="M0 -35 30 20H-30Z" transform="rotate(40)"/><path d="M0 -35 30 20H-30Z" transform="rotate(50)"/><path d="M0 -35 30 20H-30Z" transform="rotate(60)"/><path d="M0 -35 30 20H-30Z" transform="rotate(70)"/><path d="M0 -35 30 20H-30Z" transform="rotate(80)"/><path d="M0 -35 30 20H-30Z" transform="rotate(90)"/><path d="M0 -35 30 20H-30Z" transform="rotate(100)"/><path d="M0 -35 30 20H-30Z" transform="rotate(110)"/></svg>
+     <i style="--i:1"></i>
+     <svg viewBox="-50 -50 100 100" fill="none" stroke="currentColor" stroke-width="1.4"><g stroke-width="3.6"><path d="M-31.5 27V-32"/><path d="M-24.5 27V-26.8"/><path d="M-17.5 27V-21.6"/><path d="M-10.5 27V-16.4"/><path d="M-3.5 27V-11.2"/><path d="M3.5 27V-6"/><path d="M10.5 27V-0.8"/><path d="M17.5 27V4.4"/><path d="M24.5 27V9.6"/><path d="M31.5 27V14.8"/></g></svg>
     </div>
     <div class="summary">
      <div class="credit"><span class="label">Content creation</span> <span>Ezarwebmaster · Jul 6</span></div>
@@ -788,8 +832,23 @@ summary:focus-visible {outline:3px solid #1775dd;border-radius:10px}
     <span class="kpi"><strong>20</strong> runs</span>
     <svg class="icon" aria-hidden="true"><use href="#open"/></svg>
    </a>
+   <a class="volume" href="https://llmtimemachine.com/capsule/ab2985e4-da19-44fb-a372-49a6dfa3f484" data-hc="capsule-card">
+    <div class="cover" style="--tint:#ffd4b3;--dye:#a14a22" aria-hidden="true">
+     <i style="--i:1"></i>
+     <svg viewBox="-50 -50 100 100" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M0 -35v15" transform="rotate(0)"/><path d="M0 -35v7" transform="rotate(6)"/><path d="M0 -35v7" transform="rotate(12)"/><path d="M0 -35v7" transform="rotate(18)"/><path d="M0 -35v7" transform="rotate(24)"/><path d="M0 -35v15" transform="rotate(30)"/><path d="M0 -35v7" transform="rotate(36)"/><path d="M0 -35v7" transform="rotate(42)"/><path d="M0 -35v7" transform="rotate(48)"/><path d="M0 -35v7" transform="rotate(54)"/><path d="M0 -35v15" transform="rotate(60)"/><path d="M0 -35v7" transform="rotate(66)"/><path d="M0 -35v7" transform="rotate(72)"/><path d="M0 -35v7" transform="rotate(78)"/><path d="M0 -35v7" transform="rotate(84)"/><path d="M0 -35v15" transform="rotate(90)"/><path d="M0 -35v7" transform="rotate(96)"/><path d="M0 -35v7" transform="rotate(102)"/><path d="M0 -35v7" transform="rotate(108)"/><path d="M0 -35v7" transform="rotate(114)"/><path d="M0 -35v15" transform="rotate(120)"/><path d="M0 -35v7" transform="rotate(126)"/><path d="M0 -35v7" transform="rotate(132)"/><path d="M0 -35v7" transform="rotate(138)"/><path d="M0 -35v7" transform="rotate(144)"/><path d="M0 -35v15" transform="rotate(150)"/><path d="M0 -35v7" transform="rotate(156)"/><path d="M0 -35v7" transform="rotate(162)"/><path d="M0 -35v7" transform="rotate(168)"/><path d="M0 -35v7" transform="rotate(174)"/><path d="M0 -35v15" transform="rotate(180)"/><path d="M0 -35v7" transform="rotate(186)"/><path d="M0 -35v7" transform="rotate(192)"/><path d="M0 -35v7" transform="rotate(198)"/><path d="M0 -35v7" transform="rotate(204)"/><path d="M0 -35v15" transform="rotate(210)"/><path d="M0 -35v7" transform="rotate(216)"/><path d="M0 -35v7" transform="rotate(222)"/><path d="M0 -35v7" transform="rotate(228)"/><path d="M0 -35v7" transform="rotate(234)"/><path d="M0 -35v15" transform="rotate(240)"/><path d="M0 -35v7" transform="rotate(246)"/><path d="M0 -35v7" transform="rotate(252)"/><path d="M0 -35v7" transform="rotate(258)"/><path d="M0 -35v7" transform="rotate(264)"/><path d="M0 -35v15" transform="rotate(270)"/><path d="M0 -35v7" transform="rotate(276)"/><path d="M0 -35v7" transform="rotate(282)"/><path d="M0 -35v7" transform="rotate(288)"/><path d="M0 -35v7" transform="rotate(294)"/><path d="M0 -35v15" transform="rotate(300)"/><path d="M0 -35v7" transform="rotate(306)"/><path d="M0 -35v7" transform="rotate(312)"/><path d="M0 -35v7" transform="rotate(318)"/><path d="M0 -35v7" transform="rotate(324)"/><path d="M0 -35v15" transform="rotate(330)"/><path d="M0 -35v7" transform="rotate(336)"/><path d="M0 -35v7" transform="rotate(342)"/><path d="M0 -35v7" transform="rotate(348)"/><path d="M0 -35v7" transform="rotate(354)"/><path d="M-14-9 0 0 17-15" stroke-width="3" stroke-linecap="round"/><circle r="3" fill="currentColor"/></svg>
+    </div>
+    <div class="summary">
+     <div class="credit"><span class="label">Content creation</span> <span>Ezarwebmaster · Jul 3</span></div>
+     <h3>Mirror Torture Test</h3>
+     <p class="snippet">A wooden analog clock on a brick wall showing exactly 10:08, hanging directly above a round mirror…</p>
+    </div>
+    <span class="kpi"><strong>13</strong> models</span>
+    <span class="kpi"><strong>13</strong> runs</span>
+    <svg class="icon" aria-hidden="true"><use href="#open"/></svg>
+   </a>
    <a class="volume" href="https://llmtimemachine.com/capsule/d45b6133-a4da-4463-a521-acbf42681420" data-hc="capsule-card">
     <div class="cover" style="--tint:#cfec9a;--dye:#475f21" aria-hidden="true">
+     <i style="--i:1"></i>
      <svg viewBox="-50 -50 100 100" fill="none" stroke="currentColor" stroke-width="1.4"><ellipse cy="-24" rx="32" ry="12"/><ellipse cy="-21" rx="32" ry="12"/><ellipse cy="-18" rx="32" ry="12"/><ellipse cy="-15" rx="32" ry="12"/><ellipse cy="-12" rx="32" ry="12"/><ellipse cy="-9" rx="32" ry="12"/><ellipse cy="-6" rx="32" ry="12"/><ellipse cy="-3" rx="32" ry="12"/><ellipse cy="0" rx="32" ry="12"/><ellipse cy="3" rx="32" ry="12"/><ellipse cy="6" rx="32" ry="12"/><ellipse cy="9" rx="32" ry="12"/><ellipse cy="12" rx="32" ry="12"/><ellipse cy="15" rx="32" ry="12"/><ellipse cy="18" rx="32" ry="12"/><ellipse cy="21" rx="32" ry="12"/><ellipse cy="24" rx="32" ry="12"/></svg>
     </div>
     <div class="summary">
@@ -801,32 +860,62 @@ summary:focus-visible {outline:3px solid #1775dd;border-radius:10px}
     <span class="kpi"><strong>6</strong> runs</span>
     <svg class="icon" aria-hidden="true"><use href="#open"/></svg>
    </a>
-   </details>
   </div>
+  <button type="button" class="link all">Explore all capsules <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
  </section>
 
  <section id="features" class="section features wrap" data-hc="features" aria-labelledby="features-title">
-  <div>
-   <div class="eyebrow"><svg aria-hidden="true"><use href="#fan"/></svg>Features</div>
-   <h2 id="features-title">Evidence for <em>every run.</em></h2>
+  <div class="heading">
+   <div><div class="eyebrow"><svg aria-hidden="true"><use href="#fan"/></svg>Features</div>
+    <h2 id="features-title">Evidence for <em>every run.</em></h2></div>
    <p class="description">When a model changes, check the claims against your own archive of answers and measurements.</p>
-   <figure class="chart" aria-label="Run time comparison for AI Self-Profile">
-    <div class="sheet">
-     <div class="chart-title"><svg class="icon" aria-hidden="true"><use href="#time"/></svg>Time to complete</div>
-     <p class="source">AI Self-Profile · Dec 9–15, 2026</p>
-     <div class="measure"><div>Qwen4 35B A3B <b>539.5s</b></div><i class="track" style="--rate:100.00%"></i></div>
-     <div class="measure"><div>GPT-6.3 Astra <b>150.8s</b></div><i class="track" style="--rate:27.95%"></i></div>
-     <div class="measure"><div>DeepSeek V4.1 Flash 1214 <b>131.5s</b></div><i class="track" style="--rate:24.37%"></i></div>
-    </div>
-   </figure>
   </div>
-  <ul>
-   <li class="entry" data-hc="feature"><svg class="icon" aria-hidden="true"><use href="#lock"/></svg><h3>Immutable capsules</h3><p>Every prompt stays exactly as you froze it, byte for byte. Nobody can quietly revise the question.</p></li>
-   <li class="entry" data-hc="feature"><svg class="icon" aria-hidden="true"><use href="#network"/></svg><h3>Multi-model benchmarks</h3><p>Choose from hundreds of frontier and open-source models on OpenRouter in one click.</p></li>
-   <li class="entry" data-hc="feature"><svg class="icon" aria-hidden="true"><use href="#bars"/></svg><h3>Run analytics</h3><p>Track cost, latency and token distribution for each run. The archive keeps the measurements with the answer.</p></li>
-   <li class="entry" data-hc="feature"><svg class="icon" aria-hidden="true"><use href="#compare"/></svg><h3>Side-by-side comparison</h3><p>Compare Studio puts two answers, charts and a word-level diff on one screen. Export the comparison to share it.</p></li>
-   <li class="entry" data-hc="feature"><svg class="icon" aria-hidden="true"><use href="#history"/></svg><h3>Time-series archive</h3><p>Replay a 2026 capsule in 2027. Compare the results to see where models improved or fell behind.</p></li>
-   <li class="entry" data-hc="feature"><svg class="icon" aria-hidden="true"><use href="#key"/></svg><h3>Your key across devices</h3><p>Chat runs go straight to OpenRouter. Your account syncs a scrambled copy of your key between devices.</p></li>
+  <ul class="exhibits">
+   <li data-hc="feature">
+    <figure class="chart" aria-label="Run time comparison for AI Self-Profile">
+     <div class="sheet">
+      <div class="chart-title"><svg class="icon" aria-hidden="true"><use href="#time"/></svg>Time to complete <span class="hint">Shorter is faster</span></div>
+      <p class="source">AI Self-Profile · Dec 9–15, 2026</p>
+      <div class="measures">
+      <div class="measure"><div><img src="../assets/img/qwen-alibaba.png" alt="">Qwen4 35B A3B <b>539.5s</b></div><i class="track" style="--rate:100.00%"></i></div>
+      <div class="measure"><div><img src="../assets/img/openai.png" alt="">GPT-6.3 Astra <b>150.8s</b></div><i class="track" style="--rate:27.95%"></i></div>
+      <div class="measure"><div><img src="../assets/img/deepseek.png" alt="">DeepSeek V4.1 Flash 1214 <b>131.5s</b></div><i class="track" style="--rate:24.37%"></i></div>
+      </div>
+     </div>
+    </figure>
+    <h3>Run analytics</h3><p>Track cost, latency and token distribution for each run. The archive keeps the measurements with the answer.</p>
+   </li>
+   <li data-hc="feature">
+    <figure class="chart" aria-label="Example of a word-level diff between two dated answers">
+     <div class="sheet">
+      <div class="chart-title"><svg class="icon" aria-hidden="true"><use href="#compare"/></svg>What changed <span>Example</span></div>
+      <p class="source">Explain entropy to a curious <span style="white-space:nowrap">8-year-old</span></p>
+      <div class="pair">
+       <div class="reply"><time datetime="2026-05">May 2026</time>Entropy is <del>how messy things get as time goes by.</del> Your room <del>gets untidy by itself, but it never gets tidy.</del> That is why ice melts and smoke spreads.</div>
+       <div class="reply"><time datetime="2026-12">Dec 2026</time>Entropy is <ins>how many ways things can be arranged.</ins> Your room <ins>has more messy ways to be than tidy ones.</ins> That is why ice melts and smoke spreads.</div>
+      </div>
+     </div>
+    </figure>
+    <h3>Side-by-side comparison</h3><p>Compare Studio puts two answers, charts and a word-level diff on one screen. Export the comparison to share it.</p>
+   </li>
+  </ul>
+  <ul class="slips">
+   <li data-hc="feature">
+    <div class="slip" aria-hidden="true"><div><span class="label">Frozen prompt <svg class="icon"><use href="#lock"/></svg></span><b>Explain entropy to a curious…</b></div></div>
+    <h3>Immutable capsules</h3><p>Every prompt stays exactly as you froze it, byte for byte. Nobody can quietly revise the question.</p>
+   </li>
+   <li data-hc="feature">
+    <div class="slip" aria-hidden="true"><div><span class="label">Same prompt <svg class="icon"><use href="#network"/></svg></span><span class="row"><img src="../assets/img/openai.png" alt=""><img src="../assets/img/anthropic.png" alt=""><img src="../assets/img/google-deepmind.png" alt=""><img src="../assets/img/mistral-ai.png" alt=""><img src="../assets/img/deepseek.png" alt=""></span></div></div>
+    <h3>Multi-model benchmarks</h3><p>Choose from hundreds of frontier and open-source models on OpenRouter in one click.</p>
+   </li>
+   <li data-hc="feature">
+    <div class="slip" aria-hidden="true"><div><span class="label">Replay <svg class="icon"><use href="#history"/></svg></span><span class="row dates">2026<i></i>2027</span></div></div>
+    <h3>Time-series archive</h3><p>Replay a 2026 capsule in 2027. Compare the results to see where models improved or fell behind.</p>
+   </li>
+   <li data-hc="feature">
+    <div class="slip" aria-hidden="true"><div><span class="label">OpenRouter key <svg class="icon"><use href="#key"/></svg></span><span class="row secret">sk-or-••••••••<small>scrambled</small></span></div></div>
+    <h3>Your key across devices</h3><p>Chat runs go straight to OpenRouter. Your account syncs a scrambled copy of your key between devices.</p>
+   </li>
   </ul>
  </section>
 
@@ -841,26 +930,41 @@ summary:focus-visible {outline:3px solid #1775dd;border-radius:10px}
    <div class="route">
     <h3>Chat runs</h3>
     <p>Your browser sends each request directly to OpenRouter.</p>
-    <div class="path" aria-hidden="true"><span><svg class="icon" aria-hidden="true"><use href="#browser"/></svg>Browser</span><i></i><span><svg class="icon" aria-hidden="true"><use href="#router"/></svg>OpenRouter</span></div>
+    <div class="path" aria-hidden="true"><span><svg class="icon" aria-hidden="true"><use href="#browser"/></svg>Browser</span><i></i><span><svg class="icon" aria-hidden="true"><use href="#cloud"/></svg>OpenRouter</span></div>
    </div>
    <div class="route">
     <h3>Agentic runs</h3>
     <p>Agents, including Relay steps on GitHub repos, call OpenRouter through the LLM TimeMachine server. The sandbox never sees your key.</p>
-    <div class="path" aria-hidden="true"><span><svg class="icon" aria-hidden="true"><use href="#layers"/></svg>Sandbox</span><i></i><span><svg class="icon" aria-hidden="true"><use href="#server"/></svg>TimeMachine</span><i></i><span><svg class="icon" aria-hidden="true"><use href="#router"/></svg>OpenRouter</span></div>
+    <div class="path" aria-hidden="true"><span><svg class="icon" aria-hidden="true"><use href="#layers"/></svg>Sandbox</span><i></i><span><svg class="icon" aria-hidden="true"><use href="#server"/></svg>TimeMachine</span><i></i><span><svg class="icon" aria-hidden="true"><use href="#cloud"/></svg>OpenRouter</span></div>
    </div>
   </div>
  </section>
  <section class="cta" data-hc="cta" aria-labelledby="start">
-   <div class="wing" aria-hidden="true"><i style="--i:9"></i><i style="--i:8"></i><i style="--i:7"></i><i style="--i:6"></i><i style="--i:5"></i><i style="--i:4"></i><i style="--i:3"></i><i style="--i:2"></i><i style="--i:1"></i><i style="--i:0"></i></div>
   <div class="wrap">
-   <h2 id="start">Start your archive <em>today.</em></h2>
-   <p class="description">Browse the public archive for free, without an account.</p>
-   <div class="actions">
-    <button type="button" data-hc="cta-primary" class="primary">Start archiving — free <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
-    <a class="secondary" href="#capsules">Browse public capsules</a>
+   <div class="stack finale">
+    <i aria-hidden="true" class="plane" style="--i:6"></i>
+    <i aria-hidden="true" class="plane" style="--i:5"></i>
+    <i aria-hidden="true" class="plane" style="--i:4"></i>
+    <i aria-hidden="true" class="plane" style="--i:3"></i>
+    <i aria-hidden="true" class="plane" style="--i:2"></i>
+    <i aria-hidden="true" class="plane" style="--i:1"></i>
+    <div class="sheet">
+     <div class="sheet-head" aria-hidden="true">
+      <span><svg class="icon"><use href="#layers"/></svg>Your first capsule</span>
+      <span class="locked"><svg class="icon"><use href="#unlock"/></svg>Draft</span>
+     </div>
+     <div class="offer">
+      <h2 id="start">Start your archive <em>today.</em></h2>
+      <p class="description">Browse the archive without an account and create capsules for free. You only pay OpenRouter for the runs you launch.</p>
+      <div class="actions">
+       <button type="button" data-hc="cta-primary" class="primary">Start archiving — free <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+       <a class="secondary" href="#capsules">Browse public capsules <svg class="icon up" aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+     </div>
+     <div class="sheet-foot" aria-hidden="true">Freeze today<i></i>Replay in 2027<i class="next"></i><span class="next">2028</span></div>
+    </div>
    </div>
   </div>
-   <div class="wing" aria-hidden="true"><i style="--i:9"></i><i style="--i:8"></i><i style="--i:7"></i><i style="--i:6"></i><i style="--i:5"></i><i style="--i:4"></i><i style="--i:3"></i><i style="--i:2"></i><i style="--i:1"></i><i style="--i:0"></i></div>
  </section>
 </main>
 <footer class="wrap foot" data-hc="footer">
@@ -868,7 +972,7 @@ summary:focus-visible {outline:3px solid #1775dd;border-radius:10px}
   <a class="brand" href="#" aria-label="LLM TimeMachine home"><img src="../assets/img/hourglass.svg" alt="">LLM TimeMachine</a>
   <p>Because the history of AI deserves to be archived.</p>
  </div>
- <nav aria-label="Footer"><a href="https://llmtimemachine.com/developers">API</a><button type="button">Sign in</button></nav>
+ <nav aria-label="Footer"><a href="https://llmtimemachine.com/blog">Blog</a><a href="https://llmtimemachine.com/docs">Docs</a><a href="https://llmtimemachine.com/developers">API</a><button type="button">Sign in</button></nav>
  <small>TimeMachine © 2026 · Immutability Archive</small>
 </footer>
 </body>
