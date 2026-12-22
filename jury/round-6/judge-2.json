@@ -1,0 +1,154 @@
+{
+  "seat": 2,
+  "model": "openai/gpt-6.2-sol",
+  "scores": {
+    "A": {
+      "clarte": 8,
+      "hierarchie": 8,
+      "mise_en_page": 8,
+      "confiance": 8,
+      "distinction": 8,
+      "overall": 8
+    },
+    "B": {
+      "clarte": 7,
+      "hierarchie": 7,
+      "mise_en_page": 7,
+      "confiance": 8,
+      "distinction": 7,
+      "overall": 7
+    }
+  },
+  "better": {
+    "clarte": "A",
+    "hierarchie": "A",
+    "mise_en_page": "A",
+    "confiance": "same",
+    "distinction": "A",
+    "overall": "A"
+  },
+  "why": "The first screens explain the product equally well. A makes the promise easier to verify as you scroll, with named providers, a continuous timeline from the frozen prompt to the dated runs, and community entries whose titles stay readable on a narrow phone.",
+  "verdict": "I would ship A for its clearer presentation of what a capsule contains, when it ran, and what someone can browse.",
+  "findings": [
+    {
+      "version": "A",
+      "criterion": "clarte",
+      "severity": "low",
+      "where": "A/mobile-3.jpg, links below the last live demo result",
+      "defect": "The sign-in line tells visitors they can continue as a guest researcher without identifying which control opens the guest view.",
+      "fix": "Put the guest access note directly under Open the full capsule and give Sign in its own link."
+    },
+    {
+      "version": "B",
+      "criterion": "clarte",
+      "severity": "medium",
+      "where": "B/desktop-fold.jpg and B/mobile-1.jpg, provider strip below the hero",
+      "defect": "The provider strip relies on recognizing eight symbols. A first-time visitor looking for Qwen or DeepSeek has to infer which marks stand for them.",
+      "fix": "Label each mark with the provider name and allow two rows on phones."
+    },
+    {
+      "version": "B",
+      "criterion": "clarte",
+      "severity": "low",
+      "where": "B/mobile-2.jpg and B/mobile-3.jpg, elapsed-day badges between demo runs",
+      "defect": "The second and third badges say days later directly after another run, so the previous run can read as the starting point.",
+      "fix": "Name the reference point on each badge, such as 111 days after freeze."
+    },
+    {
+      "version": "A",
+      "criterion": "hierarchie",
+      "severity": "low",
+      "where": "A/mobile-1.jpg and A/mobile-2.jpg, How it works",
+      "defect": "Each full-width illustration precedes its step title. On a phone the visitor must pass a large image to find the verb that explains it.",
+      "fix": "Lead each step with its number and action on mobile and place a smaller supporting illustration below."
+    },
+    {
+      "version": "B",
+      "criterion": "hierarchie",
+      "severity": "low",
+      "where": "B/mobile-5.jpg and looks/2-B-w320-6.jpg, compact feature examples below the answer diff",
+      "defect": "The raised preview surfaces lead each feature, while the headings that explain them sit underneath. The masked key gets another large surface just before the dedicated key explanation.",
+      "fix": "Lead with the feature names, use smaller inline examples, and move the masked key example into Keys & Spending."
+    },
+    {
+      "version": "A",
+      "criterion": "mise_en_page",
+      "severity": "low",
+      "where": "looks/1-A-w320-3.jpg, GPT-6.3 Astra run metrics",
+      "defect": "The timeline gutter leaves only a narrow space between Not recorded and 150.8s, making two separate values read like one group at 320 px.",
+      "fix": "Place the cost on its own row at the narrowest breakpoint or reclaim the gutter below the thumbnail."
+    },
+    {
+      "version": "B",
+      "criterion": "mise_en_page",
+      "severity": "medium",
+      "where": "B/mobile-4.jpg and looks/2-B-w320-4.jpg through 2-B-w320-5.jpg, AI News image row",
+      "defect": "The icon column reduces the space for the title and excerpt. At 320 px the title loses the person the story is about and the raw URL breaks across several lines.",
+      "fix": "Let the title and excerpt use the full row width beneath the icon and byline, and render the source as a short descriptive link."
+    },
+    {
+      "version": "A",
+      "criterion": "confiance",
+      "severity": "low",
+      "where": "A/mobile-6.jpg, Your other devices panel",
+      "defect": "The diagram shows where the key copy goes, but scrambled is the only description of how the synced copy is protected.",
+      "fix": "Use the verified storage term and link to the corresponding key handling details next to the account diagram."
+    },
+    {
+      "version": "B",
+      "criterion": "confiance",
+      "severity": "low",
+      "where": "B/mobile-5.jpg, OpenRouter key preview",
+      "defect": "The preview presents scrambled as a security status beside a masked value, without saying what protection it represents.",
+      "fix": "Explain the verified protection in the key section and point to the relevant details from the preview."
+    },
+    {
+      "version": "A",
+      "criterion": "distinction",
+      "severity": "low",
+      "where": "A/desktop-1.jpg, bottom three-step illustration row",
+      "defect": "The familiar three-column isometric SaaS explainer treats the lock, provider fan-out, and chart as separate illustrations. It loses the sense of a single archive record moving through time that the hero establishes.",
+      "fix": "Carry the same capsule through the three states on one linked path."
+    },
+    {
+      "version": "B",
+      "criterion": "distinction",
+      "severity": "medium",
+      "where": "B/desktop-4.jpg and B/mobile-5.jpg, four smaller features under the product examples",
+      "defect": "The archive idea flattens into a conventional equal-weight feature grid. Every miniature gets the same stacked treatment, including the key card, so the layers stop signaling a relationship between dated runs.",
+      "fix": "Use one prompt-to-model-to-replay sequence for the connected features and reserve the stacked surfaces for records with multiple versions."
+    }
+  ],
+  "regressions": [
+    {
+      "worse_in": "A",
+      "where": "A/desktop-3.jpg, community list",
+      "what": "AI Self-Profile is available in the demo, but the community index drops its direct entry, including the category and author visible in B."
+    },
+    {
+      "worse_in": "A",
+      "where": "A/mobile-2.jpg and A/mobile-3.jpg, live demo previews",
+      "what": "The timeline gutter reduces the image width by about 26 px compared with B, making the slide text harder to inspect."
+    },
+    {
+      "worse_in": "B",
+      "where": "B/mobile-1.jpg, provider logos",
+      "what": "All eight providers are labeled in A, including at 320 px. B requires the visitor to recognize their logos."
+    },
+    {
+      "worse_in": "B",
+      "where": "B/mobile-3.jpg, second and third demo runs",
+      "what": "The dotted strokes stop at each pill. A connects all three runs to the frozen prompt with one spine and names the freeze as the reference point."
+    },
+    {
+      "worse_in": "B",
+      "where": "B/mobile-6.jpg, key flow panel",
+      "what": "The account sync path is described in the introductory copy but missing from the flow panel, which diagrams only chat and agentic runs. A lets visitors compare all three paths in one place."
+    }
+  ],
+  "strengths": [
+    "Both mobile folds keep the plain-language pitch and Get started ahead of the product mock, with the dated hero capsule still visible at 320 px.",
+    "The demo ties actual model outputs and run measurements to one frozen prompt, and A's timeline makes the relationship especially easy to follow on a phone.",
+    "The draft capsule in the closing section brings the archive motif back to an action the visitor can take."
+  ]
+}
